@@ -48,8 +48,8 @@ Rahim Mia (trained for school accounts) and Tanvir Ahmed (not trained) are the o
 
 | Persona | Stories |
 |---|---|
-| Farhana Kabir (owner) | A4, B3, C1, C2, C3, D2, E1, F1, F2, F3, F4, F5, F6, F7, G1, G2, G3, G4, G5 |
-| Kamal Uddin (manager) | A2, A5, B2, B3, C1, D1, D2, D4, E1, E2, E3, F1, F2, F6, F7, G1, G2, G3, G4 |
+| Farhana Kabir (owner) | A4, B3, C1, C2, C3, D2, D3, E1, F1, F2, F3, F4, F5, F6, F7, G1, G2, G3, G4, G5 |
+| Kamal Uddin (manager) | A2, A5, B2, B3, C1, D1, D2, D3, D4, E1, E2, E3, F1, F2, F6, F7, G1, G2, G3, G4 |
 | Nusrat Jahan (salesperson) | A1, A2, A3, A4, A5, B1, B3, C1, D1, D3, D4, D5, E1, F1, F4, F5, G1, G2, G3, G4 |
 | Shirin Akter (staff) | C1, D1, D3, D5, E1, E3, G1, G2, G3, G4 |
 | Abdul Halim (secondary) | Served by B1, B2, F1, F3, F4, F5 |

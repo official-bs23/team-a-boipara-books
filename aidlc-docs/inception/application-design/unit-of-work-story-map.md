@@ -18,13 +18,13 @@ Every story has one unit that is responsible for it. The web unit builds the scr
 | C2 Manage employees | core | Sazzad | 5 | Employees |
 | C3 Set the open orders cap | core | Sazzad | 2 | Settings |
 | D1 Request leave | hr | Mostafiz | 12 | Leave |
-| D2 Approve or refuse leave | hr | Mostafiz | 9 | Leave to approve |
-| D3 Cancel leave | hr | Mostafiz | 7 | Leave |
+| D2 Approve or refuse leave | hr | Mostafiz | 10 | Leave to approve |
+| D3 Cancel leave | hr | Mostafiz | 10 | Leave |
 | D4 Only approved leave counts | hr | Mostafiz | 3 | None (rule) |
 | D5 Print a leave letter | web | Sharif | 2 | Leave letter |
-| E1 Check in and check out | hr | Mostafiz | 7 | Today |
+| E1 Check in and check out | hr | Mostafiz | 8 | Today |
 | E2 Spot a forgotten check-out | hr | Mostafiz | 2 | Attendance |
-| E3 Build the weekly roster | hr | Mostafiz | 9 | Roster |
+| E3 Build the weekly roster | hr | Mostafiz | 10 | Roster |
 | F1 Move open orders when leave is approved | core | Sazzad | 5 | Leave to approve |
 | F2 Choose the colleague fairly | core | Sazzad | 5 | None (rule) |
 | F3 Keep orders waiting when nobody is eligible | core | Sazzad | 3 | Late and unowned, Today |

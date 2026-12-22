@@ -9,6 +9,7 @@ Controllers only check the shape of the input and call one service method. A ser
 | Action | Service | Steps in one transaction |
 |---|---|---|
 | Approve leave | `LeaveService.approve` | Lock the salespeople and the requester; lock the request; check the approver, the last day and the balance; set approved; `RosterService.removeForLeave`; for a salesperson, `ReassignmentService.onLeaveApproved`; notice to the requester; history |
+| Cancel leave | `LeaveService.cancel` | Lock the requester; lock the request; check that the caller is the requester or may approve it, the status and the last day; set cancelled and the days taken; notice to the other side; history |
 | Check in | `AttendanceService.checkIn` | Lock the salespeople and the caller; refuse on leave or a second check-in; save; `ReassignmentService.onCheckIn` |
 | Record an enquiry | `EnquiriesService.create` | For `book_fair`, lock the salespeople; save the enquiry; owner is the caller, or for `book_fair` the result of `StallService.pickOwner`, or waiting; first follow-up; owner history; notices |
 | Change an owner by hand | `EnquiriesService.changeOwner` | Lock the target; check eligibility; `OwnershipService.assign` with `keep_date` |

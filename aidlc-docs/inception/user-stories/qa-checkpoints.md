@@ -58,7 +58,7 @@ One checkpoint per acceptance criterion, with a value that passes and a value th
 | QA-050 | D1 (AC-D1.4) | It is refused with 422 naming end_on | 30 to 31 December: 201 | 30 December to 3 January: 422 | `refuses leave that crosses a calendar year` |
 | QA-051 | D1 (AC-D1.5) | It is refused with 409 LEAVE_OVERLAP | 30 to 31 December: 201 | 29 to 30 December: 409 | `refuses leave that overlaps my own leave` |
 | QA-052 | D1 (AC-D1.6) | It is refused with 422 naming start_on | start 22 December: 201 | start 21 December: 422 | `refuses leave that starts in the past` |
-| QA-053 | D1 (AC-D1.7) | The manager gets a notice of a new request to approve | manager: 1 notice | no notice fails | `notifies the approver of a new leave request` |
+| QA-053 | D1 (AC-D1.7) | The manager gets a notice of a new request to approve, and the owner does not | manager: 1 notice | no notice, or one for the owner, fails | `notifies the approver of a new leave request` |
 | QA-054 | D1 (AC-D1.8) | The answer is 404 | own request: 200 | colleague's: 404 | `answers 404 for a colleague's leave request` |
 | QA-055 | D2 (AC-D2.1) | It is approved, the cashier gets a notice and the balance drops by its days | approved, notice sent | still pending fails | `approves a leave request and notifies the requester` |
 | QA-056 | D2 (AC-D2.2) | It is refused with 403 | manager: 200 | staff: 403 | `refuses leave approval to staff` |
@@ -145,3 +145,9 @@ One checkpoint per acceptance criterion, with a value that passes and a value th
 | QA-137 | F5 (AC-F5.5) | Tanvir owns it | owner Tanvir | owner Rahim fails | `gives a book fair enquiry to the person at the stall with the fewest open orders` |
 | QA-138 | F5 (AC-F5.6) | It waits without an owner and the owner gets a notice | waiting, notice | owner Rahim or the manager fails | `keeps a book fair enquiry waiting when the person at the stall is at the cap` |
 | QA-139 | E1 (AC-E1.7) | I see only my own | own rows only | a colleague's row in either list fails | `lists only their own leave and attendance for staff and salespeople` |
+| QA-140 | D2 (AC-D2.10) | It is approved and the cashier gets a notice | owner, cashier's request: 200 | 404 for the owner fails | `lets the owner approve leave of salespeople and staff` |
+| QA-141 | D3 (AC-D3.8) | It is cancelled and her days return | owner, Nusrat's leave: 200 | 404 for the owner fails | `lets the owner cancel anyone's leave` |
+| QA-142 | D3 (AC-D3.9) | The person who approved it gets a notice; the manager while it was pending | approved by the owner: owner 1 notice; pending: manager 1 notice | no notice, or one for the requester, fails | `notifies the approver when the requester cancels leave` |
+| QA-143 | D3 (AC-D3.10) | Nusrat gets a notice that it was cancelled | Nusrat: 1 notice, status cancelled | no notice fails | `notifies the requester when the approver cancels leave` |
+| QA-144 | E1 (AC-E1.8) | It is saved and I count as checked in now | Friday 25 December without a shift: 201 | refused because of the weekend or the roster fails | `allows a check-in on a weekend day without a shift` |
+| QA-145 | E3 (AC-E3.10) | It is refused with 422 naming date | 22 December: 201 | 21 December: 422 naming date | `refuses a shift on a past date` |

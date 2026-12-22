@@ -286,3 +286,24 @@ Tarpor PR din."
 **Context**: INCEPTION - review of the hr corrections. The answer is Sazzad's, passed on by the hr member; the changes go to the pull request that is already open.
 
 ---
+
+### Four New Rules from Sazzad
+**Timestamp**: 2026-12-22T10:40:00Z
+**User Input**: "Aro 3 ta rule add korlam, consider these:
+
+1. Leave cancel hole onno pokkho notice pabe (kind `leave_decided`, status `cancelled`): requester cancel korle approver, approver cancel korle requester.
+2. Purono tarikh e shift add korle 422 (date).
+3. Shukro-shonibar ba shift chara o check-in kora jabe, book fair er jonno.
+4. Owner je karo leave approve, refuse ba cancel korte parbe, shudhu manager er ta na. Manager age jemon chilo temon-i: salesperson ar staff er ta dekhbe, nijer ta parbe na. Staff er notun request er notice manager er kachei jabe.eita details e bolo"
+**AI Response**: "Explained each rule with an example. Nothing was changed yet."
+**Context**: CONSTRUCTION - hr unit. The rules are Sazzad's, passed on by the hr member.
+
+---
+
+### Four New Rules, Added to the Documents
+**Timestamp**: 2026-12-22T10:46:38Z
+**User Input**: "vaiya amke korte bolse,,,toh akon ei branch e ei kaj kore pore akbare kora jabe na"
+**AI Response**: "On feat/hr-leave: the owner can decide anyone's leave (D-20), a notice to the other side when leave is cancelled (D-21), no shift on a past date (D-22), and check-in on weekends and without a shift (D-23). Added 6 acceptance criteria with test names and QA checkpoints (QA-140 to QA-145), so the total is 145, and updated requirements.md, prd.md, srs.md, personas.md, stories.md, qa-checkpoints.md, the design, the story map, the execution plan, the hr plan and the Excel copies. When leave that is still pending is cancelled by its requester, the notice goes to the person the request was announced to; this detail is a proposal for the member to confirm. The leave request code already followed the rules; one function was renamed to say what it does. The rest of the behaviour comes with plan steps 4 to 7."
+**Context**: CONSTRUCTION - hr unit, requirements corrected before plan steps 4 to 7.
+
+---

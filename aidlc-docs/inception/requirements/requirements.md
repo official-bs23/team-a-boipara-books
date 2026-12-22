@@ -49,21 +49,21 @@ Numbers in brackets are the brief's requirement numbers. "Q" refers to the answe
 ### FR-6 Leave [6]
 - FR-6.1 An employee, except the owner, requests leave with a start date, an end date and a reason. Days are counted in working days only (Q17).
 - FR-6.2 A request is refused if its days exceed the balance of the leave's own year minus approved and pending days, if it crosses a calendar year, if it overlaps the person's own pending or approved leave, or if it starts in the past.
-- FR-6.3 The manager approves or refuses requests of salespeople and staff; the owner approves the manager's; nobody approves their own (Q18). A request whose last day has passed can no longer be approved. Approval checks the balance again, minus approved days only.
-- FR-6.4 The requester or the approver can cancel a pending request, or an approved one up to and including its last day. Days not taken return to the balance: when approved leave is cancelled part way, the working days before today count as taken and the rest return. A request that was never approved uses no days. Removed shifts do not come back.
+- FR-6.3 The manager approves or refuses requests of salespeople and staff; the owner approves or refuses anyone's, the manager's included; nobody approves their own (Q18). A new request is announced to the manager, and the manager's own request to the owner. A request whose last day has passed can no longer be approved. Approval checks the balance again, minus approved days only.
+- FR-6.4 The requester, or anyone who may approve the request, can cancel a pending request, or an approved one up to and including its last day. Days not taken return to the balance: when approved leave is cancelled part way, the working days before today count as taken and the rest return. A request that was never approved uses no days. Removed shifts do not come back. The other side gets a notice: the requester when someone else cancels; when the requester cancels, the person who approved the leave or, while it was pending, the person the request was announced to.
 - FR-6.5 Only approved leave counts. Pending, refused or cancelled leave never makes a person absent.
 - FR-6.6 The requester can print a leave approval letter that shows Bangla text correctly (Q23).
 - FR-6.7 Approving leave removes the person's roster entries on the leave days in the same transaction, and the manager is shown the removed shifts so that they can be filled.
 
 ### FR-7 Attendance [7]
 - FR-7.1 An employee checks in and checks out once per Dhaka day (Q19).
-- FR-7.2 A second check-in, a check-out without a check-in, and a check-in on a day of approved leave are refused.
+- FR-7.2 A second check-in, a check-out without a check-in, and a check-in on a day of approved leave are refused. A check-in on a Friday or Saturday, or without a shift, is accepted, because the book fair also runs on those days.
 - FR-7.3 "Checked in now" means a check-in today with no check-out. A day left without a check-out is shown to the manager as a missing check-out.
 
 ### FR-8 Weekly roster [8]
 - FR-8.1 A roster entry has a person, a date, a start and end time in 30-minute steps (Dhaka time) and a place: shop or book fair stall (Q20).
 - FR-8.2 The manager and the owner create and remove entries; everyone sees their own roster; the manager sees the whole week.
-- FR-8.3 An entry is refused if it overlaps another entry of the same person or falls on a day of their approved leave, or if the person is not an active employee.
+- FR-8.3 An entry is refused if it overlaps another entry of the same person or falls on a day of their approved leave, if the person is not an active employee, or if its date is before today.
 - FR-8.4 The weekly view runs Sunday to Saturday from the Sunday given; weekend days can be rostered for the book fair.
 
 ### FR-9 Reassignment when leave is approved [9]
@@ -88,7 +88,7 @@ Numbers in brackets are the brief's requirement numbers. "Q" refers to the answe
 - FR-12.2 Every owner change is kept with the old owner, new owner, reason (leave approved, owner on leave, cap reached, waiting, check-in, by hand, book fair), who did it and when; the enquiry page shows it.
 
 ### FR-13 Notices, lists and languages (common rules)
-- FR-13.1 In-app notices: order moved to you, book fair enquiry for you, orders waiting without an owner, leave approved or refused, new leave request to approve. A bell shows the unread count; a notice can be marked read (Q24).
+- FR-13.1 In-app notices: order moved to you, book fair enquiry for you, orders waiting without an owner, leave approved, refused or cancelled, new leave request to approve. A bell shows the unread count; a notice can be marked read (Q24).
 - FR-13.2 Lists that can grow are paged (default 20, at most 100) and sortable or filterable as listed in Q25.
 - FR-13.3 Names, notes, search and print views work in Bangla and English; the main screen labels can switch to Bangla (Q23).
 - FR-13.4 Key changes (stage changes, owner changes, leave decisions, roster changes, overrides) are kept in a history with who and when.
