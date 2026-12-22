@@ -13,13 +13,13 @@ This plan is the single source of truth for generating the hr unit (Mostafiz). A
 
 ## Steps
 
-- [ ] Step 1: Read the employees module and copy its shape; run `make test` before changing anything
-- [ ] Step 2: `leave.rules.ts`: request checks, remaining days, days taken; unit and property-based tests (D1, D3)
-- [ ] Step 3: Leave requests: create with a notice to the approver, get, list, balance; own records only (D1)
-- [ ] Step 4: Roster: weekly view, add, remove, refusals for overlap and leave (E3)
+- [x] Step 1: Read the employees module and copy its shape; run `make test` before changing anything
+- [x] Step 2: `leave.rules.ts`: request checks, remaining days, days taken; unit and property-based tests (D1, D3)
+- [x] Step 3: Leave requests: create with a notice to the approver, get, list, balance; own records only (D1)
+- [ ] Step 4: Roster: weekly view, add, remove, refusals for overlap, leave and a past date (E3)
 - [ ] Step 5: Approve and refuse: approver check, balance check again, removed shifts, call to `onLeaveApproved`, notice, history (D2)
-- [ ] Step 6: Cancel before and during the leave (D3)
-- [ ] Step 7: Attendance: check in with the call to `onCheckIn`, check out, list by date, missing check-outs (E1, E2)
+- [ ] Step 6: Cancel before and during the leave, by the requester or an approver, with a notice to the other side (D3)
+- [ ] Step 7: Attendance: check in with the call to `onCheckIn`, check out, list by date, missing check-outs; weekends and days without a shift are accepted (E1, E2)
 - [ ] Step 8: Only approved leave counts, across attendance and roster; the case with orders is tested with core (D4)
 - [ ] Step 9: `stall.rules.ts` and `StallService.pickOwner`: shift covers now, checked in, eligible, below the cap (F5)
 - [ ] Step 10: OpenAPI examples for every operation; export; Redocly clean

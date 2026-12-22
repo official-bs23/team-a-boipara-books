@@ -732,6 +732,405 @@ paths:
       summary: List orders waiting for an owner, oldest first
       tags:
         - Enquiries
+  /api/v1/leave-requests:
+    get:
+      description: Salespeople and staff see only their own; the manager and the owner see everyone. Sort by created_at or start_on.
+      operationId: LeaveController_list
+      parameters:
+        - name: page
+          required: false
+          in: query
+          schema:
+            minimum: 1
+            default: 1
+            example: 1
+            type: number
+        - name: page_size
+          required: false
+          in: query
+          schema:
+            minimum: 1
+            maximum: 100
+            default: 20
+            example: 20
+            type: number
+        - name: sort
+          required: false
+          in: query
+          description: Field to sort by; put - in front for descending.
+          schema:
+            example: -name
+            type: string
+        - name: status
+          required: false
+          in: query
+          schema:
+            example: pending
+            type: string
+            enum:
+              - pending
+              - approved
+              - refused
+              - cancelled
+        - name: employee_id
+          required: false
+          in: query
+          description: "For the manager and the owner: one person."
+          schema:
+            example: 0194f000-0000-7000-8000-000000000003
+            type: string
+      responses:
+        "200":
+          description: Success
+          content:
+            application/json:
+              example:
+                data:
+                  - id: 0194f000-0000-7000-8000-000000000061
+                    employee:
+                      id: 0194f000-0000-7000-8000-000000000004
+                      name: Nusrat Jahan
+                    start_on: 2026-12-27
+                    end_on: 2026-12-31
+                    reason: Family wedding in Rajshahi
+                    days: 5
+                    days_taken: null
+                    status: pending
+                    decided_by: null
+                    decided_at: null
+                    note: null
+                    created_at: 2026-12-22T11:00:00.000+06:00
+                meta:
+                  page: 1
+                  page_size: 20
+                  total: 1
+                  total_pages: 1
+        "401":
+          description: UNAUTHENTICATED
+          content:
+            application/problem+json:
+              examples:
+                UNAUTHENTICATED:
+                  value:
+                    type: https://boipara.example/problems/unauthenticated
+                    title: Unauthorized
+                    status: 401
+                    code: UNAUTHENTICATED
+                    message: Please sign in again.
+                    errors: []
+                    request_id: 0194f000-0000-7000-8000-000000000999
+        "403":
+          description: FORBIDDEN
+          content:
+            application/problem+json:
+              examples:
+                FORBIDDEN:
+                  value:
+                    type: https://boipara.example/problems/forbidden
+                    title: Forbidden
+                    status: 403
+                    code: FORBIDDEN
+                    message: You are not allowed to do this.
+                    errors: []
+                    request_id: 0194f000-0000-7000-8000-000000000999
+        "422":
+          description: VALIDATION_FAILED
+          content:
+            application/problem+json:
+              examples:
+                VALIDATION_FAILED:
+                  value:
+                    type: https://boipara.example/problems/validation-failed
+                    title: Unprocessable content
+                    status: 422
+                    code: VALIDATION_FAILED
+                    message: Some fields need fixing.
+                    errors:
+                      - field: status
+                        code: NOT_ALLOWED
+                        message: This value is not allowed.
+                    request_id: 0194f000-0000-7000-8000-000000000999
+      summary: List leave requests, newest first
+      tags:
+        - Leave
+    post:
+      description: Counts working days only, Sunday to Thursday, and tells the manager, or the owner when the manager asks. The owner does not ask for leave.
+      operationId: LeaveController_request
+      parameters: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateLeaveDto"
+            examples:
+              example:
+                value:
+                  start_on: 2026-12-27
+                  end_on: 2026-12-31
+                  reason: Family wedding in Rajshahi
+      responses:
+        "201":
+          description: Success
+          content:
+            application/json:
+              example:
+                id: 0194f000-0000-7000-8000-000000000061
+                employee:
+                  id: 0194f000-0000-7000-8000-000000000004
+                  name: Nusrat Jahan
+                start_on: 2026-12-27
+                end_on: 2026-12-31
+                reason: Family wedding in Rajshahi
+                days: 5
+                days_taken: null
+                status: pending
+                decided_by: null
+                decided_at: null
+                note: null
+                created_at: 2026-12-22T11:00:00.000+06:00
+        "401":
+          description: UNAUTHENTICATED
+          content:
+            application/problem+json:
+              examples:
+                UNAUTHENTICATED:
+                  value:
+                    type: https://boipara.example/problems/unauthenticated
+                    title: Unauthorized
+                    status: 401
+                    code: UNAUTHENTICATED
+                    message: Please sign in again.
+                    errors: []
+                    request_id: 0194f000-0000-7000-8000-000000000999
+        "403":
+          description: FORBIDDEN
+          content:
+            application/problem+json:
+              examples:
+                FORBIDDEN:
+                  value:
+                    type: https://boipara.example/problems/forbidden
+                    title: Forbidden
+                    status: 403
+                    code: FORBIDDEN
+                    message: You are not allowed to do this.
+                    errors: []
+                    request_id: 0194f000-0000-7000-8000-000000000999
+        "409":
+          description: LEAVE_OVERLAP
+          content:
+            application/problem+json:
+              examples:
+                LEAVE_OVERLAP:
+                  value:
+                    type: https://boipara.example/problems/leave-overlap
+                    title: Conflict
+                    status: 409
+                    code: LEAVE_OVERLAP
+                    message: You already have leave on some of these days.
+                    errors: []
+                    request_id: 0194f000-0000-7000-8000-000000000999
+        "422":
+          description: VALIDATION_FAILED or LEAVE_EXCEEDS_BALANCE
+          content:
+            application/problem+json:
+              examples:
+                VALIDATION_FAILED:
+                  value:
+                    type: https://boipara.example/problems/validation-failed
+                    title: Unprocessable content
+                    status: 422
+                    code: VALIDATION_FAILED
+                    message: Some fields need fixing.
+                    errors:
+                      - field: end_on
+                        code: CROSSES_YEAR
+                        message: Leave must start and end in the same year.
+                    request_id: 0194f000-0000-7000-8000-000000000999
+                LEAVE_EXCEEDS_BALANCE:
+                  value:
+                    type: https://boipara.example/problems/leave-exceeds-balance
+                    title: Unprocessable content
+                    status: 422
+                    code: LEAVE_EXCEEDS_BALANCE
+                    message: This leave is longer than the days left this year.
+                    errors:
+                      - field: end_on
+                        code: LEAVE_EXCEEDS_BALANCE
+                        message: This leave is longer than the days left this year.
+                    request_id: 0194f000-0000-7000-8000-000000000999
+      summary: Ask for leave
+      tags:
+        - Leave
+  /api/v1/leave-requests/{id}:
+    get:
+      description: A colleague's request answers 404 to salespeople and staff.
+      operationId: LeaveController_get
+      parameters:
+        - name: id
+          required: true
+          in: path
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Success
+          content:
+            application/json:
+              example:
+                id: 0194f000-0000-7000-8000-000000000061
+                employee:
+                  id: 0194f000-0000-7000-8000-000000000004
+                  name: Nusrat Jahan
+                start_on: 2026-12-27
+                end_on: 2026-12-31
+                reason: Family wedding in Rajshahi
+                days: 5
+                days_taken: null
+                status: pending
+                decided_by: null
+                decided_at: null
+                note: null
+                created_at: 2026-12-22T11:00:00.000+06:00
+        "401":
+          description: UNAUTHENTICATED
+          content:
+            application/problem+json:
+              examples:
+                UNAUTHENTICATED:
+                  value:
+                    type: https://boipara.example/problems/unauthenticated
+                    title: Unauthorized
+                    status: 401
+                    code: UNAUTHENTICATED
+                    message: Please sign in again.
+                    errors: []
+                    request_id: 0194f000-0000-7000-8000-000000000999
+        "403":
+          description: FORBIDDEN
+          content:
+            application/problem+json:
+              examples:
+                FORBIDDEN:
+                  value:
+                    type: https://boipara.example/problems/forbidden
+                    title: Forbidden
+                    status: 403
+                    code: FORBIDDEN
+                    message: You are not allowed to do this.
+                    errors: []
+                    request_id: 0194f000-0000-7000-8000-000000000999
+        "404":
+          description: NOT_FOUND
+          content:
+            application/problem+json:
+              examples:
+                NOT_FOUND:
+                  value:
+                    type: https://boipara.example/problems/not-found
+                    title: Not found
+                    status: 404
+                    code: NOT_FOUND
+                    message: We could not find that.
+                    errors: []
+                    request_id: 0194f000-0000-7000-8000-000000000999
+      summary: Read one leave request
+      tags:
+        - Leave
+  /api/v1/leave-balances/{employee_id}:
+    get:
+      description: Remaining is entitled less approved and pending days. A colleague's balance answers 404 to salespeople and staff.
+      operationId: LeaveBalancesController_balance
+      parameters:
+        - name: employee_id
+          required: true
+          in: path
+          schema:
+            type: string
+        - name: year
+          required: false
+          in: query
+          description: This year if left out.
+          schema:
+            minimum: 2000
+            maximum: 2100
+            example: 2026
+            type: number
+      responses:
+        "200":
+          description: Success
+          content:
+            application/json:
+              example:
+                employee_id: 0194f000-0000-7000-8000-000000000004
+                year: 2026
+                entitled: 20
+                approved_days: 3
+                pending_days: 5
+                remaining: 12
+        "401":
+          description: UNAUTHENTICATED
+          content:
+            application/problem+json:
+              examples:
+                UNAUTHENTICATED:
+                  value:
+                    type: https://boipara.example/problems/unauthenticated
+                    title: Unauthorized
+                    status: 401
+                    code: UNAUTHENTICATED
+                    message: Please sign in again.
+                    errors: []
+                    request_id: 0194f000-0000-7000-8000-000000000999
+        "403":
+          description: FORBIDDEN
+          content:
+            application/problem+json:
+              examples:
+                FORBIDDEN:
+                  value:
+                    type: https://boipara.example/problems/forbidden
+                    title: Forbidden
+                    status: 403
+                    code: FORBIDDEN
+                    message: You are not allowed to do this.
+                    errors: []
+                    request_id: 0194f000-0000-7000-8000-000000000999
+        "404":
+          description: NOT_FOUND
+          content:
+            application/problem+json:
+              examples:
+                NOT_FOUND:
+                  value:
+                    type: https://boipara.example/problems/not-found
+                    title: Not found
+                    status: 404
+                    code: NOT_FOUND
+                    message: We could not find that.
+                    errors: []
+                    request_id: 0194f000-0000-7000-8000-000000000999
+        "422":
+          description: VALIDATION_FAILED
+          content:
+            application/problem+json:
+              examples:
+                VALIDATION_FAILED:
+                  value:
+                    type: https://boipara.example/problems/validation-failed
+                    title: Unprocessable content
+                    status: 422
+                    code: VALIDATION_FAILED
+                    message: Some fields need fixing.
+                    errors:
+                      - field: year
+                        code: OUT_OF_RANGE
+                        message: This value is out of range.
+                    request_id: 0194f000-0000-7000-8000-000000000999
+      summary: Read a person's leave balance for one year
+      tags:
+        - Leave
   /api/v1/settings:
     get:
       operationId: SettingsController_get
@@ -951,6 +1350,27 @@ components:
           description: Working days of leave a year; 20 if left out.
           minimum: 0
           maximum: 40
+    CreateLeaveDto:
+      type: object
+      properties:
+        start_on:
+          type: string
+          description: First day of leave, today or later.
+          example: 2026-12-27
+          format: date
+        end_on:
+          type: string
+          description: Last day of leave, in the same year.
+          example: 2026-12-31
+          format: date
+        reason:
+          type: string
+          example: Family wedding in Rajshahi
+          maxLength: 500
+      required:
+        - start_on
+        - end_on
+        - reason
     UpdateSettingsDto:
       type: object
       properties:

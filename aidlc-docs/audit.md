@@ -286,3 +286,107 @@ Tarpor PR din."
 **Context**: INCEPTION - review of the hr corrections. The answer is Sazzad's, passed on by the hr member; the changes go to the pull request that is already open.
 
 ---
+
+## Unit crm
+
+### Requirements Gaps Review and Sazzad's Decision
+**Timestamp**: 2026-12-22T10:50:00Z
+**User Input**: "Md. Sazzad Hossain ami CRM er part ta (SRS, stories ar application design) ektu milaye dekhlam. Ekta confusion ache ar 2 ta chhoto jinish missing laglo:
+
+1. SRS-F04 e bola ache new enquiry create korle signed-in salesperson owner hobe (book fair chara). Kintu manager ar owner o to enquiry create korte pare. Oder khetre non book fair enquiry create korle ki tara nijera owner hobe naki kono salesperson er owner id diye dibe?
+
+2. Enquiry jodi agei won ba lost hoye jay, tarpor owner change korte chaile (PATCH /enquiries/{id}/owner) ki 409 ENQUIRY_CLOSED dibo? messages.ts e code ta ache kintu SRS e lekha nai.
+
+3. Same bhabe kono follow-up agei done ba closed thakle abar complete korte chaile (POST /follow-ups/{id}/complete) ki 409 FOLLOW_UP_CLOSED dibo? Eta o messages.ts e ache kintu SRS e nai.
+
+Vaiya egula ektu bole dile ami docs update kore PR diye dibo.
+
+Sazzad's reply:
+Good catch! 3 tai thik.
+
+1. Manager ba owner enquiry create korle nijera owner hobe na, owner_id diye ekjon salesperson select korben.
+- owner_id na dile 422 (naming owner_id).
+- Salesperson eligible na hole (inactive, chuti te, ba school er jonno trained na) 409 OWNER_NOT_ELIGIBLE.
+- Ekhane cap dhorben na, hate owner change er motoi. Notun owner ke order_moved notice din, history te reason created.
+- Salesperson nije create korle age jemon chilo, nijei owner. Se owner_id pathale 403.
+- Book fair e keu owner_id pathale 422, karon system owner thik kore.
+2. Won ba lost enquiry er owner change: 409 ENQUIRY_CLOSED. OwnershipService.assign eta already dey, apnar notun kore likhte hobe na.
+3. Follow-up pending na hole (done, moved, closed) abar complete korle 409 FOLLOW_UP_CLOSED. Onno karo follow-up hole age 404.
+
+Docs PR e ja thakbe:
+- Age notun main pull korun, karon Mostafiz er PR ei file gulo change koreche.
+- SRS-F04, F09, F11 ar requirements.md (FR-2.1, FR-3.2, FR-3.6). Decisions e D-20: manager ar owner enquiry create korle salesperson select kore, reason shoho.
+- Notun AC: AC-A3.5 (manager salesperson select kore create kore), AC-A3.6 (owner_id chara 422), AC-A3.7 (eligible na hole 409), AC-A3.8 (salesperson owner_id pathale 403), AC-B1.4 (FOLLOW_UP_CLOSED), AC-F7.4 (ENQUIRY_CLOSED). Protitar test name din.
+- QA-140 theke QA-145 sheshe add korun, purono number bodlaben na.
+- application-design.md er error code, story map (A3 8, B1 4, F7 4), stories.md line 5 ar execution-plan.md line 16, 89: mot 145, ar D-1 to D-20.
+- SRS er traceability table, 3 ta Excel, ar audit.md er sheshe apnar proshno ar amar ei uttor add kore din.
+
+Aro 7 ta rule final korlam, code e egulo dhore niben:
+1. GET /follow-ups?due=today : pending gulo, due aj ba tar age, purono ta age. Salesperson shudhu nijer ta dekhbe.
+2. Protita notun enquiry te owner history r prothom row likhben (reason created, stall hole book_fair). Monthly report eta use kore.
+3. Salesperson nije enquiry create korle cap (15) atkabe na.
+4. Owner chara waiting enquiry manager ba owner won/lost korte parbe. Report e Unowned row te jabe.
+5. Report e future month dile 422 (month). Je chole geche, tar row shudhu oi mash e kono enquiry thakle dekhabe.
+6. Limit: title 200, contact note 1000, lost_note 500, address 300, contact_person 120, estimated_value 0 theke 999,999,999. Bhul customer_id ba owner_id dile 422.
+7. Customer er type pore school hole, ba salesperson er training flag tule nile, ekhonkar owner thakbe. Training rule porer move theke."
+**AI Response**: "Updated requirements.md (FR-2.1, FR-3.2, FR-3.6), srs.md (SRS-F04, SRS-F09, SRS-F11, Decision D-20, and traceability table), stories.md (AC-A3.5 to AC-A3.8, AC-B1.4, AC-F7.4, total 145), qa-checkpoints.md (QA-140 to QA-145), application-design.md (error codes), unit-of-work-story-map.md (A3 8, B1 4, F7 4), execution-plan.md (145 ACs and D-1 to D-20), and the three Excel copies (srs.xlsx, stories.xlsx, qa-checkpoints.xlsx) on branch docs/crm-gaps. No application code was changed."
+**Context**: INCEPTION - Requirements Analysis, User Stories and Application Design, corrections for the crm unit before Code Generation.
+
+---
+
+## Unit hr, continued
+
+### Code Generation, Leave Requests
+**Timestamp**: 2026-12-22T10:05:57Z
+**User Input**: "shuro koro,,new bracnch create kore korba kintu"
+**AI Response**: "On the branch feat/hr-leave, from the approved plan, steps 1 to 3: the leave rules with unit and property-based tests, and the endpoints to ask for leave, read one request, list requests and read the balance, with API tests for every criterion of story D1. The API document is exported again. Approve, refuse and cancel are the next steps."
+**Context**: CONSTRUCTION - Code Generation, hr unit, plan steps 1 to 3.
+
+---
+
+### Four New Rules from Sazzad
+**Timestamp**: 2026-12-22T10:40:00Z
+**User Input**: "Aro 3 ta rule add korlam, consider these:
+
+1. Leave cancel hole onno pokkho notice pabe (kind `leave_decided`, status `cancelled`): requester cancel korle approver, approver cancel korle requester.
+2. Purono tarikh e shift add korle 422 (date).
+3. Shukro-shonibar ba shift chara o check-in kora jabe, book fair er jonno.
+4. Owner je karo leave approve, refuse ba cancel korte parbe, shudhu manager er ta na. Manager age jemon chilo temon-i: salesperson ar staff er ta dekhbe, nijer ta parbe na. Staff er notun request er notice manager er kachei jabe.eita details e bolo"
+**AI Response**: "Explained each rule with an example. Nothing was changed yet."
+**Context**: CONSTRUCTION - hr unit. The rules are Sazzad's, passed on by the hr member.
+
+---
+
+### Four New Rules, Added to the Documents
+**Timestamp**: 2026-12-22T10:46:38Z
+**User Input**: "vaiya amke korte bolse,,,toh akon ei branch e ei kaj kore pore akbare kora jabe na"
+**AI Response**: "On feat/hr-leave: the owner can decide anyone's leave (D-20), a notice to the other side when leave is cancelled (D-21), no shift on a past date (D-22), and check-in on weekends and without a shift (D-23). Added 6 acceptance criteria with test names and QA checkpoints (QA-140 to QA-145), so the total is 145, and updated requirements.md, prd.md, srs.md, personas.md, stories.md, qa-checkpoints.md, the design, the story map, the execution plan, the hr plan and the Excel copies. When leave that is still pending is cancelled by its requester, the notice goes to the person the request was announced to; this detail is a proposal for the member to confirm. The leave request code already followed the rules; one function was renamed to say what it does. The rest of the behaviour comes with plan steps 4 to 7."
+**Context**: CONSTRUCTION - hr unit, requirements corrected before plan steps 4 to 7.
+
+---
+
+## All units
+
+### Requirements Gaps, Full Check
+**Timestamp**: 2026-12-22T10:26:02Z
+**User Input**: "FYI: we shouldn't have these kinds of gaps from both teammates in our initial planning! You should be more careful and wise next times!"
+**AI Response**: "Compared the brief, the requirements, the stories, the design, the database schema and the code, action by action: done twice, already closed, each role, a missing approver, unknown ids, past and future dates, limits and notices. Found 12 more gaps in the crm, hr and core rules and proposed a rule for each."
+**Context**: INCEPTION - Requirements Analysis, User Stories and Application Design, corrections for all units.
+
+---
+
+### Requirements Gaps, Who Decides Leave
+**Timestamp**: 2026-12-22T10:27:48Z
+**User Input**: "Chose "Owner can decide any request" on the decision card asking "Choose who approves staff leave when the manager is away""
+**AI Response**: "Wrote the 12 rules into requirements.md, srs.md (decisions D-21 to D-25), prd.md, stories.md, qa-checkpoints.md (QA-146 to QA-159), application-design.md, the story map, the execution plan and the Excel copies. The total is now 159 acceptance criteria. D-21 widens the answer to question 18. Added step 19a to the core plan. No application code was changed."
+**Context**: INCEPTION - Requirements Analysis, User Stories and Application Design, corrections for all units.
+
+---
+
+### Requirements Gaps, One Set of Numbers
+**Timestamp**: 2026-12-22T11:25:52Z
+**User Input**: "Got another PR please review"
+**AI Response**: "The crm and hr branches both used D-20 and QA-140 to QA-145. Joined both branches with the full check and gave every rule one number: the crm rule keeps D-20 and QA-140 to QA-145. The four hr rules keep their wording, criterion ids and test names, and their decisions are now D-21 (the owner decides anyone's leave), D-26 (notice on cancel), D-27 (no shift on a past date) and D-28 (check-in on any day). The total is 161 acceptance criteria with QA-001 to QA-161. The leave code is unchanged."
+**Context**: INCEPTION and CONSTRUCTION - corrections for all units.
+
+---

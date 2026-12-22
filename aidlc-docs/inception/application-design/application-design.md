@@ -43,19 +43,19 @@ Base path `/api/v1`. Full details are in the OpenAPI file. "Own" means a record 
 | `GET /settings`, `PATCH /settings` | core | owner | 200 | 403, 422 |
 | `GET /enquiries/unowned` | core | manager, owner | 200 | 403 |
 | `GET /customers`, `POST /customers`, `GET /customers/{id}`, `PATCH /customers/{id}`, `POST /customers/{id}/contacts` | crm | salesperson, manager, owner | 200, 201 | 403, 404, 422 |
-| `GET /enquiries`, `POST /enquiries`, `GET /enquiries/{id}`, `GET /enquiries/{id}/history` | crm | salesperson (own), manager, owner | 200, 201 | 403, 404, 422 |
+| `GET /enquiries`, `POST /enquiries`, `GET /enquiries/{id}`, `GET /enquiries/{id}/history` | crm | salesperson (own), manager, owner | 200, 201 | 403, 404, 409 `OWNER_NOT_ELIGIBLE`, 422 |
 | `PATCH /enquiries/{id}/stage` | crm | salesperson (own), manager, owner | 200 | 404, 409 `INVALID_STAGE_CHANGE`, 422 |
-| `PATCH /enquiries/{id}/owner` | crm | manager, owner | 200 | 403, 404, 409 `OWNER_NOT_ELIGIBLE` |
-| `GET /follow-ups`, `POST /follow-ups/{id}/complete` | crm | salesperson (own), manager, owner | 200 | 404, 422 `NOT_A_WORKING_DAY` |
+| `PATCH /enquiries/{id}/owner` | crm | manager, owner | 200 | 403, 404, 409 `OWNER_NOT_ELIGIBLE`, `ENQUIRY_CLOSED` |
+| `GET /follow-ups?due=today`, `POST /follow-ups/{id}/complete` | crm | salesperson (own), manager, owner | 200 | 404, 409 `FOLLOW_UP_CLOSED`, 422 `NOT_A_WORKING_DAY` |
 | `GET /follow-ups/late` | crm | manager, owner | 200 | 403 |
 | `GET /reports/enquiries?month=` | crm | manager, owner, salesperson (own row) | 200 | 403, 422 |
 | `GET /notifications`, `GET /notifications/unread-count`, `POST /notifications/{id}/read` | crm | all (own) | 200, 204 | 404 |
 | `POST /leave-requests`, `GET /leave-requests`, `GET /leave-requests/{id}`, `GET /leave-balances/{employee_id}` | hr | all (own), manager, owner | 201, 200 | 403 (the owner requesting), 404, 409 `LEAVE_OVERLAP`, 422 `LEAVE_EXCEEDS_BALANCE` |
 | `POST /leave-requests/{id}/approve`, `POST /leave-requests/{id}/refuse` | hr | manager, owner | 200 | 403 `SELF_APPROVAL`, 404, 409 `LEAVE_ENDED`, `LEAVE_DECIDED`, 422 `LEAVE_EXCEEDS_BALANCE` |
-| `POST /leave-requests/{id}/cancel` | hr | requester, approver | 200 | 404, 409 `LEAVE_ENDED`, `LEAVE_DECIDED` |
+| `POST /leave-requests/{id}/cancel` | hr | requester; manager (salespeople and staff), owner (anyone) | 200 | 404, 409 `LEAVE_ENDED`, `LEAVE_DECIDED` |
 | `POST /attendance/check-in`, `POST /attendance/check-out` | hr | all | 201, 200 | 409 `ALREADY_CHECKED_IN`, `NOT_CHECKED_IN`, `ALREADY_CHECKED_OUT`, `ON_LEAVE` |
 | `GET /attendance?date=`, `GET /attendance/missing-check-outs` | hr | all (own); the second: manager, owner | 200 | 403 |
-| `GET /roster?week=`, `POST /roster-entries`, `DELETE /roster-entries/{id}` | hr | all (own view); changes: manager, owner | 200, 201, 204 | 403, 409 `ROSTER_OVERLAP`, `ON_LEAVE`, 422 |
+| `GET /roster?week=`, `POST /roster-entries`, `DELETE /roster-entries/{id}` | hr | all (own view); changes: manager, owner | 200, 201, 204 | 403, 409 `ROSTER_OVERLAP`, `ON_LEAVE`, 422 (a past date included) |
 | `GET /health` | core | public | 200 | |
 
 Two answers carry the story of a move to the screen. Approving leave returns `{ leave, moved: [{ enquiry_id, title, customer_name, to_name }], waiting: [...], removed_shifts: [...] }`. Checking in returns `{ attendance, moved: [...], waiting_count }`.
