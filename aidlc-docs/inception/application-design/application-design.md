@@ -50,10 +50,10 @@ Base path `/api/v1`. Full details are in the OpenAPI file. "Own" means a record 
 | `GET /follow-ups/late` | crm | manager, owner | 200 | 403 |
 | `GET /reports/enquiries?month=` | crm | manager, owner, salesperson (own row) | 200 | 403, 422 |
 | `GET /notifications`, `GET /notifications/unread-count`, `POST /notifications/{id}/read` | crm | all (own) | 200, 204 | 404 |
-| `POST /leave-requests`, `GET /leave-requests`, `GET /leave-requests/{id}`, `GET /leave-balances/{employee_id}` | hr | all (own), manager, owner | 201, 200 | 404, 409 `LEAVE_OVERLAP`, 422 `LEAVE_EXCEEDS_BALANCE` |
-| `POST /leave-requests/{id}/approve`, `POST /leave-requests/{id}/refuse` | hr | manager, owner | 200 | 403 `SELF_APPROVAL`, 404, 409 `LEAVE_ENDED` |
-| `POST /leave-requests/{id}/cancel` | hr | requester, approver | 200 | 404, 409 `LEAVE_ENDED` |
-| `POST /attendance/check-in`, `POST /attendance/check-out` | hr | all | 201, 200 | 409 `ALREADY_CHECKED_IN`, `NOT_CHECKED_IN`, `ON_LEAVE` |
+| `POST /leave-requests`, `GET /leave-requests`, `GET /leave-requests/{id}`, `GET /leave-balances/{employee_id}` | hr | all (own), manager, owner | 201, 200 | 403 (the owner requesting), 404, 409 `LEAVE_OVERLAP`, 422 `LEAVE_EXCEEDS_BALANCE` |
+| `POST /leave-requests/{id}/approve`, `POST /leave-requests/{id}/refuse` | hr | manager, owner | 200 | 403 `SELF_APPROVAL`, 404, 409 `LEAVE_ENDED`, `LEAVE_DECIDED`, 422 `LEAVE_EXCEEDS_BALANCE` |
+| `POST /leave-requests/{id}/cancel` | hr | requester, approver | 200 | 404, 409 `LEAVE_ENDED`, `LEAVE_DECIDED` |
+| `POST /attendance/check-in`, `POST /attendance/check-out` | hr | all | 201, 200 | 409 `ALREADY_CHECKED_IN`, `NOT_CHECKED_IN`, `ALREADY_CHECKED_OUT`, `ON_LEAVE` |
 | `GET /attendance?date=`, `GET /attendance/missing-check-outs` | hr | all (own); the second: manager, owner | 200 | 403 |
 | `GET /roster?week=`, `POST /roster-entries`, `DELETE /roster-entries/{id}` | hr | all (own view); changes: manager, owner | 200, 201, 204 | 403, 409 `ROSTER_OVERLAP`, `ON_LEAVE`, 422 |
 | `GET /health` | core | public | 200 | |
@@ -73,7 +73,7 @@ Two answers carry the story of a move to the screen. Approving leave returns `{ 
 | Enquiry | `/enquiries/:id` | salesperson (own), manager, owner | Stage steps, follow-up, owner history, change owner (manager, owner) |
 | Late and unowned | `/follow-ups/late` | manager, owner | Late follow-ups and orders without an owner, with "Give to" |
 | Monthly report | `/reports` | salesperson (own row), manager, owner | Month picker, table, print view |
-| Leave | `/leave` | all | Balance, own requests, new request that shows its working days before sending |
+| Leave | `/leave` | manager, salesperson, staff | Balance, own requests, new request that shows its working days before sending |
 | Leave to approve | `/leave/approvals` | manager, owner | Approve or refuse; the result shows what moved, to whom, what waits, and removed shifts |
 | Leave letter | `/leave/:id/letter` | requester, manager, owner | Print view in English and Bangla |
 | Attendance | `/attendance` | manager, owner | Who is at work now, by date, missing check-outs |
