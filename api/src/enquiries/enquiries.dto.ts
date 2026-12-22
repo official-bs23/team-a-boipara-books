@@ -91,3 +91,10 @@ export class EnquiryQuery extends PageQuery {
   @IsIn(ENQUIRY_SOURCES)
   source?: EnquirySource;
 }
+
+export class ChangeOwnerDto {
+  @ApiProperty({ example: '0194f000-0000-7000-8000-000000000003' })
+  @IsNotEmpty()
+  @IsUUID()
+  owner_id!: string;
+}

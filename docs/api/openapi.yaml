@@ -1651,6 +1651,509 @@ paths:
       summary: Move an enquiry to the next stage; winning or losing closes the pending follow-up
       tags:
         - Enquiries
+  /api/v1/enquiries/{id}/owner:
+    patch:
+      operationId: EnquiriesController_changeOwner
+      parameters:
+        - name: id
+          required: true
+          in: path
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ChangeOwnerDto"
+            examples:
+              example:
+                value:
+                  owner_id: 0194f000-0000-7000-8000-000000000003
+      responses:
+        "200":
+          description: Success
+          content:
+            application/json:
+              example:
+                id: 0194f000-0000-7000-8000-000000000020
+                customer_id: 0194f000-0000-7000-8000-000000000010
+                customer_name: Udayan School
+                customer_type: school
+                title: 300 class-six textbooks
+                estimated_value: 120000
+                currency: BDT
+                source: phone
+                stage: new
+                owner:
+                  id: 0194f000-0000-7000-8000-000000000003
+                  name: Rahim Mia
+                waiting: false
+                lost_reason: null
+                lost_note: null
+                closed_at: null
+                next_follow_up_on: 2026-12-27
+                created_by: 0194f000-0000-7000-8000-000000000003
+                created_at: 2026-12-22T11:00:00.000+06:00
+        "401":
+          description: UNAUTHENTICATED
+          content:
+            application/problem+json:
+              examples:
+                UNAUTHENTICATED:
+                  value:
+                    type: https://boipara.example/problems/unauthenticated
+                    title: Unauthorized
+                    status: 401
+                    code: UNAUTHENTICATED
+                    message: Please sign in again.
+                    errors: []
+                    request_id: 0194f000-0000-7000-8000-000000000999
+        "403":
+          description: FORBIDDEN
+          content:
+            application/problem+json:
+              examples:
+                FORBIDDEN:
+                  value:
+                    type: https://boipara.example/problems/forbidden
+                    title: Forbidden
+                    status: 403
+                    code: FORBIDDEN
+                    message: You are not allowed to do this.
+                    errors: []
+                    request_id: 0194f000-0000-7000-8000-000000000999
+        "404":
+          description: NOT_FOUND
+          content:
+            application/problem+json:
+              examples:
+                NOT_FOUND:
+                  value:
+                    type: https://boipara.example/problems/not-found
+                    title: Not found
+                    status: 404
+                    code: NOT_FOUND
+                    message: We could not find that.
+                    errors: []
+                    request_id: 0194f000-0000-7000-8000-000000000999
+        "409":
+          description: OWNER_NOT_ELIGIBLE or ENQUIRY_CLOSED
+          content:
+            application/problem+json:
+              examples:
+                OWNER_NOT_ELIGIBLE:
+                  value:
+                    type: https://boipara.example/problems/owner-not-eligible
+                    title: Conflict
+                    status: 409
+                    code: OWNER_NOT_ELIGIBLE
+                    message: "This person cannot take the enquiry: check their training, leave and account."
+                    errors: []
+                    request_id: 0194f000-0000-7000-8000-000000000999
+                ENQUIRY_CLOSED:
+                  value:
+                    type: https://boipara.example/problems/enquiry-closed
+                    title: Conflict
+                    status: 409
+                    code: ENQUIRY_CLOSED
+                    message: This enquiry is already won or lost.
+                    errors: []
+                    request_id: 0194f000-0000-7000-8000-000000000999
+        "422":
+          description: VALIDATION_FAILED
+          content:
+            application/problem+json:
+              examples:
+                VALIDATION_FAILED:
+                  value:
+                    type: https://boipara.example/problems/validation-failed
+                    title: Unprocessable content
+                    status: 422
+                    code: VALIDATION_FAILED
+                    message: Some fields need fixing.
+                    errors:
+                      - field: owner_id
+                        code: REQUIRED
+                        message: This field is required.
+                    request_id: 0194f000-0000-7000-8000-000000000999
+      summary: Change the owner of an open or waiting enquiry by hand
+      tags:
+        - Enquiries
+  /api/v1/enquiries/{id}/history:
+    get:
+      operationId: EnquiriesController_history
+      parameters:
+        - name: id
+          required: true
+          in: path
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Success
+          content:
+            application/json:
+              example:
+                data:
+                  - kind: owner_changed
+                    from_owner: null
+                    to_owner:
+                      id: 0194f000-0000-7000-8000-000000000003
+                      name: Rahim Mia
+                    reason: manual
+                    actor:
+                      id: 0194f000-0000-7000-8000-000000000002
+                      name: Kamal Uddin
+                    at: 2026-12-22T11:00:00.000+06:00
+        "401":
+          description: UNAUTHENTICATED
+          content:
+            application/problem+json:
+              examples:
+                UNAUTHENTICATED:
+                  value:
+                    type: https://boipara.example/problems/unauthenticated
+                    title: Unauthorized
+                    status: 401
+                    code: UNAUTHENTICATED
+                    message: Please sign in again.
+                    errors: []
+                    request_id: 0194f000-0000-7000-8000-000000000999
+        "403":
+          description: FORBIDDEN
+          content:
+            application/problem+json:
+              examples:
+                FORBIDDEN:
+                  value:
+                    type: https://boipara.example/problems/forbidden
+                    title: Forbidden
+                    status: 403
+                    code: FORBIDDEN
+                    message: You are not allowed to do this.
+                    errors: []
+                    request_id: 0194f000-0000-7000-8000-000000000999
+        "404":
+          description: NOT_FOUND
+          content:
+            application/problem+json:
+              examples:
+                NOT_FOUND:
+                  value:
+                    type: https://boipara.example/problems/not-found
+                    title: Not found
+                    status: 404
+                    code: NOT_FOUND
+                    message: We could not find that.
+                    errors: []
+                    request_id: 0194f000-0000-7000-8000-000000000999
+      summary: Read owner changes and stage changes for an enquiry, newest first
+      tags:
+        - Enquiries
+  /api/v1/follow-ups:
+    get:
+      operationId: FollowUpsController_list
+      parameters:
+        - name: page
+          required: false
+          in: query
+          schema:
+            minimum: 1
+            default: 1
+            example: 1
+            type: number
+        - name: page_size
+          required: false
+          in: query
+          schema:
+            minimum: 1
+            maximum: 100
+            default: 20
+            example: 20
+            type: number
+        - name: sort
+          required: false
+          in: query
+          description: Field to sort by; put - in front for descending.
+          schema:
+            example: -name
+            type: string
+        - name: due
+          required: false
+          in: query
+          schema:
+            example: today
+            type: string
+            enum:
+              - today
+      responses:
+        "200":
+          description: Success
+          content:
+            application/json:
+              example:
+                data:
+                  - id: 0194f000-0000-7000-8000-000000000030
+                    enquiry_id: 0194f000-0000-7000-8000-000000000020
+                    enquiry_title: 300 class-six textbooks
+                    customer_name: Udayan School
+                    owner:
+                      id: 0194f000-0000-7000-8000-000000000003
+                      name: Rahim Mia
+                    due_on: 2026-12-22
+                    status: pending
+                    outcome: null
+                    completed_at: null
+                    created_at: 2026-12-22T11:00:00.000+06:00
+                meta:
+                  page: 1
+                  page_size: 20
+                  total: 1
+                  total_pages: 1
+        "401":
+          description: UNAUTHENTICATED
+          content:
+            application/problem+json:
+              examples:
+                UNAUTHENTICATED:
+                  value:
+                    type: https://boipara.example/problems/unauthenticated
+                    title: Unauthorized
+                    status: 401
+                    code: UNAUTHENTICATED
+                    message: Please sign in again.
+                    errors: []
+                    request_id: 0194f000-0000-7000-8000-000000000999
+        "403":
+          description: FORBIDDEN
+          content:
+            application/problem+json:
+              examples:
+                FORBIDDEN:
+                  value:
+                    type: https://boipara.example/problems/forbidden
+                    title: Forbidden
+                    status: 403
+                    code: FORBIDDEN
+                    message: You are not allowed to do this.
+                    errors: []
+                    request_id: 0194f000-0000-7000-8000-000000000999
+      summary: List pending follow-ups, oldest first (own records only for salespeople)
+      tags:
+        - Follow-ups
+  /api/v1/follow-ups/late:
+    get:
+      operationId: FollowUpsController_late
+      parameters:
+        - name: page
+          required: false
+          in: query
+          schema:
+            minimum: 1
+            default: 1
+            example: 1
+            type: number
+        - name: page_size
+          required: false
+          in: query
+          schema:
+            minimum: 1
+            maximum: 100
+            default: 20
+            example: 20
+            type: number
+        - name: sort
+          required: false
+          in: query
+          description: Field to sort by; put - in front for descending.
+          schema:
+            example: -name
+            type: string
+      responses:
+        "200":
+          description: Success
+          content:
+            application/json:
+              example:
+                data:
+                  - id: 0194f000-0000-7000-8000-000000000030
+                    enquiry_id: 0194f000-0000-7000-8000-000000000020
+                    enquiry_title: 300 class-six textbooks
+                    customer_name: Udayan School
+                    owner:
+                      id: 0194f000-0000-7000-8000-000000000003
+                      name: Rahim Mia
+                    due_on: 2026-12-17
+                    status: pending
+                    outcome: null
+                    completed_at: null
+                    created_at: 2026-12-22T11:00:00.000+06:00
+                    working_days_late: 2
+                meta:
+                  page: 1
+                  page_size: 20
+                  total: 1
+                  total_pages: 1
+        "401":
+          description: UNAUTHENTICATED
+          content:
+            application/problem+json:
+              examples:
+                UNAUTHENTICATED:
+                  value:
+                    type: https://boipara.example/problems/unauthenticated
+                    title: Unauthorized
+                    status: 401
+                    code: UNAUTHENTICATED
+                    message: Please sign in again.
+                    errors: []
+                    request_id: 0194f000-0000-7000-8000-000000000999
+        "403":
+          description: FORBIDDEN
+          content:
+            application/problem+json:
+              examples:
+                FORBIDDEN:
+                  value:
+                    type: https://boipara.example/problems/forbidden
+                    title: Forbidden
+                    status: 403
+                    code: FORBIDDEN
+                    message: You are not allowed to do this.
+                    errors: []
+                    request_id: 0194f000-0000-7000-8000-000000000999
+      summary: List pending follow-ups two or more working days late, oldest first
+      tags:
+        - Follow-ups
+  /api/v1/follow-ups/{id}/complete:
+    post:
+      operationId: FollowUpsController_complete
+      parameters:
+        - name: id
+          required: true
+          in: path
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CompleteFollowUpDto"
+            examples:
+              example:
+                value:
+                  outcome: Sent price list
+                  next_follow_up_on: 2026-12-28
+      responses:
+        "200":
+          description: Success
+          content:
+            application/json:
+              example:
+                completed:
+                  id: 0194f000-0000-7000-8000-000000000030
+                  enquiry_id: 0194f000-0000-7000-8000-000000000020
+                  enquiry_title: 300 class-six textbooks
+                  customer_name: Udayan School
+                  owner:
+                    id: 0194f000-0000-7000-8000-000000000003
+                    name: Rahim Mia
+                  due_on: 2026-12-22
+                  status: done
+                  outcome: Sent price list
+                  completed_at: 2026-12-22T11:00:00.000+06:00
+                  created_at: 2026-12-22T11:00:00.000+06:00
+                next:
+                  id: 0194f000-0000-7000-8000-000000000031
+                  enquiry_id: 0194f000-0000-7000-8000-000000000020
+                  enquiry_title: 300 class-six textbooks
+                  customer_name: Udayan School
+                  owner:
+                    id: 0194f000-0000-7000-8000-000000000003
+                    name: Rahim Mia
+                  due_on: 2026-12-28
+                  status: pending
+                  outcome: null
+                  completed_at: null
+                  created_at: 2026-12-22T11:00:00.000+06:00
+        "401":
+          description: UNAUTHENTICATED
+          content:
+            application/problem+json:
+              examples:
+                UNAUTHENTICATED:
+                  value:
+                    type: https://boipara.example/problems/unauthenticated
+                    title: Unauthorized
+                    status: 401
+                    code: UNAUTHENTICATED
+                    message: Please sign in again.
+                    errors: []
+                    request_id: 0194f000-0000-7000-8000-000000000999
+        "403":
+          description: FORBIDDEN
+          content:
+            application/problem+json:
+              examples:
+                FORBIDDEN:
+                  value:
+                    type: https://boipara.example/problems/forbidden
+                    title: Forbidden
+                    status: 403
+                    code: FORBIDDEN
+                    message: You are not allowed to do this.
+                    errors: []
+                    request_id: 0194f000-0000-7000-8000-000000000999
+        "404":
+          description: NOT_FOUND
+          content:
+            application/problem+json:
+              examples:
+                NOT_FOUND:
+                  value:
+                    type: https://boipara.example/problems/not-found
+                    title: Not found
+                    status: 404
+                    code: NOT_FOUND
+                    message: We could not find that.
+                    errors: []
+                    request_id: 0194f000-0000-7000-8000-000000000999
+        "409":
+          description: FOLLOW_UP_CLOSED
+          content:
+            application/problem+json:
+              examples:
+                FOLLOW_UP_CLOSED:
+                  value:
+                    type: https://boipara.example/problems/follow-up-closed
+                    title: Conflict
+                    status: 409
+                    code: FOLLOW_UP_CLOSED
+                    message: This follow-up is already closed.
+                    errors: []
+                    request_id: 0194f000-0000-7000-8000-000000000999
+        "422":
+          description: VALIDATION_FAILED
+          content:
+            application/problem+json:
+              examples:
+                VALIDATION_FAILED:
+                  value:
+                    type: https://boipara.example/problems/validation-failed
+                    title: Unprocessable content
+                    status: 422
+                    code: VALIDATION_FAILED
+                    message: Some fields need fixing.
+                    errors:
+                      - field: next_follow_up_on
+                        code: NOT_A_WORKING_DAY
+                        message: Choose a working day, Sunday to Thursday.
+                    request_id: 0194f000-0000-7000-8000-000000000999
+      summary: Complete a pending follow-up and create the next one in the same transaction
+      tags:
+        - Follow-ups
   /api/v1/leave-requests:
     get:
       description: Salespeople and staff see only their own; the manager and the owner see everyone. Sort by created_at or start_on.
@@ -2929,6 +3432,27 @@ components:
           maxLength: 500
       required:
         - stage
+    ChangeOwnerDto:
+      type: object
+      properties:
+        owner_id:
+          type: string
+          example: 0194f000-0000-7000-8000-000000000003
+      required:
+        - owner_id
+    CompleteFollowUpDto:
+      type: object
+      properties:
+        outcome:
+          type: string
+          example: Sent price list
+          maxLength: 1000
+        next_follow_up_on:
+          type: string
+          description: Working date after today. Required while the enquiry is open.
+          example: 2026-12-28
+      required:
+        - outcome
     CreateLeaveDto:
       type: object
       properties:

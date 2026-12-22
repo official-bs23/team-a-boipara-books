@@ -5,8 +5,14 @@ import { Ctx } from '../common/context';
 import { ParseIdPipe } from '../common/validators';
 import { ApiDoc } from '../openapi/api-doc.decorator';
 import { pageExample } from '../openapi/examples';
-import { ChangeStageDto, CreateEnquiryDto, EnquiryQuery } from './enquiries.dto';
-import { CHANGE_STAGE_EXAMPLE, CREATE_ENQUIRY_EXAMPLE, ENQUIRY_EXAMPLE } from './enquiries.examples';
+import { ChangeOwnerDto, ChangeStageDto, CreateEnquiryDto, EnquiryQuery } from './enquiries.dto';
+import {
+  CHANGE_OWNER_EXAMPLE,
+  CHANGE_STAGE_EXAMPLE,
+  CREATE_ENQUIRY_EXAMPLE,
+  ENQUIRY_EXAMPLE,
+  ENQUIRY_HISTORY_EXAMPLE,
+} from './enquiries.examples';
 import { EnquiriesService } from './enquiries.service';
 
 @ApiTags('Enquiries')
@@ -66,5 +72,32 @@ export class EnquiriesController {
   })
   changeStage(@Caller() ctx: Ctx, @Param('id', ParseIdPipe) id: string, @Body() body: ChangeStageDto) {
     return this.enquiries.changeStage(ctx, id, body);
+  }
+
+  @Patch(':id/owner')
+  @Roles('manager', 'owner')
+  @ApiDoc({
+    summary: 'Change the owner of an open or waiting enquiry by hand',
+    request: { type: ChangeOwnerDto, example: CHANGE_OWNER_EXAMPLE },
+    success: { status: 200, example: ENQUIRY_EXAMPLE },
+    errors: [
+      { status: 404, code: 'NOT_FOUND' },
+      { status: 409, code: 'OWNER_NOT_ELIGIBLE' },
+      { status: 409, code: 'ENQUIRY_CLOSED' },
+      { status: 422, code: 'VALIDATION_FAILED', fields: [{ field: 'owner_id', code: 'REQUIRED' }] },
+    ],
+  })
+  changeOwner(@Caller() ctx: Ctx, @Param('id', ParseIdPipe) id: string, @Body() body: ChangeOwnerDto) {
+    return this.enquiries.changeOwner(ctx, id, body);
+  }
+
+  @Get(':id/history')
+  @ApiDoc({
+    summary: 'Read owner changes and stage changes for an enquiry, newest first',
+    success: { status: 200, example: ENQUIRY_HISTORY_EXAMPLE },
+    errors: [{ status: 404, code: 'NOT_FOUND' }],
+  })
+  history(@Caller() ctx: Ctx, @Param('id', ParseIdPipe) id: string) {
+    return this.enquiries.history(ctx, id);
   }
 }

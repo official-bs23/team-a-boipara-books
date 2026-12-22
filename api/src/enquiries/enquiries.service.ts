@@ -7,11 +7,20 @@ import { conflict, forbidden, invalid, notFound } from '../common/errors';
 import { orderBy, Page, pageWindow, toPage } from '../common/paging';
 import { isWorkingDay, nextWorkingDay } from '../common/working-days';
 import { DATABASE, Db, inTransaction, Tx } from '../database/database';
-import { customers, CustomerType, employees, enquiries, enquiryOwnerHistory, followUps } from '../database/schema';
+import {
+  auditEvents,
+  customers,
+  CustomerType,
+  employees,
+  enquiries,
+  enquiryOwnerHistory,
+  followUps,
+} from '../database/schema';
 import { NotificationsService } from '../notifications/notifications.service';
+import { OwnershipService } from '../reassignment/ownership.service';
 import { PresenceService } from '../reassignment/presence.service';
 import { StallService } from '../roster/stall.service';
-import { ChangeStageDto, CreateEnquiryDto, EnquiryQuery } from './enquiries.dto';
+import { ChangeOwnerDto, ChangeStageDto, CreateEnquiryDto, EnquiryQuery } from './enquiries.dto';
 import { nextStage } from './stage.rules';
 
 interface EnquiryJoined {
@@ -65,6 +74,7 @@ export class EnquiriesService {
     @Inject(DATABASE) private readonly db: Db,
     private readonly clock: Clock,
     private readonly audit: AuditService,
+    private readonly ownership: OwnershipService,
     private readonly presence: PresenceService,
     private readonly stall: StallService,
     private readonly notices: NotificationsService,
@@ -184,6 +194,68 @@ export class EnquiriesService {
       const [loaded] = await this.baseSelect(tx).where(eq(enquiries.id, id));
       return enquiryJson(loaded);
     });
+  }
+
+  async changeOwner(ctx: Ctx, id: string, dto: ChangeOwnerDto): Promise<EnquiryJson> {
+    const today = this.clock.today();
+    return inTransaction(this.db, async (tx) => {
+      const [order] = await tx
+        .select({ id: enquiries.id, stage: enquiries.stage, customerType: customers.type })
+        .from(enquiries)
+        .innerJoin(customers, eq(enquiries.customerId, customers.id))
+        .where(eq(enquiries.id, id))
+        .for('update', { of: enquiries });
+      if (!order) throw notFound();
+      if (order.stage === 'won' || order.stage === 'lost') throw conflict('ENQUIRY_CLOSED');
+      await this.checkEligibleSalesperson(tx, dto.owner_id, order.customerType, today);
+      await this.ownership.assign(tx, {
+        enquiryId: id,
+        toId: dto.owner_id,
+        reason: 'manual',
+        actorId: ctx.employeeId,
+        followUp: 'keep_date',
+      });
+      const [loaded] = await this.baseSelect(tx).where(eq(enquiries.id, id));
+      return enquiryJson(loaded);
+    });
+  }
+
+  async history(ctx: Ctx, id: string) {
+    const [exists] = await this.db.select({ id: enquiries.id }).from(enquiries).where(this.scopeWhere(ctx, id));
+    if (!exists) throw notFound();
+    const ownerRows = await this.db
+      .select()
+      .from(enquiryOwnerHistory)
+      .where(eq(enquiryOwnerHistory.enquiryId, id))
+      .orderBy(desc(enquiryOwnerHistory.at), desc(enquiryOwnerHistory.id));
+    const stageRows = await this.db
+      .select()
+      .from(auditEvents)
+      .where(
+        and(eq(auditEvents.entity, 'enquiry'), eq(auditEvents.entityId, id), eq(auditEvents.action, 'stage_changed')),
+      )
+      .orderBy(desc(auditEvents.at), desc(auditEvents.id));
+    const people = await this.db.select({ id: employees.id, name: employees.name }).from(employees);
+    const names = new Map(people.map((p) => [p.id, p.name]));
+    const ref = (personId: string | null) => (personId ? { id: personId, name: names.get(personId) ?? '' } : null);
+    const items = [
+      ...ownerRows.map((row) => ({
+        kind: 'owner_changed' as const,
+        from_owner: ref(row.fromOwnerId),
+        to_owner: ref(row.toOwnerId),
+        reason: row.reason,
+        actor: ref(row.actorId),
+        at: row.at,
+      })),
+      ...stageRows.map((row) => ({
+        kind: 'stage_changed' as const,
+        before: row.before,
+        after: row.after,
+        actor: ref(row.actorId),
+        at: row.at,
+      })),
+    ].sort((a, b) => b.at.getTime() - a.at.getTime());
+    return { data: items };
   }
 
   private baseSelect(db: Db | Tx) {

@@ -20,8 +20,8 @@ This plan is the single source of truth for generating the crm unit (Sefat). App
 - [x] Step 5: Enquiries: create with the first follow-up, get, list with filters and sorting, own records only (A3, A5)
 - [x] Step 6: Book fair source: owner from `StallService.pickOwner`, or waiting with a notice; hr tests the choice (F5 support)
 - [x] Step 7: Stage changes, closing the follow-up on won or lost (A4)
-- [ ] Step 8: Follow-ups: complete with the next date, list, late list with waiting orders (B1, B2)
-- [ ] Step 9: Change of owner by hand (F7), and the enquiry history view
+- [x] Step 8: Follow-ups: complete with the next date, list, late list with waiting orders (B1, B2)
+- [x] Step 9: Change of owner by hand (F7), and the enquiry history view
 - [ ] Step 10: `report.rules.ts` and the monthly report with the manager, Unowned and team rows (B3; its print view is in the web plan)
 - [ ] Step 11: Notices: own list, unread count, mark read (G3)
 - [ ] Step 12: OpenAPI examples for every operation; export; Redocly clean
