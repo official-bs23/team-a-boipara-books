@@ -1131,6 +1131,83 @@ paths:
       summary: Read a person's leave balance for one year
       tags:
         - Leave
+  /api/v1/roster:
+    get:
+      description: Sunday to Saturday, in the order the shifts start. Salespeople and staff see only their own shifts; the manager and the owner see everyone.
+      operationId: RosterController_week
+      parameters:
+        - name: week
+          required: true
+          in: query
+          description: The Sunday that starts the week.
+          schema:
+            format: date
+            example: 2026-12-27
+            type: string
+      responses:
+        "200":
+          description: Success
+          content:
+            application/json:
+              example:
+                week: 2026-12-27
+                entries:
+                  - id: 0194f000-0000-7000-8000-000000000071
+                    employee:
+                      id: 0194f000-0000-7000-8000-000000000003
+                      name: Rahim Mia
+                    date: 2026-12-27
+                    start_time: 10:00
+                    end_time: 14:00
+                    place: book_fair_stall
+        "401":
+          description: UNAUTHENTICATED
+          content:
+            application/problem+json:
+              examples:
+                UNAUTHENTICATED:
+                  value:
+                    type: https://boipara.example/problems/unauthenticated
+                    title: Unauthorized
+                    status: 401
+                    code: UNAUTHENTICATED
+                    message: Please sign in again.
+                    errors: []
+                    request_id: 0194f000-0000-7000-8000-000000000999
+        "403":
+          description: FORBIDDEN
+          content:
+            application/problem+json:
+              examples:
+                FORBIDDEN:
+                  value:
+                    type: https://boipara.example/problems/forbidden
+                    title: Forbidden
+                    status: 403
+                    code: FORBIDDEN
+                    message: You are not allowed to do this.
+                    errors: []
+                    request_id: 0194f000-0000-7000-8000-000000000999
+        "422":
+          description: VALIDATION_FAILED
+          content:
+            application/problem+json:
+              examples:
+                VALIDATION_FAILED:
+                  value:
+                    type: https://boipara.example/problems/validation-failed
+                    title: Unprocessable content
+                    status: 422
+                    code: VALIDATION_FAILED
+                    message: Some fields need fixing.
+                    errors:
+                      - field: week
+                        code: NOT_A_SUNDAY
+                        message: A roster week starts on a Sunday.
+                    request_id: 0194f000-0000-7000-8000-000000000999
+      summary: Read the roster of one week
+      tags:
+        - Roster
   /api/v1/settings:
     get:
       operationId: SettingsController_get
