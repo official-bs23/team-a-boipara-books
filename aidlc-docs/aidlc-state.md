@@ -4,7 +4,7 @@
 - **Project**: Boipara Books (HR and CRM, project-1), Team A
 - **Project Type**: Greenfield
 - **Start Date**: 2026-12-22T05:10:15Z
-- **Current Stage**: INCEPTION - User Stories (stories written, waiting for approval)
+- **Current Stage**: INCEPTION - Workflow Planning (execution plan and design questions waiting for approval)
 
 ## Workspace State
 - **Existing Code**: No (only the starter, AI-DLC rules in `.aidlc/` and BMAD tooling in `_bmad/`)
@@ -28,10 +28,10 @@
 - [x] Workspace Detection
 - [ ] Reverse Engineering (skipped: greenfield)
 - [x] Requirements Analysis (approved 2026-12-22)
-- [ ] User Stories (in progress: written, awaiting approval)
-- [ ] Workflow Planning
-- [ ] Application Design
-- [ ] Units Generation
+- [x] User Stories (approved 2026-12-22)
+- [ ] Workflow Planning (in progress: written, awaiting approval)
+- [ ] Application Design (questions written)
+- [ ] Units Generation (questions written)
 
 ### 🟢 CONSTRUCTION PHASE
 - [ ] Not started (code starts only after plan and design are approved)
