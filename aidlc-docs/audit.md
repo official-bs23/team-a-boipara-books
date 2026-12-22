@@ -365,6 +365,22 @@ Aro 7 ta rule final korlam, code e egulo dhore niben:
 
 ---
 
+### Weekly Roster, Plan Step 4
+**Timestamp**: 2026-12-22T11:36:31Z
+**User Input**: "hae kore daw"
+**AI Response**: "On feat/hr-roster: GET /roster for a week from Sunday, POST /roster-entries and DELETE /roster-entries/{id}. Adding a shift is refused for an overlap, approved leave, a past date, an unknown or deactivated employee, and times that are backwards or not in 30-minute steps. Every add and removal is in the change history. Tests carry the names of the 10 criteria of story E3, and the OpenAPI file is exported again. RosterService.removeForLeave comes with step 5, where approving leave uses it. The work was left uncommitted for the member to look at first."
+**Context**: CONSTRUCTION - hr unit, Code Generation, story E3 (AC-E3.1 to AC-E3.10).
+
+---
+
+### Weekly Roster, Approved for Commit
+**Timestamp**: 2026-12-22T11:45:12Z
+**User Input**: "dry run kore then commit ,push and pr koro"
+**AI Response**: "Committed the roster in small commits on feat/hr-roster, each after lint, its tests and a dry run, then pushed the branch for a pull request into main."
+**Context**: CONSTRUCTION - hr unit, Code Generation, plan step 4.
+
+---
+
 ## All units
 
 ### Requirements Gaps, Full Check

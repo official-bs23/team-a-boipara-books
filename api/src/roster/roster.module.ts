@@ -1,5 +1,13 @@
 import { Module } from '@nestjs/common';
+import { ReassignmentModule } from '../reassignment/reassignment.module';
+import { RosterController } from './roster.controller';
+import { RosterService } from './roster.service';
 import { StallService } from './stall.service';
 
-@Module({ providers: [StallService], exports: [StallService] })
+@Module({
+  imports: [ReassignmentModule],
+  controllers: [RosterController],
+  providers: [RosterService, StallService],
+  exports: [StallService],
+})
 export class RosterModule {}
