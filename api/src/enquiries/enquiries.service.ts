@@ -192,6 +192,7 @@ export class EnquiriesService {
         after: {
           stage: dto.stage,
           estimated_value: check.estimatedValue,
+          ...(dto.stage === 'lost' && { lost_reason: dto.lost_reason }),
         },
       });
       const [loaded] = await this.baseSelect(tx).where(eq(enquiries.id, id));
