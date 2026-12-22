@@ -390,3 +390,13 @@ Aro 7 ta rule final korlam, code e egulo dhore niben:
 **Context**: INCEPTION and CONSTRUCTION - corrections for all units.
 
 ---
+
+## Unit crm
+
+### Customers and Contacts (Plan Steps 1 to 3)
+**Timestamp**: 2026-12-22T12:09:27Z
+**User Input**: "আচ্ছা তোমার কথা বুঝতে পারছি। তাহলে এখন আমাকে কি করা লাগবে সেটা আমাকে ধাপে ধাপে বলো। তারপরে কোড বানানোর পরে সেটা টেস্ট বানিয়ে ড্রাই রান করো। তারপরে প্রতিটা ফাইল আমাকে ক্লাস ফোর এর বাচ্চার মতো বুঝায় দিবে একেবারে।"
+**AI Response**: "On branch feat/crm-customers, from the approved crm plan (steps 1 to 3): implemented customers create, edit, get with enquiries and contacts history newest first, list with Bangla/English NFC search, type filter, sorting and paging, and logging contacts (stories A1 and A2), plus API tests covering every criterion and audit history without personal data. Exported docs/api/openapi.yaml and passed prettier, eslint (0 warnings), tsc --noEmit, and jscpd (0.40%)."
+**Context**: CONSTRUCTION - Code Generation, crm unit, plan steps 1 to 3.
+
+---
