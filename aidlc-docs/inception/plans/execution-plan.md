@@ -13,7 +13,7 @@
 - **Risk Level**: High. The deadline is Thursday 24 December 2026 in the morning, four people build at the same time, and the reassignment rule crosses the CRM and HR modules.
 - **How the risk is held**: core is built first with one finished example module; the two reassignment calls are fixed in the design; each unit stays in its own folders; `make lint` and `make test` run on every push.
 - **Rollback Complexity**: Easy (greenfield; small commits)
-- **Testing Complexity**: Complex (145 acceptance criteria, concurrency and rollback cases, time boundaries, property-based tests for pure functions, browser tests)
+- **Testing Complexity**: Complex (159 acceptance criteria, concurrency and rollback cases, time boundaries, property-based tests for pure functions, browser tests)
 
 ## Workflow Visualization
 
@@ -86,7 +86,7 @@ Text alternative: Workspace Detection, Requirements Analysis and User Stories ar
 
 ### CONSTRUCTION PHASE
 - [x] Functional Design - SKIP
-  - **Rationale**: The business rules are already specified to test level: SRS-F01 to SRS-F29, decisions D-1 to D-20, and 145 acceptance criteria with passing and failing values.
+  - **Rationale**: The business rules are already specified to test level: SRS-F01 to SRS-F29, decisions D-1 to D-25, and 159 acceptance criteria with passing and failing values.
 - [x] NFR Requirements - SKIP
   - **Rationale**: The stack and the NFRs are decided and recorded (NFR-1 to NFR-11, SRS-N01 to SRS-N12, security and access control).
 - [x] NFR Design - SKIP
