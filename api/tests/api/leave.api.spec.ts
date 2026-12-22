@@ -25,6 +25,7 @@ describe('leave requests', () => {
   const ask = (person: Person, start_on: Day, end_on: Day, reason = 'Family wedding') =>
     send(person, { start_on, end_on, reason });
   const get = (person: Person, path: string) => t.http.get(`/api/v1/${path}`).set(person.auth);
+  const list = (person: Person, query = '') => get(person, `leave-requests?${query}`);
   const refusal = (res: { status: number; body: { code: string; errors: { field: string; code: string }[] } }) => [
     res.status,
     res.body.code,
@@ -157,6 +158,7 @@ describe('leave requests', () => {
 
     it('refuses a leave request from the owner', async () => {
       expect(refusal(await ask(owner, '2026-12-27', '2026-12-27'))).toEqual([403, 'FORBIDDEN']);
+      expect((await list(owner)).status).toBe(200);
     });
 
     it('names every bad field, and an end before the start', async () => {
@@ -170,6 +172,46 @@ describe('leave requests', () => {
       ]);
       const backwards = await ask(nusrat, '2026-12-28', '2026-12-27');
       expect(refusal(backwards)).toEqual([422, 'VALIDATION_FAILED', 'end_on BEFORE_START']);
+    });
+  });
+
+  describe('the leave list', () => {
+    it('lists only their own leave for staff and salespeople', async () => {
+      const cashier = await createEmployee(t, 'staff');
+      const mine = await ask(nusrat, '2026-12-27', '2026-12-27');
+      const theirs = await ask(cashier, '2026-12-27', '2026-12-27');
+      expect((await list(nusrat)).body.data).toEqual([mine.body]);
+      expect((await list(cashier)).body.data).toEqual([theirs.body]);
+      expect((await list(nusrat, `employee_id=${cashier.id}`)).body.data).toEqual([]);
+      for (const person of [manager, owner]) {
+        const ids = (await list(person, 'page_size=100')).body.data.map((leave: { id: string }) => leave.id);
+        expect(ids).toEqual(expect.arrayContaining([mine.body.id, theirs.body.id]));
+      }
+    });
+
+    it('filters by status and person, sorts and pages', async () => {
+      await createLeave(t, nusrat, '2026-12-01', '2026-12-01', 'approved');
+      await createLeave(t, nusrat, '2026-12-03', '2026-12-03', 'pending');
+      await createLeave(t, nusrat, '2026-12-02', '2026-12-02', 'pending');
+      const starts = async (query: string) =>
+        (await list(manager, `employee_id=${nusrat.id}&${query}`)).body.data.map(
+          (leave: { start_on: Day }) => leave.start_on,
+        );
+      expect(await starts('sort=start_on')).toEqual(['2026-12-01', '2026-12-02', '2026-12-03']);
+      expect(await starts('sort=-start_on&status=pending')).toEqual(['2026-12-03', '2026-12-02']);
+      expect(await starts('sort=start_on&page_size=2&page=2')).toEqual(['2026-12-03']);
+      const { meta } = (await list(manager, `employee_id=${nusrat.id}&page_size=2`)).body;
+      expect(meta).toEqual({ page: 1, page_size: 2, total: 3, total_pages: 2 });
+    });
+
+    it('refuses filters it does not know', async () => {
+      expect(refusal(await list(manager, 'status=lost&employee_id=5'))).toEqual([
+        422,
+        'VALIDATION_FAILED',
+        'status NOT_ALLOWED',
+        'employee_id INVALID',
+      ]);
+      expect(refusal(await list(manager, 'sort=reason'))).toEqual([422, 'VALIDATION_FAILED', 'sort NOT_ALLOWED']);
     });
   });
 

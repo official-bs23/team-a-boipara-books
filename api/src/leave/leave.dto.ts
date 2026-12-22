@@ -1,7 +1,10 @@
-import { ApiProperty } from '@nestjs/swagger';
-import { IsNotEmpty, IsString, MaxLength } from 'class-validator';
+import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
+import { IsIn, IsNotEmpty, IsOptional, IsString, IsUUID, MaxLength } from 'class-validator';
+import { PageQuery } from '../common/paging';
 import { NormalizeText } from '../common/text';
 import { IsDay } from '../common/validators';
+import { LEAVE_STATUSES, LeaveStatus } from '../database/schema';
+import { exampleId } from '../openapi/examples';
 
 export class CreateLeaveDto {
   @ApiProperty({ description: 'First day of leave, today or later.', example: '2026-12-27', format: 'date' })
@@ -18,4 +21,16 @@ export class CreateLeaveDto {
   @IsString()
   @MaxLength(500)
   reason!: string;
+}
+
+export class LeaveQuery extends PageQuery {
+  @ApiPropertyOptional({ enum: LEAVE_STATUSES, example: 'pending' })
+  @IsOptional()
+  @IsIn(LEAVE_STATUSES)
+  status?: LeaveStatus;
+
+  @ApiPropertyOptional({ description: 'For the manager and the owner: one person.', example: exampleId(3) })
+  @IsOptional()
+  @IsUUID()
+  employee_id?: string;
 }

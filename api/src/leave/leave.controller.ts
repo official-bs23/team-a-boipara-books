@@ -1,10 +1,11 @@
-import { Body, Controller, Get, Param, Post } from '@nestjs/common';
+import { Body, Controller, Get, Param, Post, Query } from '@nestjs/common';
 import { ApiTags } from '@nestjs/swagger';
 import { Caller, Roles } from '../auth/auth.decorators';
 import { Ctx } from '../common/context';
 import { ParseIdPipe } from '../common/validators';
 import { ApiDoc } from '../openapi/api-doc.decorator';
-import { CreateLeaveDto } from './leave.dto';
+import { pageExample } from '../openapi/examples';
+import { CreateLeaveDto, LeaveQuery } from './leave.dto';
 import { CREATE_LEAVE_EXAMPLE, LEAVE_EXAMPLE } from './leave.examples';
 import { LeaveService } from './leave.service';
 
@@ -12,6 +13,18 @@ import { LeaveService } from './leave.service';
 @Controller('api/v1/leave-requests')
 export class LeaveController {
   constructor(private readonly leave: LeaveService) {}
+
+  @Get()
+  @ApiDoc({
+    summary: 'List leave requests, newest first',
+    description:
+      'Salespeople and staff see only their own; the manager and the owner see everyone. Sort by created_at or start_on.',
+    success: { status: 200, example: pageExample(LEAVE_EXAMPLE) },
+    errors: [{ status: 422, code: 'VALIDATION_FAILED', fields: [{ field: 'status', code: 'NOT_ALLOWED' }] }],
+  })
+  list(@Caller() ctx: Ctx, @Query() query: LeaveQuery) {
+    return this.leave.list(ctx, query);
+  }
 
   @Post()
   @Roles('manager', 'salesperson', 'staff')

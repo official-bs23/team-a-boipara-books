@@ -1,18 +1,21 @@
 import { Inject, Injectable } from '@nestjs/common';
-import { and, eq, sql } from 'drizzle-orm';
+import { and, count, eq, sql } from 'drizzle-orm';
 import { AuditService } from '../audit/audit.service';
 import { Clock } from '../common/clock';
 import { Ctx, seesEveryone } from '../common/context';
 import { AppError, conflict, invalid, notFound, onViolation } from '../common/errors';
+import { orderBy, Page, pageWindow, toPage } from '../common/paging';
 import { countWorkingDays } from '../common/working-days';
 import { DATABASE, Db, inTransaction, Tx } from '../database/database';
 import { employees, leaveRequests } from '../database/schema';
 import { NotificationsService } from '../notifications/notifications.service';
-import { CreateLeaveDto } from './leave.dto';
+import { CreateLeaveDto, LeaveQuery } from './leave.dto';
 import { firstApproverRole, checkRequest, LeaveDates, LeaveUse, remainingDays, yearOf } from './leave.rules';
 
 type LeaveRow = typeof leaveRequests.$inferSelect;
 type EmployeeRow = typeof employees.$inferSelect;
+
+const SORTABLE = { created_at: leaveRequests.createdAt, start_on: leaveRequests.startOn };
 
 /** What the API answers. The name saves the approver's screen a second request. */
 export function leaveJson(row: LeaveRow, employeeName: string) {
@@ -52,6 +55,26 @@ export class LeaveService {
     private readonly audit: AuditService,
     private readonly notices: NotificationsService,
   ) {}
+
+  async list(ctx: Ctx, query: LeaveQuery): Promise<Page<LeaveJson>> {
+    const where = and(
+      this.visibleTo(ctx),
+      query.status ? eq(leaveRequests.status, query.status) : undefined,
+      query.employee_id ? eq(leaveRequests.employeeId, query.employee_id) : undefined,
+    );
+    const { limit, offset } = pageWindow(query);
+    const rows = await this.withNames()
+      .where(where)
+      .orderBy(orderBy(query.sort, SORTABLE, '-created_at'), leaveRequests.id)
+      .limit(limit)
+      .offset(offset);
+    const [{ total }] = await this.db.select({ total: count() }).from(leaveRequests).where(where);
+    return toPage(
+      rows.map(({ leave, name }) => leaveJson(leave, name)),
+      total,
+      query,
+    );
+  }
 
   async get(ctx: Ctx, id: string): Promise<LeaveJson> {
     const [row] = await this.withNames().where(and(eq(leaveRequests.id, id), this.visibleTo(ctx)));
