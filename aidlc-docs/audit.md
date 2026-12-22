@@ -104,7 +104,7 @@ FYI: I want to deliver the best output than other teams, so be careful and use y
 ---
 
 ## Workspace Detection
-**Timestamp**: 2026-12-22T05:25:00Z
+**Timestamp**: 2026-12-22T05:14:17Z
 **User Input**: "(none; informational stage)"
 **AI Response**: "Workspace Detection complete. Greenfield project: no application source or build files; only the starter templates, the AI-DLC rules in .aidlc/ and BMAD tooling in _bmad/. No reverse engineering needed. Created aidlc-docs/aidlc-state.md. Next: Requirements Analysis."
 **Context**: INCEPTION - Workspace Detection.
@@ -112,7 +112,7 @@ FYI: I want to deliver the best output than other teams, so be careful and use y
 ---
 
 ## Requirements Analysis - Clarifying Questions
-**Timestamp**: 2026-12-22T05:35:00Z
+**Timestamp**: 2026-12-22T05:14:17Z
 **User Input**: "(none yet)"
 **AI Response**: "Intent analysis: new project, three parts (API, web screens, browser tests), complex (CRM enquiry stages, follow-ups in working days, HR leave, attendance and roster, and a cross-module reassignment rule run in one transaction on leave approval and on check-in). Depth: comprehensive. Created aidlc-docs/inception/requirements/requirement-verification-questions.md (32 questions, including the three extension opt-in questions). Recommended options are pre-filled and must be confirmed or changed by the team lead before requirements are written."
 **Context**: INCEPTION - Requirements Analysis, Step 6 gate (awaiting answers).
@@ -128,9 +128,25 @@ FYI: I want to deliver the best output than other teams, so be careful and use y
 ---
 
 ## Requirements Analysis - Documents
-**Timestamp**: 2026-12-22T05:40:00Z
+**Timestamp**: 2026-12-22T05:27:10Z
 **User Input**: "(none; document generation)"
 **AI Response**: "Wrote requirements.md (BMAD agent: Analyst), brd.md (Analyst), prd.md (PM) and srs.md (Architect) in aidlc-docs/inception/requirements/, with Excel copies aidlc-docs/brd.xlsx, prd.xlsx and srs.xlsx. The SRS records the open orders cap of 15 (D-1) and eleven other decisions with reasons, the database choice, the access matrix and the traceability chain. Waiting for approval before User Stories."
 **Context**: INCEPTION - Requirements Analysis, Step 9 gate (awaiting approval).
+
+---
+
+## Audit Log Correction
+**Timestamp**: 2026-12-22T05:34:21Z
+**User Input**: "(none; self-check)"
+**AI Response**: "Three timestamps above had been typed as estimates and were later than the commits that contain them. They now show the commit time: Workspace Detection was 05:25:00Z, now 05:14:17Z; Clarifying Questions was 05:35:00Z, now 05:14:17Z (both commit 14883bf); Documents was 05:40:00Z, now 05:27:10Z (commit 31abbd3). Later entries take the time from the system clock."
+**Context**: INCEPTION - Requirements Analysis.
+
+---
+
+## Requirements Analysis - BMAD Review
+**Timestamp**: 2026-12-22T05:34:21Z
+**User Input**: "(none; review before the approval gate)"
+**AI Response**: "The requirements, BRD, PRD and SRS in commit 31abbd3 were drafted in the AI-DLC session from the Analyst, PM and Architect roles, without loading the BMAD agents. The agent definitions have now been loaded (bmad-agent-analyst, bmad-agent-pm, bmad-agent-architect) and the documents reviewed with the bmad-review adversarial and edge-case lenses and the bmad-prd quality rubric, by the same AI session, not by an independent reviewer. Gaps found and closed: orders taken between approval and the start of leave stayed with the absent person (FR-11.3, D-13); a waiting order had no defined follow-up (FR-3.1, D-14); the manager holding orders above the cap broke the ownership rule, and the manager could be on leave (FR-3.7, FR-9.4, D-15); leave approved over existing shifts broke the roster rule (FR-6.7, D-16); a salesperson could leave the company while holding orders (FR-5.2, D-17); days taken in a part-cancelled leave were not defined (FR-6.4); report rows did not say who a closed or unowned enquiry counts for (FR-4.1); sign-in limits had no numbers (SRS security); the PRD named no trade-offs. These add to the 32 confirmed answers and change none of them. The team lead must approve them with the rest."
+**Context**: INCEPTION - Requirements Analysis, Step 9 gate (awaiting approval of the revised documents).
 
 ---

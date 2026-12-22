@@ -50,12 +50,13 @@ Hiring, performance reviews, payroll, half-day leave, monthly hours reports, poi
 
 | ID | Measure | Target |
 |---|---|---|
-| SM-1 | Open enquiries without an owner while an eligible colleague is checked in | 0 |
-| SM-2 | Open enquiries without a pending follow-up | 0 |
+| SM-1 | Waiting enquiries left without an owner after a check-in by a colleague who is eligible and below the cap | 0 |
+| SM-2 | Open enquiries, waiting ones included, without a pending follow-up | 0 |
 | SM-3 | Time from leave approval to the colleague's notice | Same transaction (immediate) |
 | SM-4 | Book fair enquiries with an owner or listed as waiting, with a follow-up the next working day | 100% |
 | SM-5 | School enquiries moved to an untrained salesperson | 0 |
 | SM-6 | The January story replayed in the demo: the school's order lands with a trained colleague, who has a follow-up the next working day | Passes in the browser test |
+| SM-7 | Open enquiries still held by a person on approved leave after the first check-in of the day | 0 |
 
 ## Business rules
 
@@ -82,6 +83,7 @@ Hiring, performance reviews, payroll, half-day leave, monthly hours reports, poi
 
 - Boipara has one team led by the manager; the owner sees everything.
 - Each employee has one login; roles are owner, manager, salesperson and staff (cashiers and store staff are staff).
+- One manager is active at a time; orders above the cap go to that person.
 - The yearly balance defaults to 20 working days per calendar year and can be changed by the owner.
 - The demo data adds a third salesperson so the trained-for-schools rule is visible; the real shop has two.
 - The system is built from scratch with no data migration, and runs with one `docker compose up`.

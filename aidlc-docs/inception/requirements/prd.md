@@ -34,7 +34,7 @@ Full personas are in `aidlc-docs/inception/user-stories/personas.md`.
 | F-9 | Weekly roster with shop and book fair stall, overlap and leave checks | manager, owner (edit); all (view own) | 8 | Must |
 | F-10 | Move open orders on leave approval to a trained, checked-in colleague | system, manager | 9 | Must |
 | F-11 | Book fair stall enquiries routed to the person at the stall | salesperson, system | 10 | Must |
-| F-12 | Waiting orders without an owner, moved at the next eligible check-in | system, owner | 11 | Must |
+| F-12 | Waiting orders without an owner, moved at the next eligible check-in, including orders still held by someone who is on leave today | system, owner | 11 | Must |
 | F-13 | Owner history kept after a leave cancel; change history per enquiry | manager, owner | 12 | Must |
 | F-14 | In-app notices with an unread bell | all | 9, 10, 11 | Must |
 | F-15 | Bangla label switch | all | Common rules | Should |
@@ -49,6 +49,17 @@ Full personas are in `aidlc-docs/inception/user-stories/personas.md`.
 6. **Bangla throughout.** Bangla names display, search and print correctly; main labels switch to Bangla.
 7. **Honest money and time.** Amounts always show ৳ with Bangladeshi grouping; dates always show in Dhaka time.
 8. **Calm design.** One type scale, one colour palette with AA contrast, one icon set; no filler text, gradients or emoji icons.
+
+## Trade-offs
+
+- **Orders move at approval, not at the start of the leave.** The customer gains time; the salesperson loses the order even if the leave is weeks away. Orders taken after approval are caught at the first check-in of the leave.
+- **Fair share over continuity.** Counting open orders spreads the work but may split one customer's orders between colleagues.
+- **The cap protects people, not speed.** Above 15 open orders the manager decides, which can be slower than handing the order to a busy colleague.
+- **If time runs short,** the "Should" feature F-15 goes first. No "Must" feature is cut.
+
+## How we know it works
+
+The measures SM-1 to SM-7 are in the BRD. One counter-measure keeps them honest: orders held by the manager because of the cap should stay near zero; a rising number means the cap or the team is too small.
 
 ## Out of scope
 

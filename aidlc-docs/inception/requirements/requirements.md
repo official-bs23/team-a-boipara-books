@@ -23,35 +23,37 @@ Numbers in brackets are the brief's requirement numbers. "Q" refers to the answe
 ### FR-2 Enquiries and stages [2]
 - FR-2.1 An enquiry belongs to one customer, has a title, an estimated value in taka, a source (shop, phone, online, book fair stall), an owner and a stage.
 - FR-2.2 Stages are new, quotation, won and lost. Allowed changes: new to quotation, quotation to won, new or quotation to lost. Won and lost are final (Q2).
-- FR-2.3 Moving to quotation requires an estimated value above zero.
+- FR-2.3 Moving to quotation requires an estimated value above zero; the value can be given or corrected in the same action.
 - FR-2.4 Moving to lost requires a reason from a fixed list (price, bought elsewhere, no response, item not available, other); a note is required when the reason is other (Q3).
 - FR-2.5 Enquiries are listed with filters for stage, owner, customer and source, sorted by next follow-up date or creation date, and paged.
 
 ### FR-3 Owner and follow-ups [3]
-- FR-3.1 Every open enquiry (new or quotation) has exactly one owner and exactly one pending follow-up with a due date on a working day (Q1, Q5).
+- FR-3.1 Every open enquiry (new or quotation) has exactly one pending follow-up with a due date on a working day, and exactly one owner unless it is waiting for one under FR-11 (Q1, Q5). A waiting enquiry keeps its pending follow-up, so it still appears on the late list.
 - FR-3.2 Completing a follow-up records an outcome note and, while the enquiry stays open, sets the next follow-up date in the same action.
 - FR-3.3 Winning or losing an enquiry closes its pending follow-up.
 - FR-3.4 The manager sees a list of pending follow-ups that are at least 2 working days late in Dhaka time (Friday and Saturday not counted). A follow-up due Thursday 17 December is listed from Monday 21 December (Q6).
 - FR-3.5 Only an active salesperson can own an enquiry; a salesperson on approved leave today cannot receive one; a school enquiry moves only to a salesperson trained for school accounts (Q9).
-- FR-3.6 The manager or owner can change an owner by hand, subject to FR-3.5; every change is kept in the owner history (Q15).
+- FR-3.6 The manager or owner can change an owner by hand, subject to FR-3.5; every change is kept in the owner history (Q15). The pending follow-up goes to the new owner with the same due date, and the new owner gets a notice. The cap does not stop a change by hand.
+- FR-3.7 The manager is the one exception to FR-3.5: the manager holds enquiries that arrive because everyone eligible is at the cap (FR-9.4), school enquiries included, and passes them on by hand.
 
 ### FR-4 Monthly report [4]
-- FR-4.1 For a Dhaka calendar month the report shows, per salesperson and as a team total: enquiries won in the month (count and value), lost in the month (count, with reasons), and open at month end, or now for the current month (Q7).
+- FR-4.1 For a Dhaka calendar month the report shows, per salesperson and as a team total: enquiries won in the month (count and value), lost in the month (count, with reasons), and open at month end, or now for the current month (Q7). A won or lost enquiry counts for the person who owned it when it closed. The manager has a row when holding enquiries, and enquiries without an owner show in an "Unowned" row, so the team total always adds up.
 - FR-4.2 The manager and the owner see every row; a salesperson sees only their own.
 - FR-4.3 The report has a print view that shows Bangla text correctly.
 
 ### FR-5 Employees and sign-in [5]
 - FR-5.1 An employee has a name (English or Bangla), a department, a role (owner, manager, salesperson, staff), a login email, a yearly leave balance and, for salespeople, a "trained for school accounts" flag.
-- FR-5.2 The owner adds, edits and deactivates employees; a deactivated employee cannot sign in and never receives enquiries (Q22).
+- FR-5.2 The owner adds, edits and deactivates employees; a deactivated employee cannot sign in and never receives enquiries (Q22). A salesperson who still owns open enquiries cannot be deactivated or given another role until those are moved by hand.
 - FR-5.3 Everyone signs in with email and password; passwords are stored hashed (Q27).
 
 ### FR-6 Leave [6]
 - FR-6.1 An employee requests leave with a start date, an end date and a reason. Days are counted in working days only (Q17).
 - FR-6.2 A request is refused if its days exceed the yearly balance minus approved and pending days, if it crosses a calendar year, if it overlaps the person's own pending or approved leave, or if it starts in the past.
-- FR-6.3 The manager approves or refuses requests of salespeople and staff; the owner approves the manager's; nobody approves their own (Q18).
-- FR-6.4 The requester or the approver can cancel a pending request, or an approved one before its last day. Days not taken return to the balance.
+- FR-6.3 The manager approves or refuses requests of salespeople and staff; the owner approves the manager's; nobody approves their own (Q18). A request whose last day has passed can no longer be approved.
+- FR-6.4 The requester or the approver can cancel a pending request, or an approved one before its last day. Days not taken return to the balance: when leave is cancelled part way, the working days before today count as taken and the rest return.
 - FR-6.5 Only approved leave counts. Pending, refused or cancelled leave never makes a person absent.
 - FR-6.6 The requester can print a leave approval letter that shows Bangla text correctly (Q23).
+- FR-6.7 Approving leave removes the person's roster entries on the leave days in the same transaction, and the manager is shown the removed shifts so that they can be filled.
 
 ### FR-7 Attendance [7]
 - FR-7.1 An employee checks in and checks out once per Dhaka day (Q19).
@@ -68,7 +70,7 @@ Numbers in brackets are the brief's requirement numbers. "Q" refers to the answe
 - FR-9.1 When a salesperson's leave is approved, all their open enquiries move at that moment, in the same transaction as the approval (Q11).
 - FR-9.2 Each enquiry goes to an eligible colleague: an active salesperson other than the person on leave, checked in now, not on approved leave today, below the open orders cap, and trained for school accounts if the customer is a school (Q12).
 - FR-9.3 Enquiries are moved one at a time, oldest follow-up first; the colleague with the fewest open enquiries wins, recounted after each move; a tie goes to the earliest check-in today.
-- FR-9.4 If eligible colleagues exist but all are at the cap, the enquiry goes to the manager.
+- FR-9.4 If eligible colleagues exist but all are at the cap, the enquiry goes to the manager. If the manager is on approved leave today, it waits as in FR-11.
 - FR-9.5 The colleague gets an in-app notice and a new pending follow-up due the next working day after the move; the previous pending follow-up is closed as moved (Q13).
 
 ### FR-10 Book fair stall enquiries [10]
@@ -79,10 +81,11 @@ Numbers in brackets are the brief's requirement numbers. "Q" refers to the answe
 ### FR-11 Waiting orders [11]
 - FR-11.1 If nobody eligible is checked in, the enquiries wait without an owner, are listed for the owner and the manager as unowned, and the owner gets an in-app notice (Q14).
 - FR-11.2 At each check-in, the waiting enquiries the person checking in is eligible for move to them, oldest first, up to the cap, each with a notice and a next-working-day follow-up, in the check-in transaction. Any left keep waiting.
+- FR-11.3 Leave is often approved days before it starts, and the salesperson may take new enquiries in between. At each check-in by anyone, open enquiries whose owner is on approved leave today first become waiting (the owner is told as in FR-11.1), and FR-11.2 then applies. So nobody who is away keeps an open enquiry after the first check-in of the day.
 
 ### FR-12 Cancelled leave and owner history [12]
 - FR-12.1 If leave is cancelled after enquiries moved, they stay with the colleague.
-- FR-12.2 Every owner change is kept with the old owner, new owner, reason (leave approved, waiting, check-in, by hand, book fair), who did it and when; the enquiry page shows it.
+- FR-12.2 Every owner change is kept with the old owner, new owner, reason (leave approved, owner on leave, cap reached, waiting, check-in, by hand, book fair), who did it and when; the enquiry page shows it.
 
 ### FR-13 Notices, lists and languages (common rules)
 - FR-13.1 In-app notices: order moved to you, book fair enquiry for you, orders waiting without an owner, leave approved or refused, new leave request to approve. A bell shows the unread count; a notice can be marked read (Q24).
