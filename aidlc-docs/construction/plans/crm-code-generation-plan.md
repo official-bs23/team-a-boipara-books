@@ -23,7 +23,7 @@ This plan is the single source of truth for generating the crm unit (Sefat). App
 - [x] Step 8: Follow-ups: complete with the next date, list, late list with waiting orders (B1, B2)
 - [x] Step 9: Change of owner by hand (F7), and the enquiry history view
 - [x] Step 10: `report.rules.ts` and the monthly report with the manager, Unowned and team rows (B3; its print view is in the web plan)
-- [ ] Step 11: Notices: own list, unread count, mark read (G3)
+- [x] Step 11: Notices: own list, unread count, mark read (G3)
 - [ ] Step 12: OpenAPI examples for every operation; export; Redocly clean
 - [ ] Step 13: `make lint` and `make test`; code summary in `aidlc-docs/construction/crm/code/code-summary.md`; pull request
 - [ ] Step 14: QA documents in `aidlc-docs/construction/qa/`: test plan, test cases, exploratory and role-access results, bugs, sign-off and `uat.md`
