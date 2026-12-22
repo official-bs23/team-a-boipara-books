@@ -1,7 +1,7 @@
 import { and, eq } from 'drizzle-orm';
 import { Day } from '../../src/common/clock';
 import { auditEvents, notifications } from '../../src/database/schema';
-import { createEmployee, Person } from '../support/builders';
+import { createEmployee, createLeave, Person } from '../support/builders';
 import { createTestApp, TestApp } from '../support/test-app';
 
 /** The clock stands at Tuesday 22 December 2026. The 25th and 26th are Friday and Saturday. */
@@ -56,6 +56,56 @@ describe('leave requests', () => {
       expect((await ask(nusrat, '2026-12-24', '2026-12-27')).body.days).toBe(2);
     });
 
+    it('refuses leave longer than the balance', async () => {
+      const cashier = await createEmployee(t, 'staff', { yearlyLeaveDays: 5 });
+      await createLeave(t, cashier, '2026-12-01', '2026-12-01');
+      expect((await ask(cashier, '2026-12-22', '2026-12-22')).status).toBe(201);
+      expect(refusal(await ask(cashier, '2026-12-27', '2026-12-30'))).toEqual([
+        422,
+        'LEAVE_EXCEEDS_BALANCE',
+        'end_on LEAVE_EXCEEDS_BALANCE',
+      ]);
+      expect((await ask(cashier, '2026-12-27', '2026-12-29')).status).toBe(201);
+    });
+
+    it('refuses leave that crosses a calendar year', async () => {
+      const refused = await ask(nusrat, '2026-12-30', '2027-01-03');
+      expect(refusal(refused)).toEqual([422, 'VALIDATION_FAILED', 'end_on CROSSES_YEAR']);
+      expect((await ask(nusrat, '2026-12-30', '2026-12-31')).status).toBe(201);
+    });
+
+    it('refuses leave that overlaps my own leave', async () => {
+      const colleague = await createEmployee(t, 'salesperson');
+      expect((await ask(nusrat, '2026-12-28', '2026-12-29')).status).toBe(201);
+      expect(refusal(await ask(nusrat, '2026-12-29', '2026-12-30'))).toEqual([409, 'LEAVE_OVERLAP']);
+      expect((await ask(nusrat, '2026-12-30', '2026-12-31')).status).toBe(201);
+      expect((await ask(colleague, '2026-12-28', '2026-12-29')).status).toBe(201);
+    });
+
+    it('lets me ask again for days that were refused or cancelled', async () => {
+      await createLeave(t, nusrat, '2026-12-28', '2026-12-29', 'refused');
+      await createLeave(t, nusrat, '2026-12-28', '2026-12-29', 'cancelled');
+      expect((await ask(nusrat, '2026-12-28', '2026-12-29')).status).toBe(201);
+    });
+
+    it('refuses leave that starts in the past', async () => {
+      for (const start of ['2026-12-21', '0000-01-01']) {
+        const refused = await ask(nusrat, start, '2026-12-23');
+        expect(refusal(refused)).toEqual([422, 'VALIDATION_FAILED', 'start_on IN_THE_PAST']);
+      }
+      expect((await ask(nusrat, '2026-12-22', '2026-12-23')).status).toBe(201);
+    });
+
+    it('judges the past by the date in Dhaka', async () => {
+      t.clock.set('2026-12-22T19:00:00Z');
+      const answers = [
+        await ask(nusrat, '2026-12-22', '2026-12-23'),
+        await ask(nusrat, '2026-12-23', '2026-12-23'),
+      ].map((res) => res.status);
+      t.clock.set('2026-12-22T11:00:00+06:00');
+      expect(answers).toEqual([422, 201]);
+    });
+
     it('notifies the approver of a new leave request', async () => {
       const before = (await noticesFor(manager)).length;
       const { body } = await ask(nusrat, '2026-12-27', '2026-12-31');
@@ -70,6 +120,27 @@ describe('leave requests', () => {
       expect((await ask(second, '2026-12-27', '2026-12-27')).status).toBe(201);
       expect(await noticesFor(owner)).toHaveLength(1);
       expect(await noticesFor(second)).toHaveLength(0);
+    });
+
+    it('counts leave against the balance of its own year', async () => {
+      const cashier = await createEmployee(t, 'staff', { yearlyLeaveDays: 2 });
+      await createLeave(t, cashier, '2026-11-02', '2026-11-02');
+      await createLeave(t, cashier, '2026-11-03', '2026-11-03');
+      expect((await ask(cashier, '2026-12-27', '2026-12-27')).body.code).toBe('LEAVE_EXCEEDS_BALANCE');
+      const next = await ask(cashier, '2027-01-03', '2027-01-04');
+      expect([next.status, next.body.status]).toEqual([201, 'pending']);
+    });
+
+    it('refuses leave without a working day', async () => {
+      const refused = await ask(nusrat, '2026-12-25', '2026-12-26');
+      expect(refusal(refused)).toEqual([422, 'VALIDATION_FAILED', 'end_on NO_WORKING_DAY']);
+      expect((await ask(nusrat, '2026-12-24', '2026-12-26')).body.days).toBe(1);
+    });
+
+    it('refuses a leave reason longer than 500 characters', async () => {
+      const refused = await ask(nusrat, '2026-12-27', '2026-12-27', 'x'.repeat(501));
+      expect(refusal(refused)).toEqual([422, 'VALIDATION_FAILED', 'reason TOO_LONG']);
+      expect((await ask(nusrat, '2026-12-27', '2026-12-27', 'x'.repeat(500))).status).toBe(201);
     });
 
     it('refuses a leave request from the owner', async () => {
