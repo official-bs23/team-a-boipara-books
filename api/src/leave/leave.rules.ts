@@ -1,3 +1,6 @@
+import { Day } from '../common/clock';
+import { FieldErrorCode } from '../common/messages';
+import { countWorkingDays } from '../common/working-days';
 import { LeaveStatus } from '../database/schema';
 
 /** The part of a leave request that the balance needs. */
@@ -8,6 +11,13 @@ export interface LeaveUse {
   /** Working days used before the leave was cancelled; null when it was not cancelled. */
   daysTaken: number | null;
 }
+
+export interface LeaveDates {
+  startOn: Day;
+  endOn: Day;
+}
+
+export type RequestCheck = { ok: true } | { ok: false; code: FieldErrorCode; field: 'start_on' | 'end_on' };
 
 const total = (numbers: number[]): number => numbers.reduce((sum, number) => sum + number, 0);
 
@@ -24,4 +34,19 @@ export function pendingDays(requests: LeaveUse[]): number {
 /** What is left of one year. Pass only the requests of that year. Refused leave uses nothing. */
 export function remainingDays(entitled: number, requests: LeaveUse[]): number {
   return entitled - approvedDays(requests) - pendingDays(requests);
+}
+
+/** Whether these dates may be asked for. `remaining` is the balance of the year in which the leave starts. */
+export function checkRequest({ startOn, endOn }: LeaveDates, today: Day, remaining: number): RequestCheck {
+  if (endOn < startOn) return { ok: false, code: 'BEFORE_START', field: 'end_on' };
+  if (startOn < today) return { ok: false, code: 'IN_THE_PAST', field: 'start_on' };
+  if (yearOf(startOn) !== yearOf(endOn)) return { ok: false, code: 'CROSSES_YEAR', field: 'end_on' };
+  const days = countWorkingDays(startOn, endOn);
+  if (days === 0) return { ok: false, code: 'NO_WORKING_DAY', field: 'end_on' };
+  if (days > remaining) return { ok: false, code: 'LEAVE_EXCEEDS_BALANCE', field: 'end_on' };
+  return { ok: true };
+}
+
+export function yearOf(day: Day): number {
+  return Number(day.slice(0, 4));
 }
