@@ -222,3 +222,11 @@ FYI: I want to deliver the best output than other teams, so be careful and use y
 **Context**: CONSTRUCTION - Code Generation Part 2, core unit steps 1 to 14.
 
 ---
+
+## Code Generation - Core Unit, Part 2 (Steps 15 to 18)
+**Timestamp**: 2026-12-22T06:22:08Z
+**User Input**: "(no new input; plan approved at 2026-12-22T05:54:31Z)"
+**AI Response**: "Orders move when leave is approved and at the next check-in, and the manager can list unowned orders. The API tests pass (92 tests, 98% lines). The same tests also pass on PostgreSQL 16, where two approvals and a check-in were run at the same time: every order got a new owner and nobody passed the cap. One detail of SRS-F23 is made exact: at a check-in the shop owner is told only about orders that still wait after the moves, not about orders a colleague took in the same moment. Step 19 needs the leave, attendance, roster and enquiries modules."
+**Context**: CONSTRUCTION - Code Generation Part 2, core unit.
+
+---

@@ -25,9 +25,9 @@ Controllers only check the shape of the input and call one service method. A ser
 
 ## What `onCheckIn` does
 
-1. Open enquiries whose owner is on approved leave today become waiting (reason `owner_on_leave`), with one notice to the shop owner.
+1. Open enquiries whose owner is on approved leave today become waiting (reason `owner_on_leave`).
 2. If the person checking in is a salesperson, waiting enquiries they are eligible for move to them, oldest first, up to the cap (reason `check_in`).
-3. The rest keep waiting.
+3. The rest keep waiting. The shop owner gets one notice that lists those taken from someone on leave which nobody took in step 2.
 
 ## Reading data
 

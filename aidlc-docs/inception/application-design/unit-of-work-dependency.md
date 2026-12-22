@@ -19,7 +19,7 @@ A row needs something from the columns marked ✓.
 | `Clock`, working days, `AppError`, paging, guards, `Ctx`, `inTransaction` | core | crm, hr | Finished in the skeleton |
 | `AuditService.record`, `NotificationsService.notify` | core | crm, hr | Finished in the skeleton |
 | `PresenceService`, `OwnershipService` | core | crm, hr | Finished in the skeleton |
-| `ReassignmentService.onLeaveApproved(tx, leave)`, `onCheckIn(tx, attendance)` | core | hr | Return `{ moved: [], waiting: [] }`, so leave and attendance can be built and tested |
+| `ReassignmentService.onLeaveApproved(tx, leave)`, `onCheckIn(tx, attendance)` | core | hr | Finished |
 | `StallService.pickOwner(tx, customerType)` | hr | crm | Returns `null`, so a book fair enquiry waits |
 | Test helpers: app on PGlite with a fixed clock, sign-in per role, builders for rows | core | crm, hr | Finished in the skeleton |
 | `docs/api/openapi.yaml` | each unit | web | Web follows the API outline and uses mock answers until the endpoint is merged |
