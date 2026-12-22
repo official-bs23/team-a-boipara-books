@@ -286,3 +286,50 @@ Tarpor PR din."
 **Context**: INCEPTION - review of the hr corrections. The answer is Sazzad's, passed on by the hr member; the changes go to the pull request that is already open.
 
 ---
+
+## Unit crm
+
+### Requirements Gaps Review and Sazzad's Decision
+**Timestamp**: 2026-12-22T10:50:00Z
+**User Input**: "Md. Sazzad Hossain ami CRM er part ta (SRS, stories ar application design) ektu milaye dekhlam. Ekta confusion ache ar 2 ta chhoto jinish missing laglo:
+
+1. SRS-F04 e bola ache new enquiry create korle signed-in salesperson owner hobe (book fair chara). Kintu manager ar owner o to enquiry create korte pare. Oder khetre non book fair enquiry create korle ki tara nijera owner hobe naki kono salesperson er owner id diye dibe?
+
+2. Enquiry jodi agei won ba lost hoye jay, tarpor owner change korte chaile (PATCH /enquiries/{id}/owner) ki 409 ENQUIRY_CLOSED dibo? messages.ts e code ta ache kintu SRS e lekha nai.
+
+3. Same bhabe kono follow-up agei done ba closed thakle abar complete korte chaile (POST /follow-ups/{id}/complete) ki 409 FOLLOW_UP_CLOSED dibo? Eta o messages.ts e ache kintu SRS e nai.
+
+Vaiya egula ektu bole dile ami docs update kore PR diye dibo.
+
+Sazzad's reply:
+Good catch! 3 tai thik.
+
+1. Manager ba owner enquiry create korle nijera owner hobe na, owner_id diye ekjon salesperson select korben.
+- owner_id na dile 422 (naming owner_id).
+- Salesperson eligible na hole (inactive, chuti te, ba school er jonno trained na) 409 OWNER_NOT_ELIGIBLE.
+- Ekhane cap dhorben na, hate owner change er motoi. Notun owner ke order_moved notice din, history te reason created.
+- Salesperson nije create korle age jemon chilo, nijei owner. Se owner_id pathale 403.
+- Book fair e keu owner_id pathale 422, karon system owner thik kore.
+2. Won ba lost enquiry er owner change: 409 ENQUIRY_CLOSED. OwnershipService.assign eta already dey, apnar notun kore likhte hobe na.
+3. Follow-up pending na hole (done, moved, closed) abar complete korle 409 FOLLOW_UP_CLOSED. Onno karo follow-up hole age 404.
+
+Docs PR e ja thakbe:
+- Age notun main pull korun, karon Mostafiz er PR ei file gulo change koreche.
+- SRS-F04, F09, F11 ar requirements.md (FR-2.1, FR-3.2, FR-3.6). Decisions e D-20: manager ar owner enquiry create korle salesperson select kore, reason shoho.
+- Notun AC: AC-A3.5 (manager salesperson select kore create kore), AC-A3.6 (owner_id chara 422), AC-A3.7 (eligible na hole 409), AC-A3.8 (salesperson owner_id pathale 403), AC-B1.4 (FOLLOW_UP_CLOSED), AC-F7.4 (ENQUIRY_CLOSED). Protitar test name din.
+- QA-140 theke QA-145 sheshe add korun, purono number bodlaben na.
+- application-design.md er error code, story map (A3 8, B1 4, F7 4), stories.md line 5 ar execution-plan.md line 16, 89: mot 145, ar D-1 to D-20.
+- SRS er traceability table, 3 ta Excel, ar audit.md er sheshe apnar proshno ar amar ei uttor add kore din.
+
+Aro 7 ta rule final korlam, code e egulo dhore niben:
+1. GET /follow-ups?due=today : pending gulo, due aj ba tar age, purono ta age. Salesperson shudhu nijer ta dekhbe.
+2. Protita notun enquiry te owner history r prothom row likhben (reason created, stall hole book_fair). Monthly report eta use kore.
+3. Salesperson nije enquiry create korle cap (15) atkabe na.
+4. Owner chara waiting enquiry manager ba owner won/lost korte parbe. Report e Unowned row te jabe.
+5. Report e future month dile 422 (month). Je chole geche, tar row shudhu oi mash e kono enquiry thakle dekhabe.
+6. Limit: title 200, contact note 1000, lost_note 500, address 300, contact_person 120, estimated_value 0 theke 999,999,999. Bhul customer_id ba owner_id dile 422.
+7. Customer er type pore school hole, ba salesperson er training flag tule nile, ekhonkar owner thakbe. Training rule porer move theke."
+**AI Response**: "Updated requirements.md (FR-2.1, FR-3.2, FR-3.6), srs.md (SRS-F04, SRS-F09, SRS-F11, Decision D-20, and traceability table), stories.md (AC-A3.5 to AC-A3.8, AC-B1.4, AC-F7.4, total 145), qa-checkpoints.md (QA-140 to QA-145), application-design.md (error codes), unit-of-work-story-map.md (A3 8, B1 4, F7 4), execution-plan.md (145 ACs and D-1 to D-20), and the three Excel copies (srs.xlsx, stories.xlsx, qa-checkpoints.xlsx) on branch docs/crm-gaps. No application code was changed."
+**Context**: INCEPTION - Requirements Analysis, User Stories and Application Design, corrections for the crm unit before Code Generation.
+
+---
