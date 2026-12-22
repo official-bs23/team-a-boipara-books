@@ -139,18 +139,16 @@ export class CustomersService {
   async update(ctx: Ctx, id: string, dto: UpdateCustomerDto): Promise<CustomerJson> {
     return inTransaction(this.db, async (tx) => {
       const before = await this.lock(tx, id);
-      const [row] = await tx
-        .update(customers)
-        .set({
-          name: dto.name,
-          type: dto.type,
-          phone: dto.phone,
-          email: dto.email,
-          address: dto.address,
-          contactPerson: dto.contact_person,
-        })
-        .where(eq(customers.id, id))
-        .returning();
+      const changes = {
+        ...(dto.name !== undefined && { name: dto.name }),
+        ...(dto.type !== undefined && { type: dto.type }),
+        ...(dto.phone !== undefined && { phone: dto.phone }),
+        ...(dto.email !== undefined && { email: dto.email }),
+        ...(dto.address !== undefined && { address: dto.address }),
+        ...(dto.contact_person !== undefined && { contactPerson: dto.contact_person }),
+      };
+      if (Object.keys(changes).length === 0) return customerJson(before);
+      const [row] = await tx.update(customers).set(changes).where(eq(customers.id, id)).returning();
       await this.audit.record(tx, {
         actorId: ctx.employeeId,
         entity: 'customer',
