@@ -1,0 +1,56 @@
+# One command: docker compose up --build
+# Works on a fresh clone without a .env file: every setting falls back to the same local-only value
+# as .env.example. Copy .env.example to .env to change them.
+# Screens on http://localhost:8080, API on http://localhost:3000 (Swagger UI at /api/docs).
+services:
+  db:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_DB: boipara
+      POSTGRES_USER: boipara
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-local-only-change-me}
+    volumes:
+      - db-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U boipara -d boipara']
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  api:
+    build: ./api
+    depends_on:
+      db:
+        condition: service_healthy
+    env_file:
+      - path: .env
+        required: false
+    environment:
+      DATABASE_URL: postgres://boipara@db:5432/boipara
+      PGPASSWORD: ${POSTGRES_PASSWORD:-local-only-change-me}
+      JWT_SECRET: ${JWT_SECRET:-local-only-change-me-to-a-long-random-string}
+      SEED_PASSWORD: ${SEED_PASSWORD:-demo-password-1}
+      CORS_ORIGINS: ${CORS_ORIGINS:-http://localhost:8080}
+    ports:
+      - '${API_HOST_PORT:-3000}:3000'
+    healthcheck:
+      test: ['CMD-SHELL', 'wget -q -O /dev/null http://127.0.0.1:3000/api/v1/health']
+      interval: 10s
+      timeout: 5s
+      retries: 6
+
+  web:
+    build: ./web
+    depends_on:
+      api:
+        condition: service_healthy
+    ports:
+      - '${WEB_HOST_PORT:-8080}:8080'
+    healthcheck:
+      test: ['CMD-SHELL', 'wget -q -O /dev/null http://127.0.0.1:8080/']
+      interval: 10s
+      timeout: 5s
+      retries: 6
+
+volumes:
+  db-data:

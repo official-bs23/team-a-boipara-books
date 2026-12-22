@@ -25,7 +25,7 @@ This plan is the single source of truth for generating the core unit (Sazzad). A
 - [x] Step 10: OpenAPI: Swagger UI at `/api/docs`, export to `docs/api/openapi.yaml`, a test that the file matches the code, Redocly clean
 - [x] Step 11: Web shell: Vite, React, TypeScript, ESLint, Stylelint, Vitest with a 65% limit; design tokens, fonts, `ui/` components, API client, sign-in, menu per role, language switch, a Today page and the Employees page as the screen to copy
 - [x] Step 12: Browser test shell: Playwright starts the API and the web app; one sign-in test
-- [ ] Step 13: Docker: a Dockerfile and `.dockerignore` for api and web, `docker-compose.yml` with health checks and defaults; CI in `.github/workflows/ci.yml` on Node 20 and 22; hadolint and yamllint clean
+- [x] Step 13: Docker: a Dockerfile and `.dockerignore` for api and web, `docker-compose.yml` with health checks and defaults; CI in `.github/workflows/ci.yml` on Node 20 and 22; hadolint and yamllint clean
 - [ ] Step 14: Check on a fresh clone with no `.env`: `make install`, `make test`, `make lint`; `npm audit` clean; no secrets in the history
 
 ## Part 2: orders never left behind (while the other units build)

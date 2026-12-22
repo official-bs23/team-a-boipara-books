@@ -1,0 +1,48 @@
+name: CI
+
+on:
+  push:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    name: Node ${{ matrix.node }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        node: ['20', '22']
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: ${{ matrix.node }}
+          cache: npm
+          cache-dependency-path: '*/package-lock.json'
+      - run: make install
+      - name: Install the Dockerfile linter
+        run: |
+          curl -sSfL -o "$HOME/hadolint" \
+            https://github.com/hadolint/hadolint/releases/download/v2.12.0/hadolint-Linux-x86_64
+          chmod +x "$HOME/hadolint"
+          sudo mv "$HOME/hadolint" /usr/local/bin/hadolint
+          pip install --user yamllint==1.37.1
+      - run: make lint
+      - run: make test
+
+  docker:
+    name: Docker images start
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v5
+      - name: Start everything without a .env file
+        run: docker compose up --build --wait --wait-timeout 300
+      - name: Sign in through the web server
+        run: |
+          curl -sSf -H 'Content-Type: application/json' \
+            -d '{"email":"farhana@boipara.test","password":"demo-password-1"}' \
+            -o /dev/null http://localhost:8080/api/v1/auth/login
