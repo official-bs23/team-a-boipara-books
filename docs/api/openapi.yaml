@@ -1,0 +1,865 @@
+openapi: 3.0.0
+paths:
+  /api/v1/auth/login:
+    post:
+      description: Also sets the refresh token in an httpOnly cookie that only the /api/v1/auth endpoints receive.
+      operationId: AuthController_login
+      parameters: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/LoginDto"
+            examples:
+              example:
+                value:
+                  email: rahim@boipara.test
+                  password: demo-password-1
+      responses:
+        "200":
+          description: Success
+          content:
+            application/json:
+              example:
+                access_token: header.payload.signature
+                token_type: Bearer
+                expires_in: 900
+        "401":
+          description: INVALID_CREDENTIALS
+          content:
+            application/problem+json:
+              examples:
+                INVALID_CREDENTIALS:
+                  value:
+                    type: https://boipara.example/problems/invalid-credentials
+                    title: Unauthorized
+                    status: 401
+                    code: INVALID_CREDENTIALS
+                    message: Email or password is wrong.
+                    errors: []
+                    request_id: 0194f000-0000-7000-8000-000000000999
+        "422":
+          description: VALIDATION_FAILED
+          content:
+            application/problem+json:
+              examples:
+                VALIDATION_FAILED:
+                  value:
+                    type: https://boipara.example/problems/validation-failed
+                    title: Unprocessable content
+                    status: 422
+                    code: VALIDATION_FAILED
+                    message: Some fields need fixing.
+                    errors:
+                      - field: email
+                        code: INVALID
+                        message: This value is not valid.
+                    request_id: 0194f000-0000-7000-8000-000000000999
+        "429":
+          description: TOO_MANY_REQUESTS
+          content:
+            application/problem+json:
+              examples:
+                TOO_MANY_REQUESTS:
+                  value:
+                    type: https://boipara.example/problems/too-many-requests
+                    title: Too many requests
+                    status: 429
+                    code: TOO_MANY_REQUESTS
+                    message: Too many failed sign-ins. Please wait 15 minutes and try again.
+                    errors: []
+                    request_id: 0194f000-0000-7000-8000-000000000999
+      summary: Sign in with email and password
+      tags:
+        - Sign-in
+      security: []
+  /api/v1/auth/refresh:
+    post:
+      description: The cookie is replaced each time, and the old one stops working.
+      operationId: AuthController_refresh
+      parameters: []
+      responses:
+        "200":
+          description: Success
+          content:
+            application/json:
+              example:
+                access_token: header.payload.signature
+                token_type: Bearer
+                expires_in: 900
+        "401":
+          description: UNAUTHENTICATED
+          content:
+            application/problem+json:
+              examples:
+                UNAUTHENTICATED:
+                  value:
+                    type: https://boipara.example/problems/unauthenticated
+                    title: Unauthorized
+                    status: 401
+                    code: UNAUTHENTICATED
+                    message: Please sign in again.
+                    errors: []
+                    request_id: 0194f000-0000-7000-8000-000000000999
+      summary: Get a new access token with the refresh cookie
+      tags:
+        - Sign-in
+      security: []
+  /api/v1/auth/logout:
+    post:
+      operationId: AuthController_logout
+      parameters: []
+      responses:
+        "204":
+          description: Signed out; the refresh cookie is removed
+        "401":
+          description: UNAUTHENTICATED
+          content:
+            application/problem+json:
+              examples:
+                UNAUTHENTICATED:
+                  value:
+                    type: https://boipara.example/problems/unauthenticated
+                    title: Unauthorized
+                    status: 401
+                    code: UNAUTHENTICATED
+                    message: Please sign in again.
+                    errors: []
+                    request_id: 0194f000-0000-7000-8000-000000000999
+        "403":
+          description: FORBIDDEN
+          content:
+            application/problem+json:
+              examples:
+                FORBIDDEN:
+                  value:
+                    type: https://boipara.example/problems/forbidden
+                    title: Forbidden
+                    status: 403
+                    code: FORBIDDEN
+                    message: You are not allowed to do this.
+                    errors: []
+                    request_id: 0194f000-0000-7000-8000-000000000999
+      summary: Sign out
+      tags:
+        - Sign-in
+  /api/v1/me:
+    get:
+      operationId: AuthController_me
+      parameters: []
+      responses:
+        "200":
+          description: Success
+          content:
+            application/json:
+              example:
+                id: 0194f000-0000-7000-8000-000000000003
+                name: Rahim Mia
+                email: rahim@boipara.test
+                role: salesperson
+                department: Sales
+                trained_for_schools: true
+        "401":
+          description: UNAUTHENTICATED
+          content:
+            application/problem+json:
+              examples:
+                UNAUTHENTICATED:
+                  value:
+                    type: https://boipara.example/problems/unauthenticated
+                    title: Unauthorized
+                    status: 401
+                    code: UNAUTHENTICATED
+                    message: Please sign in again.
+                    errors: []
+                    request_id: 0194f000-0000-7000-8000-000000000999
+        "403":
+          description: FORBIDDEN
+          content:
+            application/problem+json:
+              examples:
+                FORBIDDEN:
+                  value:
+                    type: https://boipara.example/problems/forbidden
+                    title: Forbidden
+                    status: 403
+                    code: FORBIDDEN
+                    message: You are not allowed to do this.
+                    errors: []
+                    request_id: 0194f000-0000-7000-8000-000000000999
+      summary: Who is signed in
+      tags:
+        - Sign-in
+  /api/v1/employees:
+    get:
+      operationId: EmployeesController_list
+      parameters:
+        - name: page
+          required: false
+          in: query
+          schema:
+            minimum: 1
+            default: 1
+            example: 1
+            type: number
+        - name: page_size
+          required: false
+          in: query
+          schema:
+            minimum: 1
+            maximum: 100
+            default: 20
+            example: 20
+            type: number
+        - name: sort
+          required: false
+          in: query
+          description: Field to sort by; put - in front for descending.
+          schema:
+            example: -name
+            type: string
+        - name: role
+          required: false
+          in: query
+          schema:
+            example: salesperson
+            type: string
+            enum:
+              - owner
+              - manager
+              - salesperson
+              - staff
+        - name: active
+          required: false
+          in: query
+          schema:
+            example: "true"
+            type: string
+            enum:
+              - "true"
+              - "false"
+        - name: q
+          required: false
+          in: query
+          description: Search in the name, English or Bangla.
+          schema:
+            maxLength: 100
+            example: Rahim
+            type: string
+      responses:
+        "200":
+          description: Success
+          content:
+            application/json:
+              example:
+                data:
+                  - id: 0194f000-0000-7000-8000-000000000003
+                    name: Rahim Mia
+                    department: Sales
+                    role: salesperson
+                    email: rahim@boipara.test
+                    trained_for_schools: true
+                    yearly_leave_days: 20
+                    active: true
+                    created_at: 2026-12-22T11:00:00.000+06:00
+                meta:
+                  page: 1
+                  page_size: 20
+                  total: 1
+                  total_pages: 1
+        "401":
+          description: UNAUTHENTICATED
+          content:
+            application/problem+json:
+              examples:
+                UNAUTHENTICATED:
+                  value:
+                    type: https://boipara.example/problems/unauthenticated
+                    title: Unauthorized
+                    status: 401
+                    code: UNAUTHENTICATED
+                    message: Please sign in again.
+                    errors: []
+                    request_id: 0194f000-0000-7000-8000-000000000999
+        "403":
+          description: FORBIDDEN
+          content:
+            application/problem+json:
+              examples:
+                FORBIDDEN:
+                  value:
+                    type: https://boipara.example/problems/forbidden
+                    title: Forbidden
+                    status: 403
+                    code: FORBIDDEN
+                    message: You are not allowed to do this.
+                    errors: []
+                    request_id: 0194f000-0000-7000-8000-000000000999
+        "422":
+          description: VALIDATION_FAILED
+          content:
+            application/problem+json:
+              examples:
+                VALIDATION_FAILED:
+                  value:
+                    type: https://boipara.example/problems/validation-failed
+                    title: Unprocessable content
+                    status: 422
+                    code: VALIDATION_FAILED
+                    message: Some fields need fixing.
+                    errors:
+                      - field: role
+                        code: NOT_ALLOWED
+                        message: This value is not allowed.
+                    request_id: 0194f000-0000-7000-8000-000000000999
+      summary: List employees, filtered by role, by active or by name
+      tags:
+        - Employees
+    post:
+      operationId: EmployeesController_create
+      parameters: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateEmployeeDto"
+            examples:
+              example:
+                value:
+                  name: Rahim Mia
+                  department: Sales
+                  role: salesperson
+                  email: rahim@boipara.test
+                  password: demo-password-1
+                  trained_for_schools: true
+                  yearly_leave_days: 20
+      responses:
+        "201":
+          description: Success
+          content:
+            application/json:
+              example:
+                id: 0194f000-0000-7000-8000-000000000003
+                name: Rahim Mia
+                department: Sales
+                role: salesperson
+                email: rahim@boipara.test
+                trained_for_schools: true
+                yearly_leave_days: 20
+                active: true
+                created_at: 2026-12-22T11:00:00.000+06:00
+        "401":
+          description: UNAUTHENTICATED
+          content:
+            application/problem+json:
+              examples:
+                UNAUTHENTICATED:
+                  value:
+                    type: https://boipara.example/problems/unauthenticated
+                    title: Unauthorized
+                    status: 401
+                    code: UNAUTHENTICATED
+                    message: Please sign in again.
+                    errors: []
+                    request_id: 0194f000-0000-7000-8000-000000000999
+        "403":
+          description: FORBIDDEN
+          content:
+            application/problem+json:
+              examples:
+                FORBIDDEN:
+                  value:
+                    type: https://boipara.example/problems/forbidden
+                    title: Forbidden
+                    status: 403
+                    code: FORBIDDEN
+                    message: You are not allowed to do this.
+                    errors: []
+                    request_id: 0194f000-0000-7000-8000-000000000999
+        "409":
+          description: EMAIL_TAKEN
+          content:
+            application/problem+json:
+              examples:
+                EMAIL_TAKEN:
+                  value:
+                    type: https://boipara.example/problems/email-taken
+                    title: Conflict
+                    status: 409
+                    code: EMAIL_TAKEN
+                    message: Another employee already signs in with this email.
+                    errors: []
+                    request_id: 0194f000-0000-7000-8000-000000000999
+        "422":
+          description: VALIDATION_FAILED
+          content:
+            application/problem+json:
+              examples:
+                VALIDATION_FAILED:
+                  value:
+                    type: https://boipara.example/problems/validation-failed
+                    title: Unprocessable content
+                    status: 422
+                    code: VALIDATION_FAILED
+                    message: Some fields need fixing.
+                    errors:
+                      - field: trained_for_schools
+                        code: ONLY_FOR_SALESPEOPLE
+                        message: Only a salesperson can be trained for school accounts.
+                    request_id: 0194f000-0000-7000-8000-000000000999
+      summary: Add an employee
+      tags:
+        - Employees
+  /api/v1/employees/{id}:
+    patch:
+      operationId: EmployeesController_update
+      parameters:
+        - name: id
+          required: true
+          in: path
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpdateEmployeeDto"
+            examples:
+              example:
+                value:
+                  trained_for_schools: true
+      responses:
+        "200":
+          description: Success
+          content:
+            application/json:
+              example:
+                id: 0194f000-0000-7000-8000-000000000003
+                name: Rahim Mia
+                department: Sales
+                role: salesperson
+                email: rahim@boipara.test
+                trained_for_schools: true
+                yearly_leave_days: 20
+                active: true
+                created_at: 2026-12-22T11:00:00.000+06:00
+        "401":
+          description: UNAUTHENTICATED
+          content:
+            application/problem+json:
+              examples:
+                UNAUTHENTICATED:
+                  value:
+                    type: https://boipara.example/problems/unauthenticated
+                    title: Unauthorized
+                    status: 401
+                    code: UNAUTHENTICATED
+                    message: Please sign in again.
+                    errors: []
+                    request_id: 0194f000-0000-7000-8000-000000000999
+        "403":
+          description: FORBIDDEN
+          content:
+            application/problem+json:
+              examples:
+                FORBIDDEN:
+                  value:
+                    type: https://boipara.example/problems/forbidden
+                    title: Forbidden
+                    status: 403
+                    code: FORBIDDEN
+                    message: You are not allowed to do this.
+                    errors: []
+                    request_id: 0194f000-0000-7000-8000-000000000999
+        "404":
+          description: NOT_FOUND
+          content:
+            application/problem+json:
+              examples:
+                NOT_FOUND:
+                  value:
+                    type: https://boipara.example/problems/not-found
+                    title: Not found
+                    status: 404
+                    code: NOT_FOUND
+                    message: We could not find that.
+                    errors: []
+                    request_id: 0194f000-0000-7000-8000-000000000999
+        "409":
+          description: EMAIL_TAKEN or HAS_OPEN_ENQUIRIES or OWN_ACCOUNT
+          content:
+            application/problem+json:
+              examples:
+                EMAIL_TAKEN:
+                  value:
+                    type: https://boipara.example/problems/email-taken
+                    title: Conflict
+                    status: 409
+                    code: EMAIL_TAKEN
+                    message: Another employee already signs in with this email.
+                    errors: []
+                    request_id: 0194f000-0000-7000-8000-000000000999
+                HAS_OPEN_ENQUIRIES:
+                  value:
+                    type: https://boipara.example/problems/has-open-enquiries
+                    title: Conflict
+                    status: 409
+                    code: HAS_OPEN_ENQUIRIES
+                    message: This salesperson still has open enquiries. Give them to a colleague first.
+                    errors: []
+                    request_id: 0194f000-0000-7000-8000-000000000999
+                OWN_ACCOUNT:
+                  value:
+                    type: https://boipara.example/problems/own-account
+                    title: Conflict
+                    status: 409
+                    code: OWN_ACCOUNT
+                    message: You cannot deactivate your own account or change your own role.
+                    errors: []
+                    request_id: 0194f000-0000-7000-8000-000000000999
+        "422":
+          description: VALIDATION_FAILED
+          content:
+            application/problem+json:
+              examples:
+                VALIDATION_FAILED:
+                  value:
+                    type: https://boipara.example/problems/validation-failed
+                    title: Unprocessable content
+                    status: 422
+                    code: VALIDATION_FAILED
+                    message: Some fields need fixing.
+                    errors:
+                      - field: name
+                        code: REQUIRED
+                        message: This field is required.
+                    request_id: 0194f000-0000-7000-8000-000000000999
+      summary: Change an employee
+      tags:
+        - Employees
+  /api/v1/employees/{id}/deactivate:
+    post:
+      operationId: EmployeesController_deactivate
+      parameters:
+        - name: id
+          required: true
+          in: path
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Success
+          content:
+            application/json:
+              example:
+                id: 0194f000-0000-7000-8000-000000000003
+                name: Rahim Mia
+                department: Sales
+                role: salesperson
+                email: rahim@boipara.test
+                trained_for_schools: true
+                yearly_leave_days: 20
+                active: false
+                created_at: 2026-12-22T11:00:00.000+06:00
+        "401":
+          description: UNAUTHENTICATED
+          content:
+            application/problem+json:
+              examples:
+                UNAUTHENTICATED:
+                  value:
+                    type: https://boipara.example/problems/unauthenticated
+                    title: Unauthorized
+                    status: 401
+                    code: UNAUTHENTICATED
+                    message: Please sign in again.
+                    errors: []
+                    request_id: 0194f000-0000-7000-8000-000000000999
+        "403":
+          description: FORBIDDEN
+          content:
+            application/problem+json:
+              examples:
+                FORBIDDEN:
+                  value:
+                    type: https://boipara.example/problems/forbidden
+                    title: Forbidden
+                    status: 403
+                    code: FORBIDDEN
+                    message: You are not allowed to do this.
+                    errors: []
+                    request_id: 0194f000-0000-7000-8000-000000000999
+        "404":
+          description: NOT_FOUND
+          content:
+            application/problem+json:
+              examples:
+                NOT_FOUND:
+                  value:
+                    type: https://boipara.example/problems/not-found
+                    title: Not found
+                    status: 404
+                    code: NOT_FOUND
+                    message: We could not find that.
+                    errors: []
+                    request_id: 0194f000-0000-7000-8000-000000000999
+        "409":
+          description: HAS_OPEN_ENQUIRIES or OWN_ACCOUNT
+          content:
+            application/problem+json:
+              examples:
+                HAS_OPEN_ENQUIRIES:
+                  value:
+                    type: https://boipara.example/problems/has-open-enquiries
+                    title: Conflict
+                    status: 409
+                    code: HAS_OPEN_ENQUIRIES
+                    message: This salesperson still has open enquiries. Give them to a colleague first.
+                    errors: []
+                    request_id: 0194f000-0000-7000-8000-000000000999
+                OWN_ACCOUNT:
+                  value:
+                    type: https://boipara.example/problems/own-account
+                    title: Conflict
+                    status: 409
+                    code: OWN_ACCOUNT
+                    message: You cannot deactivate your own account or change your own role.
+                    errors: []
+                    request_id: 0194f000-0000-7000-8000-000000000999
+      summary: "Deactivate an employee: they can no longer sign in"
+      tags:
+        - Employees
+  /api/v1/settings:
+    get:
+      operationId: SettingsController_get
+      parameters: []
+      responses:
+        "200":
+          description: Success
+          content:
+            application/json:
+              example:
+                open_orders_cap: 15
+        "401":
+          description: UNAUTHENTICATED
+          content:
+            application/problem+json:
+              examples:
+                UNAUTHENTICATED:
+                  value:
+                    type: https://boipara.example/problems/unauthenticated
+                    title: Unauthorized
+                    status: 401
+                    code: UNAUTHENTICATED
+                    message: Please sign in again.
+                    errors: []
+                    request_id: 0194f000-0000-7000-8000-000000000999
+        "403":
+          description: FORBIDDEN
+          content:
+            application/problem+json:
+              examples:
+                FORBIDDEN:
+                  value:
+                    type: https://boipara.example/problems/forbidden
+                    title: Forbidden
+                    status: 403
+                    code: FORBIDDEN
+                    message: You are not allowed to do this.
+                    errors: []
+                    request_id: 0194f000-0000-7000-8000-000000000999
+      summary: Read the settings
+      tags:
+        - Settings
+    patch:
+      description: open_orders_cap is the most open orders one person holds before a moved order goes to the manager.
+      operationId: SettingsController_update
+      parameters: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpdateSettingsDto"
+            examples:
+              example:
+                value:
+                  open_orders_cap: 10
+      responses:
+        "200":
+          description: Success
+          content:
+            application/json:
+              example:
+                open_orders_cap: 10
+        "401":
+          description: UNAUTHENTICATED
+          content:
+            application/problem+json:
+              examples:
+                UNAUTHENTICATED:
+                  value:
+                    type: https://boipara.example/problems/unauthenticated
+                    title: Unauthorized
+                    status: 401
+                    code: UNAUTHENTICATED
+                    message: Please sign in again.
+                    errors: []
+                    request_id: 0194f000-0000-7000-8000-000000000999
+        "403":
+          description: FORBIDDEN
+          content:
+            application/problem+json:
+              examples:
+                FORBIDDEN:
+                  value:
+                    type: https://boipara.example/problems/forbidden
+                    title: Forbidden
+                    status: 403
+                    code: FORBIDDEN
+                    message: You are not allowed to do this.
+                    errors: []
+                    request_id: 0194f000-0000-7000-8000-000000000999
+        "422":
+          description: VALIDATION_FAILED
+          content:
+            application/problem+json:
+              examples:
+                VALIDATION_FAILED:
+                  value:
+                    type: https://boipara.example/problems/validation-failed
+                    title: Unprocessable content
+                    status: 422
+                    code: VALIDATION_FAILED
+                    message: Some fields need fixing.
+                    errors:
+                      - field: open_orders_cap
+                        code: OUT_OF_RANGE
+                        message: This value is out of range.
+                    request_id: 0194f000-0000-7000-8000-000000000999
+      summary: Change the settings
+      tags:
+        - Settings
+info:
+  title: Boipara Desk API
+  description: "REST API for Boipara Books: customers, enquiries and follow-ups, employees, leave, attendance and the roster, and the rule that an open order is never left with someone who is away. Errors are application/problem+json with a stable code. Amounts are whole taka (BDT). Dates are Asia/Dhaka calendar dates; times are ISO 8601 with +06:00. A record that is not yours answers 404; an action your role may not do answers 403."
+  version: 1.0.0
+  contact: {}
+  license:
+    name: Proprietary
+    url: https://boipara.example/licence
+tags: []
+servers:
+  - url: /
+    description: The API this document is served from
+components:
+  securitySchemes:
+    bearer:
+      scheme: bearer
+      bearerFormat: JWT
+      type: http
+  schemas:
+    LoginDto:
+      type: object
+      properties:
+        email:
+          type: string
+          example: rahim@boipara.test
+          maxLength: 254
+        password:
+          type: string
+          example: demo-password-1
+          maxLength: 200
+      required:
+        - email
+        - password
+    CreateEmployeeDto:
+      type: object
+      properties:
+        name:
+          type: string
+          example: Rahim Mia
+          maxLength: 120
+        department:
+          type: string
+          example: Sales
+          maxLength: 60
+        role:
+          type: string
+          enum:
+            - owner
+            - manager
+            - salesperson
+            - staff
+          example: salesperson
+        email:
+          type: string
+          example: rahim@boipara.test
+          maxLength: 254
+        password:
+          type: string
+          example: demo-password-1
+          minLength: 10
+          maxLength: 200
+        trained_for_schools:
+          type: boolean
+          description: Only a salesperson can be trained for school accounts.
+          example: true
+        yearly_leave_days:
+          type: number
+          description: Working days of leave a year; 20 if left out.
+          minimum: 0
+          maximum: 40
+      required:
+        - name
+        - department
+        - role
+        - email
+        - password
+    UpdateEmployeeDto:
+      type: object
+      properties:
+        name:
+          type: string
+          example: Rahim Mia
+          maxLength: 120
+        department:
+          type: string
+          example: Sales
+          maxLength: 60
+        role:
+          type: string
+          enum:
+            - owner
+            - manager
+            - salesperson
+            - staff
+          example: salesperson
+        email:
+          type: string
+          example: rahim@boipara.test
+          maxLength: 254
+        trained_for_schools:
+          type: boolean
+          description: Only a salesperson can be trained for school accounts.
+          example: true
+        yearly_leave_days:
+          type: number
+          description: Working days of leave a year; 20 if left out.
+          minimum: 0
+          maximum: 40
+    UpdateSettingsDto:
+      type: object
+      properties:
+        open_orders_cap:
+          type: number
+          minimum: 1
+          maximum: 100
+          example: 15
+      required:
+        - open_orders_cap
+security:
+  - bearer: []
