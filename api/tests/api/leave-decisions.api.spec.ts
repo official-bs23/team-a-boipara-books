@@ -1,23 +1,28 @@
 import { and, eq } from 'drizzle-orm';
 import { Day } from '../../src/common/clock';
-import { auditEvents, notifications, rosterEntries } from '../../src/database/schema';
-import { createEmployee, createShift, Person } from '../support/builders';
-import { createTestApp, TestApp } from '../support/test-app';
+import { auditEvents, employees, leaveRequests, notifications, rosterEntries } from '../../src/database/schema';
+import { createEmployee, createLeave, createShift, Person } from '../support/builders';
+import { createTestApp, DEFAULT_NOW, TestApp } from '../support/test-app';
 
 /** The clock stands at Tuesday 22 December 2026. */
 describe('deciding leave', () => {
   const SUNDAY = '2026-12-27';
   const THURSDAY = '2026-12-31';
   let t: TestApp;
+  let owner: Person;
   let manager: Person;
   let cashier: Person;
   let nusrat: Person;
 
   beforeAll(async () => {
     t = await createTestApp();
+    owner = await createEmployee(t, 'owner', { name: 'Farhana Kabir' });
     manager = await createEmployee(t, 'manager', { name: 'Kamal Uddin' });
   });
   afterAll(() => t.close());
+  afterEach(() => {
+    t.clock.set(DEFAULT_NOW);
+  });
   beforeEach(async () => {
     cashier = await createEmployee(t, 'staff', { name: 'শিরিন আক্তার' });
     nusrat = await createEmployee(t, 'salesperson', { name: 'Nusrat Jahan' });
@@ -34,6 +39,11 @@ describe('deciding leave', () => {
     t.http.post(`/api/v1/leave-requests/${id}/${action}`).set(by.auth).send(body);
   const approve = (by: Person, id: string, body?: object) => decide('approve', by, id, body);
   const refuse = (by: Person, id: string, body?: object) => decide('refuse', by, id, body);
+  const refusal = (res: { status: number; body: { code: string } }) => [res.status, res.body.code];
+  const statusOf = async (id: string) => {
+    const [row] = await t.db.select().from(leaveRequests).where(eq(leaveRequests.id, id));
+    return row.status;
+  };
   const balance = async (person: Person) =>
     (await t.http.get(`/api/v1/leave-balances/${person.id}`).set(person.auth)).body;
   const noticesOf = (person: Person) =>
@@ -80,6 +90,35 @@ describe('deciding leave', () => {
       expect(await balance(cashier)).toMatchObject({ approved_days: 5, pending_days: 0, remaining: 15 });
     });
 
+    it('refuses leave approval to staff', async () => {
+      const id = await ask(cashier);
+      const colleague = await createEmployee(t, 'staff');
+      for (const person of [colleague, cashier, nusrat]) {
+        expect(refusal(await approve(person, id))).toEqual([403, 'FORBIDDEN']);
+        expect(refusal(await refuse(person, id))).toEqual([403, 'FORBIDDEN']);
+      }
+      expect((await t.http.post(`/api/v1/leave-requests/${id}/approve`)).status).toBe(401);
+      expect(await statusOf(id)).toBe('pending');
+    });
+
+    it('refuses approving your own leave', async () => {
+      const id = await ask(manager, '2026-12-23', '2026-12-23');
+      expect(refusal(await approve(manager, id))).toEqual([403, 'SELF_APPROVAL']);
+      expect(refusal(await refuse(manager, id))).toEqual([403, 'SELF_APPROVAL']);
+      const second = await createEmployee(t, 'manager');
+      expect(refusal(await approve(second, id))).toEqual([404, 'NOT_FOUND']);
+      expect(refusal(await refuse(second, id))).toEqual([404, 'NOT_FOUND']);
+      expect(await statusOf(id)).toBe('pending');
+      expect((await approve(owner, id)).status).toBe(200);
+    });
+
+    it('lets the owner approve leave of salespeople and staff', async () => {
+      const ids = [await ask(cashier), await ask(nusrat)];
+      for (const id of ids) expect((await approve(owner, id)).body.leave).toMatchObject({ decided_by: owner.id });
+      expect(await noticesOf(cashier)).toHaveLength(1);
+      expect((await refuse(owner, await ask(cashier, '2026-12-23', '2026-12-23'))).status).toBe(200);
+    });
+
     it('refuses a leave request without using the balance', async () => {
       const id = await ask(cashier);
       const shift = await createShift(t, cashier, SUNDAY, '10:00', '14:00');
@@ -118,6 +157,73 @@ describe('deciding leave', () => {
       expect(await t.db.$count(rosterEntries, eq(rosterEntries.employeeId, cashier.id))).toBe(1);
       const [event] = await historyOf(stall.id, 'removed');
       expect(event).toMatchObject({ actorId: manager.id, before: { employee_id: nusrat.id, date: '2026-12-28' } });
+    });
+
+    it('refuses approving leave after its last day', async () => {
+      const id = await ask(cashier, '2026-12-22', '2026-12-23');
+      const late = await ask(nusrat, '2026-12-22', '2026-12-23');
+      t.clock.set('2026-12-23T11:00:00+06:00');
+      expect((await approve(manager, id)).status).toBe(200);
+      t.clock.set('2026-12-24T00:00:00+06:00');
+      expect(refusal(await approve(manager, late))).toEqual([409, 'LEAVE_ENDED']);
+      expect(await statusOf(late)).toBe('pending');
+      expect((await refuse(manager, late)).status).toBe(200);
+    });
+
+    it('refuses deciding a leave request twice', async () => {
+      const refused = await ask(cashier);
+      await refuse(manager, refused);
+      const approved = await ask(nusrat);
+      await approve(manager, approved);
+      for (const id of [refused, approved]) {
+        expect(refusal(await approve(manager, id))).toEqual([409, 'LEAVE_DECIDED']);
+        expect(refusal(await refuse(owner, id))).toEqual([409, 'LEAVE_DECIDED']);
+      }
+      expect([await statusOf(refused), await statusOf(approved)]).toEqual(['refused', 'approved']);
+      expect(await noticesOf(cashier)).toHaveLength(1);
+      const cancelled = await createLeave(t, cashier, '2026-12-23', '2026-12-23', 'cancelled');
+      expect(refusal(await approve(manager, cancelled.id))).toEqual([409, 'LEAVE_DECIDED']);
+    });
+
+    it('approves leave that uses the whole balance', async () => {
+      const person = await createEmployee(t, 'staff', { yearlyLeaveDays: 5 });
+      expect((await approve(manager, await ask(person))).status).toBe(200);
+      expect((await balance(person)).remaining).toBe(0);
+    });
+
+    it('checks the balance again when leave is approved', async () => {
+      const id = await ask(cashier);
+      const setYearlyDays = (yearlyLeaveDays: number) =>
+        t.db.update(employees).set({ yearlyLeaveDays }).where(eq(employees.id, cashier.id));
+      await setYearlyDays(3);
+      expect(refusal(await approve(manager, id))).toEqual([422, 'LEAVE_EXCEEDS_BALANCE']);
+      expect(await statusOf(id)).toBe('pending');
+      expect(await noticesOf(cashier)).toEqual([]);
+      await setYearlyDays(5);
+      expect((await approve(manager, id)).status).toBe(200);
+    });
+
+    it('counts only approved leave of the same year at approval', async () => {
+      const person = await createEmployee(t, 'staff', { yearlyLeaveDays: 2 });
+      await createLeave(t, person, '2026-12-01', '2026-12-01');
+      const next = await ask(person, '2027-01-03', '2027-01-04');
+      const id = await ask(person, SUNDAY, SUNDAY);
+      expect((await approve(manager, next)).status).toBe(200);
+      expect((await approve(manager, id)).status).toBe(200);
+    });
+
+    it('answers 404 for a request that does not exist', async () => {
+      for (const id of ['0194f000-0000-7000-8000-000000000000', 'not-an-id']) {
+        expect(refusal(await approve(manager, id))).toEqual([404, 'NOT_FOUND']);
+        expect(refusal(await refuse(manager, id))).toEqual([404, 'NOT_FOUND']);
+      }
+    });
+
+    it('refuses a note longer than 500 characters and saves an empty one as no note', async () => {
+      const id = await ask(cashier);
+      const long = await approve(manager, id, { note: 'x'.repeat(501) });
+      expect([long.status, long.body.errors]).toMatchObject([422, [{ field: 'note', code: 'TOO_LONG' }]]);
+      expect((await approve(manager, id, { note: '   ' })).body.leave.note).toBeNull();
     });
 
     it('keeps the decision in the history without the reason or the note', async () => {
