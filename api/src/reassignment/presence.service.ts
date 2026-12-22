@@ -79,6 +79,15 @@ export class PresenceService {
       .for('update');
   }
 
+  /**
+   * Locks one person and reads them as they are now. Leave approval and deactivation lock the same row, so an
+   * order given to this person after the lock cannot miss either of them. Undefined when there is no such person.
+   */
+  async lockPerson(tx: Tx, employeeId: string) {
+    const [person] = await tx.select().from(employees).where(eq(employees.id, employeeId)).for('update');
+    return person;
+  }
+
   /** For `exists` in a query on employees: the person has approved leave today. */
   onLeaveToday(tx: Tx) {
     return tx
