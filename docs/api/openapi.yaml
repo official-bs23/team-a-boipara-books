@@ -1038,6 +1038,131 @@ paths:
       summary: Read one leave request
       tags:
         - Leave
+  /api/v1/leave-requests/{id}/refuse:
+    post:
+      description: The manager decides for salespeople and staff, the owner for everyone. Nobody decides their own. The days stay in the balance, and the person who asked is told.
+      operationId: LeaveController_refuse
+      parameters:
+        - name: id
+          required: true
+          in: path
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/DecideLeaveDto"
+            examples:
+              example:
+                value:
+                  note: Book fair week
+      responses:
+        "200":
+          description: Success
+          content:
+            application/json:
+              example:
+                id: 0194f000-0000-7000-8000-000000000061
+                employee:
+                  id: 0194f000-0000-7000-8000-000000000004
+                  name: Nusrat Jahan
+                start_on: 2026-12-27
+                end_on: 2026-12-31
+                reason: Family wedding in Rajshahi
+                days: 5
+                days_taken: null
+                status: refused
+                decided_by: 0194f000-0000-7000-8000-000000000002
+                decided_at: 2026-12-22T11:00:00.000+06:00
+                note: Book fair week
+                created_at: 2026-12-22T11:00:00.000+06:00
+        "401":
+          description: UNAUTHENTICATED
+          content:
+            application/problem+json:
+              examples:
+                UNAUTHENTICATED:
+                  value:
+                    type: https://boipara.example/problems/unauthenticated
+                    title: Unauthorized
+                    status: 401
+                    code: UNAUTHENTICATED
+                    message: Please sign in again.
+                    errors: []
+                    request_id: 0194f000-0000-7000-8000-000000000999
+        "403":
+          description: FORBIDDEN or SELF_APPROVAL
+          content:
+            application/problem+json:
+              examples:
+                FORBIDDEN:
+                  value:
+                    type: https://boipara.example/problems/forbidden
+                    title: Forbidden
+                    status: 403
+                    code: FORBIDDEN
+                    message: You are not allowed to do this.
+                    errors: []
+                    request_id: 0194f000-0000-7000-8000-000000000999
+                SELF_APPROVAL:
+                  value:
+                    type: https://boipara.example/problems/self-approval
+                    title: Forbidden
+                    status: 403
+                    code: SELF_APPROVAL
+                    message: You cannot decide your own leave.
+                    errors: []
+                    request_id: 0194f000-0000-7000-8000-000000000999
+        "404":
+          description: NOT_FOUND
+          content:
+            application/problem+json:
+              examples:
+                NOT_FOUND:
+                  value:
+                    type: https://boipara.example/problems/not-found
+                    title: Not found
+                    status: 404
+                    code: NOT_FOUND
+                    message: We could not find that.
+                    errors: []
+                    request_id: 0194f000-0000-7000-8000-000000000999
+        "409":
+          description: LEAVE_DECIDED
+          content:
+            application/problem+json:
+              examples:
+                LEAVE_DECIDED:
+                  value:
+                    type: https://boipara.example/problems/leave-decided
+                    title: Conflict
+                    status: 409
+                    code: LEAVE_DECIDED
+                    message: This leave request was already decided.
+                    errors: []
+                    request_id: 0194f000-0000-7000-8000-000000000999
+        "422":
+          description: VALIDATION_FAILED
+          content:
+            application/problem+json:
+              examples:
+                VALIDATION_FAILED:
+                  value:
+                    type: https://boipara.example/problems/validation-failed
+                    title: Unprocessable content
+                    status: 422
+                    code: VALIDATION_FAILED
+                    message: Some fields need fixing.
+                    errors:
+                      - field: note
+                        code: TOO_LONG
+                        message: This value is too long.
+                    request_id: 0194f000-0000-7000-8000-000000000999
+      summary: Refuse a leave request
+      tags:
+        - Leave
   /api/v1/leave-balances/{employee_id}:
     get:
       description: Remaining is entitled less approved and pending days. A colleague's balance answers 404 to salespeople and staff.
@@ -1610,6 +1735,14 @@ components:
         - start_on
         - end_on
         - reason
+    DecideLeaveDto:
+      type: object
+      properties:
+        note:
+          type: string
+          description: For the person who asked.
+          example: Book fair week
+          maxLength: 500
     CreateRosterEntryDto:
       type: object
       properties:

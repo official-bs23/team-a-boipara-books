@@ -19,6 +19,10 @@ export const LEAVE_EXAMPLE = {
   created_at: EXAMPLE_TIME,
 };
 
+const DECISION = { decided_by: exampleId(2), decided_at: EXAMPLE_TIME };
+
+export const REFUSED_LEAVE_EXAMPLE = { ...LEAVE_EXAMPLE, ...DECISION, status: 'refused', note: 'Book fair week' };
+
 export const BALANCE_EXAMPLE = {
   employee_id: exampleId(4),
   year: 2026,

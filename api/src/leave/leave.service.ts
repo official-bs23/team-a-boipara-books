@@ -9,13 +9,14 @@ import { countWorkingDays } from '../common/working-days';
 import { DATABASE, Db, inTransaction, Tx } from '../database/database';
 import { employees, leaveRequests } from '../database/schema';
 import { NotificationsService } from '../notifications/notifications.service';
-import { CreateLeaveDto, LeaveQuery } from './leave.dto';
+import { CreateLeaveDto, DecideLeaveDto, LeaveQuery } from './leave.dto';
 import {
   approvedDays,
   firstApproverRole,
   checkRequest,
   LeaveDates,
   LeaveUse,
+  mayDecide,
   pendingDays,
   remainingDays,
   yearOf,
@@ -143,6 +144,57 @@ export class LeaveService {
       });
       return leaveJson(row, employee.name);
     });
+  }
+
+  async refuse(ctx: Ctx, id: string, dto: DecideLeaveDto): Promise<LeaveJson> {
+    return inTransaction(this.db, async (tx) => {
+      const { leave, employee } = await this.lockUndecided(tx, ctx, id);
+      return leaveJson(await this.decide(tx, ctx, leave, 'refused', dto), employee.name);
+    });
+  }
+
+  /** Locks a pending request that the caller may decide. */
+  private async lockUndecided(tx: Tx, ctx: Ctx, id: string): Promise<{ leave: LeaveRow; employee: EmployeeRow }> {
+    const [row] = await tx
+      .select({ leave: leaveRequests, employee: employees })
+      .from(leaveRequests)
+      .innerJoin(employees, eq(employees.id, leaveRequests.employeeId))
+      .where(eq(leaveRequests.id, id))
+      .for('update', { of: leaveRequests });
+    if (!row) throw notFound();
+    if (row.employee.id === ctx.employeeId) throw new AppError(403, 'SELF_APPROVAL');
+    if (!mayDecide(ctx.role, row.employee.role)) throw notFound();
+    if (row.leave.status !== 'pending') throw conflict('LEAVE_DECIDED');
+    return row;
+  }
+
+  /** Saves the decision, tells the person who asked and adds it to the history. */
+  private async decide(
+    tx: Tx,
+    ctx: Ctx,
+    request: LeaveRow,
+    status: 'approved' | 'refused',
+    { note }: DecideLeaveDto,
+  ): Promise<LeaveRow> {
+    const [leave] = await tx
+      .update(leaveRequests)
+      .set({ status, note: note || null, decidedBy: ctx.employeeId, decidedAt: this.clock.now() })
+      .where(eq(leaveRequests.id, request.id))
+      .returning();
+    await this.notices.notify(tx, {
+      recipientId: leave.employeeId,
+      kind: 'leave_decided',
+      payload: { leave_id: leave.id, status, start_on: leave.startOn, end_on: leave.endOn },
+    });
+    await this.audit.record(tx, {
+      actorId: ctx.employeeId,
+      entity: 'leave_request',
+      entityId: leave.id,
+      action: status,
+      before: auditValues(request),
+      after: auditValues(leave),
+    });
+    return leave;
   }
 
   private async checkDates(tx: Tx, employee: EmployeeRow, dates: LeaveDates): Promise<void> {
