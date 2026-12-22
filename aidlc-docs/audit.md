@@ -381,6 +381,24 @@ Aro 7 ta rule final korlam, code e egulo dhore niben:
 
 ---
 
+### Approve and Refuse Leave, Plan Step 5
+**Timestamp**: 2026-12-22T12:06:00Z
+**User Input**: "Md Sefat Ahmed please approve the PR, all looks good in PR.
+
+Md. Mostafizur Rahman After approved, please merge with "Create a merge commit", then pull main and continue with step 5 (approve and refuse leave)."
+**AI Response**: "On feat/hr-leave-approval: POST /leave-requests/{id}/approve and /refuse. Approval checks who decides, that the request is pending, the last day and the balance again. In the same transaction it removes the shifts on the leave days (RosterService.removeForLeave), moves the open orders of a salesperson (ReassignmentService.onLeaveApproved), sends the leave_decided notice and writes the history. Tests carry the names of the 10 criteria of story D2, and the OpenAPI file is exported again. Cancelling is step 6. The work was left uncommitted for the member to look at first."
+**Context**: CONSTRUCTION - hr unit, Code Generation, story D2 (AC-D2.1 to AC-D2.10).
+
+---
+
+### Approve and Refuse Leave, Approved for Commit
+**Timestamp**: 2026-12-22T12:16:40Z
+**User Input**: "hae koro"
+**AI Response**: "Committed the work in small commits on feat/hr-leave-approval, each after lint, its tests and a dry run, then pushed the branch for a pull request into main."
+**Context**: CONSTRUCTION - hr unit, Code Generation, plan step 5.
+
+---
+
 ## All units
 
 ### Requirements Gaps, Full Check
