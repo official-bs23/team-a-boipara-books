@@ -1,10 +1,10 @@
-import { Controller, Get, Query } from '@nestjs/common';
+import { Body, Controller, Get, Post, Query } from '@nestjs/common';
 import { ApiTags } from '@nestjs/swagger';
-import { Caller } from '../auth/auth.decorators';
+import { Caller, Roles } from '../auth/auth.decorators';
 import { Ctx } from '../common/context';
 import { ApiDoc } from '../openapi/api-doc.decorator';
-import { RosterQuery } from './roster.dto';
-import { ROSTER_WEEK_EXAMPLE } from './roster.examples';
+import { CreateRosterEntryDto, RosterQuery } from './roster.dto';
+import { CREATE_ROSTER_ENTRY_EXAMPLE, ROSTER_ENTRY_EXAMPLE, ROSTER_WEEK_EXAMPLE } from './roster.examples';
 import { RosterService } from './roster.service';
 
 @ApiTags('Roster')
@@ -22,5 +22,23 @@ export class RosterController {
   })
   week(@Caller() ctx: Ctx, @Query() query: RosterQuery) {
     return this.roster.week(ctx, query.week);
+  }
+
+  @Post('roster-entries')
+  @Roles('manager', 'owner')
+  @ApiDoc({
+    summary: 'Add a shift',
+    description:
+      'For an active employee, today or later, in the shop or at the book fair stall. A shift does not include its end time, so the next one can start then.',
+    request: { type: CreateRosterEntryDto, example: CREATE_ROSTER_ENTRY_EXAMPLE },
+    success: { status: 201, example: ROSTER_ENTRY_EXAMPLE },
+    errors: [
+      { status: 409, code: 'ROSTER_OVERLAP' },
+      { status: 409, code: 'ON_LEAVE' },
+      { status: 422, code: 'VALIDATION_FAILED', fields: [{ field: 'date', code: 'IN_THE_PAST' }] },
+    ],
+  })
+  add(@Caller() ctx: Ctx, @Body() body: CreateRosterEntryDto) {
+    return this.roster.add(ctx, body);
   }
 }

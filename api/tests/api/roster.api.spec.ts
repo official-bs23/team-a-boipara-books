@@ -1,4 +1,5 @@
-import { rosterEntries } from '../../src/database/schema';
+import { and, eq } from 'drizzle-orm';
+import { auditEvents, rosterEntries } from '../../src/database/schema';
 import { createEmployee, createShift, Person } from '../support/builders';
 import { createTestApp, TestApp } from '../support/test-app';
 
@@ -6,12 +7,14 @@ import { createTestApp, TestApp } from '../support/test-app';
 describe('the weekly roster', () => {
   const SUNDAY = '2026-12-27';
   let t: TestApp;
+  let owner: Person;
   let manager: Person;
   let rahim: Person;
   let nusrat: Person;
 
   beforeAll(async () => {
     t = await createTestApp();
+    owner = await createEmployee(t, 'owner', { name: 'Farhana Kabir' });
     manager = await createEmployee(t, 'manager', { name: 'Kamal Uddin' });
   });
   afterAll(() => t.close());
@@ -21,13 +24,50 @@ describe('the weekly roster', () => {
     nusrat = await createEmployee(t, 'salesperson', { name: 'Nusrat Jahan' });
   });
 
+  const shift = (person: { id: string }, date: string, start_time = '10:00', end_time = '14:00') => ({
+    employee_id: person.id,
+    date,
+    start_time,
+    end_time,
+    place: 'book_fair_stall',
+  });
+  const add = (body: object, by = manager) => t.http.post('/api/v1/roster-entries').set(by.auth).send(body);
   const open = (by = manager, query = `week=${SUNDAY}`) => t.http.get(`/api/v1/roster?${query}`).set(by.auth);
   const refusal = (res: { status: number; body: { code: string; errors: { field: string; code: string }[] } }) => [
     res.status,
     res.body.code,
     ...res.body.errors.map(({ field, code }) => `${field} ${code}`),
   ];
+  const history = (id: string, action: string) =>
+    t.db
+      .select()
+      .from(auditEvents)
+      .where(and(eq(auditEvents.entityId, id), eq(auditEvents.action, action)));
+
   describe('E3 Build the weekly roster', () => {
+    it('creates a roster entry at the book fair stall', async () => {
+      const res = await add(shift(rahim, SUNDAY));
+      expect(res.status).toBe(201);
+      expect(res.body).toEqual({
+        id: expect.any(String),
+        employee: { id: rahim.id, name: 'রহিম মিয়া' },
+        date: SUNDAY,
+        start_time: '10:00',
+        end_time: '14:00',
+        place: 'book_fair_stall',
+      });
+      expect((await open()).body).toEqual({ week: SUNDAY, entries: [res.body] });
+      const [row] = await t.db.select().from(rosterEntries);
+      expect([row.startsAt.toISOString(), row.createdBy]).toEqual(['2026-12-27T04:00:00.000Z', manager.id]);
+    });
+
+    it('keeps who added a shift in the change history, without names', async () => {
+      const { body } = await add(shift(rahim, SUNDAY), owner);
+      const [event] = await history(body.id, 'created');
+      expect(event).toMatchObject({ actorId: owner.id, entity: 'roster_entry', after: shift(rahim, SUNDAY) });
+      expect(JSON.stringify(event)).not.toContain('রহিম');
+    });
+
     it('requires the roster week to start on a Sunday', async () => {
       expect((await open()).status).toBe(200);
       const refused = async (query: string) => refusal(await open(manager, query));

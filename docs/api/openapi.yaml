@@ -1208,6 +1208,110 @@ paths:
       summary: Read the roster of one week
       tags:
         - Roster
+  /api/v1/roster-entries:
+    post:
+      description: For an active employee, today or later, in the shop or at the book fair stall. A shift does not include its end time, so the next one can start then.
+      operationId: RosterController_add
+      parameters: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateRosterEntryDto"
+            examples:
+              example:
+                value:
+                  employee_id: 0194f000-0000-7000-8000-000000000003
+                  date: 2026-12-27
+                  start_time: 10:00
+                  end_time: 14:00
+                  place: book_fair_stall
+      responses:
+        "201":
+          description: Success
+          content:
+            application/json:
+              example:
+                id: 0194f000-0000-7000-8000-000000000071
+                employee:
+                  id: 0194f000-0000-7000-8000-000000000003
+                  name: Rahim Mia
+                date: 2026-12-27
+                start_time: 10:00
+                end_time: 14:00
+                place: book_fair_stall
+        "401":
+          description: UNAUTHENTICATED
+          content:
+            application/problem+json:
+              examples:
+                UNAUTHENTICATED:
+                  value:
+                    type: https://boipara.example/problems/unauthenticated
+                    title: Unauthorized
+                    status: 401
+                    code: UNAUTHENTICATED
+                    message: Please sign in again.
+                    errors: []
+                    request_id: 0194f000-0000-7000-8000-000000000999
+        "403":
+          description: FORBIDDEN
+          content:
+            application/problem+json:
+              examples:
+                FORBIDDEN:
+                  value:
+                    type: https://boipara.example/problems/forbidden
+                    title: Forbidden
+                    status: 403
+                    code: FORBIDDEN
+                    message: You are not allowed to do this.
+                    errors: []
+                    request_id: 0194f000-0000-7000-8000-000000000999
+        "409":
+          description: ROSTER_OVERLAP or ON_LEAVE
+          content:
+            application/problem+json:
+              examples:
+                ROSTER_OVERLAP:
+                  value:
+                    type: https://boipara.example/problems/roster-overlap
+                    title: Conflict
+                    status: 409
+                    code: ROSTER_OVERLAP
+                    message: This person already has a shift at that time.
+                    errors: []
+                    request_id: 0194f000-0000-7000-8000-000000000999
+                ON_LEAVE:
+                  value:
+                    type: https://boipara.example/problems/on-leave
+                    title: Conflict
+                    status: 409
+                    code: ON_LEAVE
+                    message: This person is on approved leave that day.
+                    errors: []
+                    request_id: 0194f000-0000-7000-8000-000000000999
+        "422":
+          description: VALIDATION_FAILED
+          content:
+            application/problem+json:
+              examples:
+                VALIDATION_FAILED:
+                  value:
+                    type: https://boipara.example/problems/validation-failed
+                    title: Unprocessable content
+                    status: 422
+                    code: VALIDATION_FAILED
+                    message: Some fields need fixing.
+                    errors:
+                      - field: date
+                        code: IN_THE_PAST
+                        message: Choose today or a later date.
+                    request_id: 0194f000-0000-7000-8000-000000000999
+      summary: Add a shift
+      tags:
+        - Roster
   /api/v1/settings:
     get:
       operationId: SettingsController_get
@@ -1448,6 +1552,41 @@ components:
         - start_on
         - end_on
         - reason
+    CreateRosterEntryDto:
+      type: object
+      properties:
+        employee_id:
+          type: string
+          description: An active employee.
+          example: 0194f000-0000-7000-8000-000000000003
+          format: uuid
+        date:
+          type: string
+          description: Today or later, in Dhaka.
+          example: 2026-12-27
+          format: date
+        start_time:
+          type: string
+          description: Dhaka time on the hour or the half hour.
+          example: 10:00
+          pattern: ^([01]\d|2[0-3]):(00|30)$
+        end_time:
+          type: string
+          description: After the start, on the hour or the half hour. The shift does not include this time.
+          example: 14:00
+          pattern: ^([01]\d|2[0-3]):(00|30)$
+        place:
+          type: string
+          enum:
+            - shop
+            - book_fair_stall
+          example: book_fair_stall
+      required:
+        - employee_id
+        - date
+        - start_time
+        - end_time
+        - place
     UpdateSettingsDto:
       type: object
       properties:
