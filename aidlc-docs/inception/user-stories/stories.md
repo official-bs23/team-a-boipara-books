@@ -2,7 +2,7 @@
 
 BMAD agent: PM
 
-31 stories in 7 epics with 145 acceptance criteria, each written as Given / When / Then. Every criterion has an ID, the exact name its test will carry, and a QA checkpoint in `qa-checkpoints.md`. Criteria marked (browser) are also checked by Playwright in `e2e/`. Dates in the examples are in Dhaka time; 17 December 2026 is a Thursday.
+31 stories in 7 epics with 159 acceptance criteria, each written as Given / When / Then. Every criterion has an ID, the exact name its test will carry, and a QA checkpoint in `qa-checkpoints.md`. Criteria marked (browser) are also checked by Playwright in `e2e/`. Dates in the examples are in Dhaka time; 17 December 2026 is a Thursday.
 
 Priorities (MoSCoW): Must serves a brief requirement or a common rule; Should is a helper. If time runs short, cut Should stories in this order: C3, E2, D5, G4 (Bangla labels only), never below the common rules. The unit shows who builds it: core (Sazzad), crm (Sefat), hr (Mostafiz), web (Sharif).
 
@@ -23,6 +23,8 @@ Acceptance criteria:
 - **AC-A1.2** Given a customer form without a name, when I save it, then it is refused with 422 naming name. Test: `rejects a customer without a name with 422 naming name`
 - **AC-A1.3** Given a customer named "উদয়ন বিদ্যালয়", when I save it and read it back, then the Bangla name is returned exactly as sent. Test: `saves a Bangla customer name unchanged`
 - **AC-A1.4** Given I am signed in as staff, when I try to add a customer, then it is refused with 403. Test: `refuses customer changes to staff with 403`
+- **AC-A1.5** Given an address of 301 characters, when I save the customer, then it is refused with 422 naming address. Test: `refuses customer details that are too long`
+- **AC-A1.6** Given Tanvir (not trained) owns an open enquiry of a customer of type person, when the customer is changed to type school, then Tanvir still owns the enquiry. Test: `keeps the owner when a customer becomes a school`
 
 ### Story A2: Find a customer and see their history
 
@@ -59,6 +61,9 @@ Acceptance criteria:
 - **AC-A3.6** Given I am signed in as the manager or owner, when I record a non-book-fair enquiry without owner_id, then it is refused with 422 naming owner_id. Test: `requires owner_id when a manager or owner creates an enquiry`
 - **AC-A3.7** Given I am signed in as the manager, when I record a school enquiry with owner_id set to an untrained, inactive or on-leave salesperson, then it is refused with 409 OWNER_NOT_ELIGIBLE. Test: `refuses creating an enquiry for an ineligible salesperson`
 - **AC-A3.8** Given I am signed in as a salesperson, when I record an enquiry with owner_id, then it is refused with 403. Test: `refuses owner_id from a salesperson creating an enquiry`
+- **AC-A3.9** Given a customer_id that does not exist, or a value of ৳ 1,00,00,00,000, when I record the enquiry, then it is refused with 422 naming the field. Test: `refuses an unknown customer or a value that is too large`
+- **AC-A3.10** Given I am a salesperson with 15 open enquiries and the cap is 15, when I record another, then it is saved with me as owner. Test: `lets a salesperson at the cap record a new enquiry`
+- **AC-A3.11** Given I record an enquiry as a salesperson, when I open its history, then the first row shows me as owner with reason created. Test: `starts the owner history of a new enquiry`
 
 ### Story A4: Move an enquiry through its stages
 
@@ -77,6 +82,7 @@ Acceptance criteria:
 - **AC-A4.4** Given an open enquiry, when I move it to lost with reason other and no note, then it is refused with 422 naming lost_note. Test: `requires a note when the lost reason is other`
 - **AC-A4.5** Given a new enquiry, when I move it straight to won, then it is refused with 409 INVALID_STAGE_CHANGE. Test: `refuses won straight from new`
 - **AC-A4.6** Given a won enquiry, when I move it to lost, then it is refused with 409 INVALID_STAGE_CHANGE. Test: `keeps won and lost final`
+- **AC-A4.7** Given a waiting enquiry without an owner, when the manager moves it to lost with a reason, then it is closed, no longer waits, and counts in the Unowned row of the report. Test: `lets the manager close a waiting enquiry`
 
 ### Story A5: List enquiries with filters
 
@@ -110,6 +116,7 @@ Acceptance criteria:
 - **AC-B1.2** Given a pending follow-up on an open enquiry, when I complete it without a next follow-up date, then it is refused with 422 naming next_follow_up_on. Test: `requires the next follow-up date on an open enquiry`
 - **AC-B1.3** Given a pending follow-up, when I set the next follow-up on Saturday 26 December, then it is refused with 422 NOT_A_WORKING_DAY. Test: `refuses a next follow-up on a weekend day`
 - **AC-B1.4** Given a follow-up that is already done, moved or closed, when I try to complete it again, then it is refused with 409 FOLLOW_UP_CLOSED (and another salesperson's follow-up answers 404 first). Test: `refuses completing a follow-up that is already closed`
+- **AC-B1.5** Given my follow-ups due yesterday, today and tomorrow and a colleague's due today, when I list follow-ups with due=today, then I get yesterday's and today's, oldest first. Test: `lists my follow-ups due today or earlier`
 
 ### Story B2: See follow-ups two working days late
 
@@ -144,6 +151,8 @@ Acceptance criteria:
 - **AC-B3.4** Given a month written as 2026-13, when I open the report, then it is refused with 422 naming month. Test: `rejects an invalid report month`
 - **AC-B3.5** Given a waiting enquiry with no owner and one held by the manager, when I open the report, then they show in an Unowned row and the manager's row, and all rows add up to the team row. Test: `adds unowned and manager enquiries to the team total`
 - **AC-B3.6** Given a salesperson named "নুসরাত জাহান" with results in December, when I open the print view of the report, then it shows the month, her Bangla name and the amounts with ৳ in a Bangla font. Test: `prints the monthly report with Bangla names`
+- **AC-B3.7** Given today is in December 2026, when I open the report for 2027-01, then it is refused with 422 naming month. Test: `refuses a report for a future month`
+- **AC-B3.8** Given a salesperson who won an enquiry in November and has since been deactivated, when I open the reports for November and December, then they have a row in November only. Test: `reports someone who has left only in months with numbers`
 
 ## Epic C: People and sign-in
 
@@ -180,6 +189,7 @@ Acceptance criteria:
 - **AC-C2.3** Given an employee with the email rahim@boipara.test, when I add another with RAHIM@boipara.test, then it is refused with 409 EMAIL_TAKEN. Test: `refuses a duplicate login email`
 - **AC-C2.4** Given a staff member, when I mark them trained for school accounts, then it is refused with 422 naming trained_for_schools. Test: `allows the school training flag only for salespeople`
 - **AC-C2.5** Given Nusrat still owns an open enquiry, when I deactivate her or change her role, then it is refused with 409 HAS_OPEN_ENQUIRIES. Test: `refuses to deactivate a salesperson with open enquiries`
+- **AC-C2.6** Given a cashier with a shift tomorrow, a shift last week and pending leave, when I deactivate them, then tomorrow's shift is removed, the pending leave is cancelled and last week's shift stays. Test: `removes coming shifts and pending leave when an employee is deactivated`
 
 ### Story C3: Set the open orders cap
 
@@ -241,6 +251,7 @@ Acceptance criteria:
 - **AC-D2.7** Given a request that was already refused, when I approve it, then it is refused with 409 LEAVE_DECIDED and stays refused. Test: `refuses deciding a leave request twice`
 - **AC-D2.8** Given a cashier has 5 days left and a pending request for those 5 days, when I approve it, then it is approved, because the request does not count against itself. Test: `approves leave that uses the whole balance`
 - **AC-D2.9** Given a pending request for 5 days and a yearly balance that the owner has since lowered to 3 days, when I approve it, then it is refused with 422 LEAVE_EXCEEDS_BALANCE and stays pending. Test: `checks the balance again when leave is approved`
+- **AC-D2.10** Given a pending request from a cashier while the manager is on leave, when the owner approves it, then it is approved. Test: `lets the owner decide any leave request`
 
 ### Story D3: Cancel leave
 
@@ -260,6 +271,7 @@ Acceptance criteria:
 - **AC-D3.5** Given my request for Sunday 20 to Thursday 24 December was never approved, when I cancel it on Tuesday 22 December, then no day counts as taken. Test: `uses no days when pending leave is cancelled`
 - **AC-D3.6** Given my approved leave from Sunday 20 to Thursday 24 December, when I cancel it on Thursday 24 December, then it is cancelled, 4 days count as taken and 1 day returns. Test: `lets leave be cancelled on its last day`
 - **AC-D3.7** Given Rahim's shift on 28 December was removed when his leave was approved, when the leave is cancelled, then the shift stays removed and the manager can add it again. Test: `does not bring back removed shifts when leave is cancelled`
+- **AC-D3.8** Given my leave that the manager approved, when I cancel it, then the manager gets a notice that it is cancelled; when the manager cancels it, I get the notice. Test: `tells the other side when leave is cancelled`
 
 ### Story D4: Only approved leave counts
 
@@ -310,6 +322,7 @@ Acceptance criteria:
 - **AC-E1.5** Given I checked in today, when I check out, then the time is saved and I no longer count as checked in now. Test: `checks out once a day`
 - **AC-E1.6** Given I checked out today, when I check out again, then it is refused with 409 ALREADY_CHECKED_OUT. Test: `refuses a second check-out on the same day`
 - **AC-E1.7** Given colleagues have leave requests and attendance too, when I open the leave list or the attendance list as staff or a salesperson, then I see only my own. Test: `lists only their own leave and attendance for staff and salespeople`
+- **AC-E1.8** Given today is Friday 25 December and I have no shift, when I check in, then it is saved. Test: `allows a check-in on a weekend day without a shift`
 
 ### Story E2: Spot a forgotten check-out
 
@@ -345,6 +358,7 @@ Acceptance criteria:
 - **AC-E3.7** Given Rahim's shift on 27 December, when I remove it as the manager, then it is gone from the week and the removal is in the change history. Test: `removes a roster entry`
 - **AC-E3.8** Given an employee_id that is unknown or belongs to a deactivated employee, when I add a shift, then it is refused with 422 naming employee_id. Test: `refuses a roster entry for an unknown or deactivated employee`
 - **AC-E3.9** Given a shift from 14:00 to 10:00, or one that starts at 10:15, when I add it, then it is refused with 422 naming end_time or start_time. Test: `refuses a shift that ends before it starts or is not in 30-minute steps`
+- **AC-E3.10** Given today is 22 December, when I add a shift on 21 December, then it is refused with 422 naming date. Test: `refuses a shift on a past date`
 
 ## Epic F: Orders never left behind
 

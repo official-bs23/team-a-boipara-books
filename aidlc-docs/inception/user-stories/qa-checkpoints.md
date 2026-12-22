@@ -151,3 +151,17 @@ One checkpoint per acceptance criterion, with a value that passes and a value th
 | QA-143 | A3 (AC-A3.8) | It is refused with 403 | without owner_id: 201 | salesperson sending owner_id: 403 | `refuses owner_id from a salesperson creating an enquiry` |
 | QA-144 | B1 (AC-B1.4) | It is refused with 409 FOLLOW_UP_CLOSED (other's answers 404 first) | pending: 200 | already done/moved/closed: 409 FOLLOW_UP_CLOSED; other's: 404 | `refuses completing a follow-up that is already closed` |
 | QA-145 | F7 (AC-F7.4) | It is refused with 409 ENQUIRY_CLOSED | open or waiting: 200 | won or lost: 409 ENQUIRY_CLOSED | `refuses changing the owner of a closed enquiry` |
+| QA-146 | A1 (AC-A1.5) | It is refused with 422 naming address | 300 characters: 201 | 301 characters: 422 | `refuses customer details that are too long` |
+| QA-147 | A1 (AC-A1.6) | Tanvir still owns it | owner Tanvir | owner changed, or waiting, fails | `keeps the owner when a customer becomes a school` |
+| QA-148 | A3 (AC-A3.9) | It is refused with 422 naming customer_id or estimated_value | ৳ 99,99,99,999: 201 | unknown customer: 422 naming customer_id; ৳ 1,00,00,00,000: 422 naming estimated_value | `refuses an unknown customer or a value that is too large` |
+| QA-149 | A3 (AC-A3.10) | It is saved with me as owner | 201, 16 open | a refusal, or the manager as owner, fails | `lets a salesperson at the cap record a new enquiry` |
+| QA-150 | A3 (AC-A3.11) | The first row shows me with reason created | 1 row, reason created | an empty history fails | `starts the owner history of a new enquiry` |
+| QA-151 | A4 (AC-A4.7) | It is closed, no longer waits and counts as unowned | 200, waiting false, Unowned lost 1 | a 500, or still on the unowned list, fails | `lets the manager close a waiting enquiry` |
+| QA-152 | B1 (AC-B1.5) | I get my own from yesterday and today, oldest first | 2 rows, yesterday first | tomorrow's or a colleague's row fails | `lists my follow-ups due today or earlier` |
+| QA-153 | B3 (AC-B3.7) | It is refused with 422 naming month | 2026-12: 200 | 2027-01: 422 | `refuses a report for a future month` |
+| QA-154 | B3 (AC-B3.8) | They have a row in November only | November: row with won 1 | missing in November, or an empty row in December, fails | `reports someone who has left only in months with numbers` |
+| QA-155 | C2 (AC-C2.6) | Tomorrow's shift is gone, the leave is cancelled and last week's shift stays | shift gone, leave cancelled | either one left, or last week's shift gone, fails | `removes coming shifts and pending leave when an employee is deactivated` |
+| QA-156 | D2 (AC-D2.10) | It is approved | owner: 200 | owner: 404 fails | `lets the owner decide any leave request` |
+| QA-157 | D3 (AC-D3.8) | The other side gets one notice with status cancelled | requester cancels: manager 1 notice; manager cancels: requester 1 notice | no notice, or one to the person who cancelled, fails | `tells the other side when leave is cancelled` |
+| QA-158 | E1 (AC-E1.8) | It is saved | Friday: 201 | a refusal fails | `allows a check-in on a weekend day without a shift` |
+| QA-159 | E3 (AC-E3.10) | It is refused with 422 naming date | today: 201 | yesterday: 422 | `refuses a shift on a past date` |
