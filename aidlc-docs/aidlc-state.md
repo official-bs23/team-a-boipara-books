@@ -4,10 +4,10 @@
 - **Project**: Boipara Books (HR and CRM, project-1), Team A
 - **Project Type**: Greenfield
 - **Start Date**: 2026-12-22T05:10:15Z
-- **Current Stage**: CONSTRUCTION - Code Generation, core unit, Part 1 (skeleton)
+- **Current Stage**: CONSTRUCTION - Code Generation, core Part 2 (reassignment), with crm, hr and web ready to start
 
 ## Workspace State
-- **Existing Code**: No (only the starter, AI-DLC rules in `.aidlc/` and BMAD tooling in `_bmad/`)
+- **Existing Code**: No at the start (only the starter, AI-DLC rules in `.aidlc/` and BMAD tooling in `_bmad/`)
 - **Reverse Engineering Needed**: No
 - **Workspace Root**: repository root of `the Team A repository (Boipara Books)`
 
@@ -35,5 +35,5 @@
 
 ### 🟢 CONSTRUCTION PHASE
 - [x] Code Generation, planning: core, crm, hr, web (approved 2026-12-22)
-- [ ] Code Generation, building: core Part 1 in progress; crm, hr and web start when the skeleton is on `main`
+- [ ] Code Generation, building: core Part 1 (skeleton, steps 1 to 14) done; crm, hr and web may start; core Part 2 next
 - [ ] Build and Test
