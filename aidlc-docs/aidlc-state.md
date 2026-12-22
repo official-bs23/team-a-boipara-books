@@ -4,7 +4,7 @@
 - **Project**: Boipara Books (HR and CRM, project-1), Team A
 - **Project Type**: Greenfield
 - **Start Date**: 2026-12-22T05:10:15Z
-- **Current Stage**: INCEPTION - Application Design and Units Generation, with the four code generation plans (waiting for approval)
+- **Current Stage**: CONSTRUCTION - Code Generation, core unit, Part 1 (skeleton)
 
 ## Workspace State
 - **Existing Code**: No (only the starter, AI-DLC rules in `.aidlc/` and BMAD tooling in `_bmad/`)
@@ -30,10 +30,10 @@
 - [x] Requirements Analysis (approved 2026-12-22)
 - [x] User Stories (approved 2026-12-22)
 - [x] Workflow Planning (approved 2026-12-22)
-- [ ] Application Design (written, awaiting approval)
-- [ ] Units Generation (written, awaiting approval)
+- [x] Application Design (approved 2026-12-22)
+- [x] Units Generation (approved 2026-12-22)
 
 ### 🟢 CONSTRUCTION PHASE
-- [ ] Code Generation, planning: core, crm, hr, web (plans written, awaiting approval)
-- [ ] Code Generation, building: not started (code starts only after the design and plans are approved)
+- [x] Code Generation, planning: core, crm, hr, web (approved 2026-12-22)
+- [ ] Code Generation, building: core Part 1 in progress; crm, hr and web start when the skeleton is on `main`
 - [ ] Build and Test

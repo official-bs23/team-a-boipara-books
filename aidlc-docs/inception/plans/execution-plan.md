@@ -79,9 +79,9 @@ Text alternative: Workspace Detection, Requirements Analysis and User Stories ar
 - [x] Requirements Analysis (COMPLETED)
 - [x] User Stories (COMPLETED)
 - [x] Execution Plan (COMPLETED)
-- [x] Application Design - EXECUTE (WRITTEN, waiting for approval)
+- [x] Application Design - EXECUTE (COMPLETED)
   - **Rationale**: 12 API modules and the web screens need responsibilities, methods and dependencies; the module rules require the architecture, the request-flow sequence diagram and the ERD before code.
-- [x] Units Generation - EXECUTE (WRITTEN, waiting for approval)
+- [x] Units Generation - EXECUTE (COMPLETED)
   - **Rationale**: Four people build at the same time. Units fix who owns which folder and story, and what each unit may expect from the others.
 
 ### CONSTRUCTION PHASE
