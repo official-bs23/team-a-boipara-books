@@ -2,7 +2,14 @@ import * as fc from 'fast-check';
 import { addDays, Day } from '../../src/common/clock';
 import { countWorkingDays } from '../../src/common/working-days';
 import { LEAVE_STATUSES } from '../../src/database/schema';
-import { approvedDays, checkRequest, LeaveUse, pendingDays, remainingDays } from '../../src/leave/leave.rules';
+import {
+  approvedDays,
+  checkRequest,
+  daysTaken,
+  LeaveUse,
+  pendingDays,
+  remainingDays,
+} from '../../src/leave/leave.rules';
 
 /** Tuesday. */
 const TODAY = '2026-12-22';
@@ -45,6 +52,20 @@ describe('checking a leave request', () => {
   });
 });
 
+describe('days taken when leave is cancelled', () => {
+  const week = { startOn: '2026-12-20', endOn: '2026-12-24' };
+
+  it('counts the working days before today, and gives today back', () => {
+    expect(daysTaken({ ...week, status: 'approved' }, '2026-12-22')).toBe(2);
+    expect(daysTaken({ ...week, status: 'approved' }, '2026-12-24')).toBe(4);
+  });
+
+  it('is 0 for leave that has not started or was never approved', () => {
+    expect(daysTaken({ ...week, status: 'approved' }, '2026-12-20')).toBe(0);
+    expect(daysTaken({ ...week, status: 'pending' }, '2026-12-22')).toBe(0);
+  });
+});
+
 describe('leave properties', () => {
   const day = fc.integer({ min: 0, max: 800 }).map((n): Day => addDays('2026-01-01', n));
   const length = fc.integer({ min: 0, max: 60 });
@@ -73,6 +94,20 @@ describe('leave properties', () => {
     fc.assert(
       fc.property(requests, fc.integer({ min: 1, max: 20 }), (others, days) => {
         return remainingDays(20, [...others, use('pending', days)]) === remainingDays(20, others) - days;
+      }),
+    );
+  });
+
+  it('days taken are never more than the days of the leave, and grow as time passes', () => {
+    fc.assert(
+      fc.property(day, length, day, (startOn, extra, today) => {
+        const leave = { startOn, endOn: addDays(startOn, extra), status: 'approved' as const };
+        const taken = daysTaken(leave, today);
+        return (
+          taken >= 0 &&
+          taken <= countWorkingDays(leave.startOn, leave.endOn) &&
+          daysTaken(leave, addDays(today, 1)) >= taken
+        );
       }),
     );
   });

@@ -1,4 +1,4 @@
-import { Day } from '../common/clock';
+import { addDays, Day } from '../common/clock';
 import { FieldErrorCode } from '../common/messages';
 import { countWorkingDays } from '../common/working-days';
 import { LeaveStatus } from '../database/schema';
@@ -45,6 +45,13 @@ export function checkRequest({ startOn, endOn }: LeaveDates, today: Day, remaini
   if (days === 0) return { ok: false, code: 'NO_WORKING_DAY', field: 'end_on' };
   if (days > remaining) return { ok: false, code: 'LEAVE_EXCEEDS_BALANCE', field: 'end_on' };
   return { ok: true };
+}
+
+/** Working days already used when leave is cancelled today. Only approved leave uses days; today is given back. */
+export function daysTaken({ status, startOn, endOn }: LeaveDates & { status: LeaveStatus }, today: Day): number {
+  if (status !== 'approved') return 0;
+  const yesterday = addDays(today, -1);
+  return countWorkingDays(startOn, endOn < yesterday ? endOn : yesterday);
 }
 
 export function yearOf(day: Day): number {
