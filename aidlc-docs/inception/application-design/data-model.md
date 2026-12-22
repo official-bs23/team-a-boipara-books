@@ -163,6 +163,7 @@ Text alternative: an employee owns enquiries and follow-ups, asks for leave, has
 | One check-in per person per day | Unique (`employee_id`, `work_date`) | FR-7.1 |
 | One account per email, whatever its case | Unique index on `lower(email)` | SRS-F13 |
 | Only a salesperson is trained for schools | Check on `role`, `trained_for_schools` | FR-5.1 |
+| Fixed lists hold only known values; amounts and days are not negative; a check-out is not before its check-in | Checks on each column | SRS-F01 to F19 |
 | History cannot be changed | Triggers refuse UPDATE and DELETE on `enquiry_owner_history` and `audit_events` | SRS-F25, SRS-F27 |
 
 The leave balance and "no shift on a leave day" need more than one row or table, so the services check them inside a transaction that first locks the employee's row.

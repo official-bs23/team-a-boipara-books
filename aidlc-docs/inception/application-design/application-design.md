@@ -39,7 +39,7 @@ Base path `/api/v1`. Full details are in the OpenAPI file. "Own" means a record 
 |---|---|---|---|---|
 | `POST /auth/login`, `POST /auth/refresh`, `POST /auth/logout`, `GET /me` | core | all | 200, 204 | 401, 429 |
 | `GET /employees` | core | owner, manager | 200 | 403 |
-| `POST /employees`, `PATCH /employees/{id}`, `POST /employees/{id}/deactivate` | core | owner | 201, 200 | 403, 409 `EMAIL_TAKEN`, 409 `HAS_OPEN_ENQUIRIES`, 422 |
+| `POST /employees`, `PATCH /employees/{id}`, `POST /employees/{id}/deactivate` | core | owner | 201, 200 | 403, 409 `EMAIL_TAKEN`, 409 `HAS_OPEN_ENQUIRIES`, 409 `OWN_ACCOUNT`, 422 |
 | `GET /settings`, `PATCH /settings` | core | owner | 200 | 403, 422 |
 | `GET /enquiries/unowned` | core | manager, owner | 200 | 403 |
 | `GET /customers`, `POST /customers`, `GET /customers/{id}`, `PATCH /customers/{id}`, `POST /customers/{id}/contacts` | crm | salesperson, manager, owner | 200, 201 | 403, 404, 422 |
@@ -94,7 +94,7 @@ The shop is full of paper, ink and cloth spines, and the screens borrow from tha
 | `--surface` | `#FFFFFF` | Cards, tables, fields |
 | `--ink` | `#23201B` | Text (15.2:1 on paper) |
 | `--ink-soft` | `#655E53` | Secondary text (6.0:1 on paper) |
-| `--spine` | `#1F5C46` | Main colour: header, main button, links (7.8:1 with white) |
+| `--spine` | `#1F5C46` | Main colour: menu, main button, links (7.8:1 with white) |
 | `--spine-tint` | `#DDEBE3` | Won, approved, at work |
 | `--act` on `--act-tint` | `#8A4B08` on `#FCEBD0` | Needs action: late, waiting, to approve (5.8:1) |
 | `--stop` on `--stop-tint` | `#9F2A1D` on `#FBE4E0` | Errors, lost, refused (6.1:1) |
@@ -104,7 +104,8 @@ The shop is full of paper, ink and cloth spines, and the screens borrow from tha
 - **Type:** Noto Sans and Noto Sans Bengali, served by the app itself; sizes 14, 16, 20, 26 px; numbers in tables line up.
 - **Space:** steps of 4 px; cards with 8 px corners and a thin line, no heavy shadows.
 - **Status is never colour alone:** every badge has a word.
-- **Phone:** below 640 px tables become cards, the menu becomes a bottom bar, and touch targets are 44 px or more.
+- **Menu:** a side rail that looks like a cloth spine, because the owner has ten pages; the entries come from `web/src/app/screens.tsx`.
+- **Phone:** below 640 px tables become cards, the menu becomes a bottom bar with four entries and "More", and touch targets are 44 px or more.
 - **Keyboard:** a skip link, a 3 px focus ring in `--spine`, Esc closes dialogs and focus returns to the button that opened them.
 - **Print:** report and leave letter print in black on white, without the menu.
 
