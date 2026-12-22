@@ -10,7 +10,16 @@ import { DATABASE, Db, inTransaction, Tx } from '../database/database';
 import { employees, leaveRequests } from '../database/schema';
 import { NotificationsService } from '../notifications/notifications.service';
 import { CreateLeaveDto, LeaveQuery } from './leave.dto';
-import { firstApproverRole, checkRequest, LeaveDates, LeaveUse, remainingDays, yearOf } from './leave.rules';
+import {
+  approvedDays,
+  firstApproverRole,
+  checkRequest,
+  LeaveDates,
+  LeaveUse,
+  pendingDays,
+  remainingDays,
+  yearOf,
+} from './leave.rules';
 
 type LeaveRow = typeof leaveRequests.$inferSelect;
 type EmployeeRow = typeof employees.$inferSelect;
@@ -36,6 +45,15 @@ export function leaveJson(row: LeaveRow, employeeName: string) {
 }
 
 export type LeaveJson = ReturnType<typeof leaveJson>;
+
+export interface BalanceJson {
+  employee_id: string;
+  year: number;
+  entitled: number;
+  approved_days: number;
+  pending_days: number;
+  remaining: number;
+}
 
 /** What goes in the history: no reason and no note, because they are personal. */
 const auditValues = (row: LeaveRow) => ({
@@ -80,6 +98,22 @@ export class LeaveService {
     const [row] = await this.withNames().where(and(eq(leaveRequests.id, id), this.visibleTo(ctx)));
     if (!row) throw notFound();
     return leaveJson(row.leave, row.name);
+  }
+
+  async balance(ctx: Ctx, employeeId: string, year = yearOf(this.clock.today())): Promise<BalanceJson> {
+    if (!seesEveryone(ctx) && employeeId !== ctx.employeeId) throw notFound();
+    const [employee] = await this.db.select().from(employees).where(eq(employees.id, employeeId));
+    if (!employee) throw notFound();
+    const entitled = employee.yearlyLeaveDays;
+    const requests = await this.requestsOfYear(this.db, employeeId, year);
+    return {
+      employee_id: employeeId,
+      year,
+      entitled,
+      approved_days: approvedDays(requests),
+      pending_days: pendingDays(requests),
+      remaining: remainingDays(entitled, requests),
+    };
   }
 
   /** Saves a pending request and tells the approver. The person's row is locked, so two requests cannot share days. */

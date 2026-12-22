@@ -1,5 +1,6 @@
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
-import { IsIn, IsNotEmpty, IsOptional, IsString, IsUUID, MaxLength } from 'class-validator';
+import { Type } from 'class-transformer';
+import { IsIn, IsInt, IsNotEmpty, IsOptional, IsString, IsUUID, Max, MaxLength, Min } from 'class-validator';
 import { PageQuery } from '../common/paging';
 import { NormalizeText } from '../common/text';
 import { IsDay } from '../common/validators';
@@ -33,4 +34,14 @@ export class LeaveQuery extends PageQuery {
   @IsOptional()
   @IsUUID()
   employee_id?: string;
+}
+
+export class BalanceQuery {
+  @ApiPropertyOptional({ description: 'This year if left out.', minimum: 2000, maximum: 2100, example: 2026 })
+  @IsOptional()
+  @Type(() => Number)
+  @IsInt()
+  @Min(2000)
+  @Max(2100)
+  year?: number;
 }

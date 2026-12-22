@@ -1,6 +1,6 @@
 import { and, eq } from 'drizzle-orm';
 import { Day } from '../../src/common/clock';
-import { auditEvents, notifications } from '../../src/database/schema';
+import { auditEvents, leaveRequests, notifications } from '../../src/database/schema';
 import { createEmployee, createLeave, Person } from '../support/builders';
 import { createTestApp, TestApp } from '../support/test-app';
 
@@ -26,6 +26,7 @@ describe('leave requests', () => {
     send(person, { start_on, end_on, reason });
   const get = (person: Person, path: string) => t.http.get(`/api/v1/${path}`).set(person.auth);
   const list = (person: Person, query = '') => get(person, `leave-requests?${query}`);
+  const balance = (person: Person, of = person, query = '') => get(person, `leave-balances/${of.id}?${query}`);
   const refusal = (res: { status: number; body: { code: string; errors: { field: string; code: string }[] } }) => [
     res.status,
     res.body.code,
@@ -68,6 +69,7 @@ describe('leave requests', () => {
         'end_on LEAVE_EXCEEDS_BALANCE',
       ]);
       expect((await ask(cashier, '2026-12-27', '2026-12-29')).status).toBe(201);
+      expect((await balance(cashier)).body.remaining).toBe(0);
     });
 
     it('refuses leave that crosses a calendar year', async () => {
@@ -173,6 +175,12 @@ describe('leave requests', () => {
       const backwards = await ask(nusrat, '2026-12-28', '2026-12-27');
       expect(refusal(backwards)).toEqual([422, 'VALIDATION_FAILED', 'end_on BEFORE_START']);
     });
+
+    it('answers 401 without a sign-in', async () => {
+      const paths = ['leave-requests', `leave-requests/${nusrat.id}`, `leave-balances/${nusrat.id}`];
+      for (const path of paths) expect((await t.http.get(`/api/v1/${path}`)).status).toBe(401);
+      expect((await t.http.post('/api/v1/leave-requests').send({})).status).toBe(401);
+    });
   });
 
   describe('the leave list', () => {
@@ -212,6 +220,34 @@ describe('leave requests', () => {
         'employee_id INVALID',
       ]);
       expect(refusal(await list(manager, 'sort=reason'))).toEqual([422, 'VALIDATION_FAILED', 'sort NOT_ALLOWED']);
+    });
+  });
+
+  describe('the leave balance', () => {
+    it('shows approved, pending and remaining days of one year', async () => {
+      await createLeave(t, nusrat, '2026-12-01', '2026-12-01', 'approved');
+      await createLeave(t, nusrat, '2026-12-02', '2026-12-02', 'refused');
+      const cancelled = await createLeave(t, nusrat, '2026-12-06', '2026-12-10', 'cancelled');
+      await t.db.update(leaveRequests).set({ days: 5, daysTaken: 2 }).where(eq(leaveRequests.id, cancelled.id));
+      await ask(nusrat, '2026-12-27', '2026-12-31');
+      await ask(nusrat, '2027-01-03', '2027-01-03');
+      const expected = { employee_id: nusrat.id, year: 2026, entitled: 20, approved_days: 3, pending_days: 5 };
+      expect((await balance(nusrat)).body).toEqual({ ...expected, remaining: 12 });
+      expect((await balance(manager, nusrat, 'year=2027')).body).toMatchObject({ year: 2027, remaining: 19 });
+    });
+
+    it("answers 404 for a colleague's balance and 422 for a bad year", async () => {
+      const colleague = await createEmployee(t, 'staff');
+      expect(refusal(await balance(colleague, nusrat))).toEqual([404, 'NOT_FOUND']);
+      expect((await balance(owner, nusrat)).status).toBe(200);
+      const unknown = await get(manager, 'leave-balances/0194f000-0000-7000-8000-000000000000');
+      expect(unknown.status).toBe(404);
+      expect(refusal(await balance(nusrat, nusrat, 'year=soon'))).toEqual([
+        422,
+        'VALIDATION_FAILED',
+        'year OUT_OF_RANGE',
+      ]);
+      expect((await balance(nusrat, nusrat, 'year=1999')).status).toBe(422);
     });
   });
 

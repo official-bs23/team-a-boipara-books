@@ -18,3 +18,12 @@ export const LEAVE_EXAMPLE = {
   note: null,
   created_at: EXAMPLE_TIME,
 };
+
+export const BALANCE_EXAMPLE = {
+  employee_id: exampleId(4),
+  year: 2026,
+  entitled: 20,
+  approved_days: 3,
+  pending_days: 5,
+  remaining: 12,
+};
