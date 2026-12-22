@@ -13,9 +13,9 @@ This plan is the single source of truth for generating the crm unit (Sefat). App
 
 ## Steps
 
-- [ ] Step 1: Read the employees module and copy its shape; run `make test` before changing anything
-- [ ] Step 2: Customers: create, edit, get, list with Bangla search, filter and paging (A1, A2)
-- [ ] Step 3: Contacts and the customer history, newest first (A2)
+- [x] Step 1: Read the employees module and copy its shape; run `make test` before changing anything
+- [x] Step 2: Customers: create, edit, get, list with Bangla search, filter and paging (A1, A2)
+- [x] Step 3: Contacts and the customer history, newest first (A2)
 - [ ] Step 4: `stage.rules.ts`: allowed changes, value and lost-reason checks; unit and property-based tests (A4)
 - [ ] Step 5: Enquiries: create with the first follow-up, get, list with filters and sorting, own records only (A3, A5)
 - [ ] Step 6: Book fair source: owner from `StallService.pickOwner`, or waiting with a notice; hr tests the choice (F5 support)

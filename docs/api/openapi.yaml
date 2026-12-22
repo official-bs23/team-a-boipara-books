@@ -732,6 +732,479 @@ paths:
       summary: List orders waiting for an owner, oldest first
       tags:
         - Enquiries
+  /api/v1/customers:
+    get:
+      operationId: CustomersController_list
+      parameters:
+        - name: page
+          required: false
+          in: query
+          schema:
+            minimum: 1
+            default: 1
+            example: 1
+            type: number
+        - name: page_size
+          required: false
+          in: query
+          schema:
+            minimum: 1
+            maximum: 100
+            default: 20
+            example: 20
+            type: number
+        - name: sort
+          required: false
+          in: query
+          description: Field to sort by; put - in front for descending.
+          schema:
+            example: -name
+            type: string
+        - name: type
+          required: false
+          in: query
+          schema:
+            example: school
+            type: string
+            enum:
+              - school
+              - shop
+              - person
+        - name: q
+          required: false
+          in: query
+          description: Search in name or phone, English or Bangla.
+          schema:
+            maxLength: 100
+            example: রহমান
+            type: string
+      responses:
+        "200":
+          description: Success
+          content:
+            application/json:
+              example:
+                data:
+                  - id: 0194f000-0000-7000-8000-000000000010
+                    name: Udayan School
+                    type: school
+                    phone: "01711000001"
+                    email: office@udayan.test
+                    address: Dhanmondi, Dhaka
+                    contact_person: Head teacher
+                    created_at: 2026-12-22T11:00:00.000+06:00
+                meta:
+                  page: 1
+                  page_size: 20
+                  total: 1
+                  total_pages: 1
+        "401":
+          description: UNAUTHENTICATED
+          content:
+            application/problem+json:
+              examples:
+                UNAUTHENTICATED:
+                  value:
+                    type: https://boipara.example/problems/unauthenticated
+                    title: Unauthorized
+                    status: 401
+                    code: UNAUTHENTICATED
+                    message: Please sign in again.
+                    errors: []
+                    request_id: 0194f000-0000-7000-8000-000000000999
+        "403":
+          description: FORBIDDEN
+          content:
+            application/problem+json:
+              examples:
+                FORBIDDEN:
+                  value:
+                    type: https://boipara.example/problems/forbidden
+                    title: Forbidden
+                    status: 403
+                    code: FORBIDDEN
+                    message: You are not allowed to do this.
+                    errors: []
+                    request_id: 0194f000-0000-7000-8000-000000000999
+        "422":
+          description: VALIDATION_FAILED
+          content:
+            application/problem+json:
+              examples:
+                VALIDATION_FAILED:
+                  value:
+                    type: https://boipara.example/problems/validation-failed
+                    title: Unprocessable content
+                    status: 422
+                    code: VALIDATION_FAILED
+                    message: Some fields need fixing.
+                    errors:
+                      - field: type
+                        code: NOT_ALLOWED
+                        message: This value is not allowed.
+                    request_id: 0194f000-0000-7000-8000-000000000999
+      summary: List customers, searched in English or Bangla and filtered by type
+      tags:
+        - Customers
+    post:
+      operationId: CustomersController_create
+      parameters: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateCustomerDto"
+            examples:
+              example:
+                value:
+                  name: Udayan School
+                  type: school
+                  phone: "01711000001"
+                  email: office@udayan.test
+                  address: Dhanmondi, Dhaka
+                  contact_person: Head teacher
+      responses:
+        "201":
+          description: Success
+          content:
+            application/json:
+              example:
+                id: 0194f000-0000-7000-8000-000000000010
+                name: Udayan School
+                type: school
+                phone: "01711000001"
+                email: office@udayan.test
+                address: Dhanmondi, Dhaka
+                contact_person: Head teacher
+                created_at: 2026-12-22T11:00:00.000+06:00
+        "401":
+          description: UNAUTHENTICATED
+          content:
+            application/problem+json:
+              examples:
+                UNAUTHENTICATED:
+                  value:
+                    type: https://boipara.example/problems/unauthenticated
+                    title: Unauthorized
+                    status: 401
+                    code: UNAUTHENTICATED
+                    message: Please sign in again.
+                    errors: []
+                    request_id: 0194f000-0000-7000-8000-000000000999
+        "403":
+          description: FORBIDDEN
+          content:
+            application/problem+json:
+              examples:
+                FORBIDDEN:
+                  value:
+                    type: https://boipara.example/problems/forbidden
+                    title: Forbidden
+                    status: 403
+                    code: FORBIDDEN
+                    message: You are not allowed to do this.
+                    errors: []
+                    request_id: 0194f000-0000-7000-8000-000000000999
+        "422":
+          description: VALIDATION_FAILED
+          content:
+            application/problem+json:
+              examples:
+                VALIDATION_FAILED:
+                  value:
+                    type: https://boipara.example/problems/validation-failed
+                    title: Unprocessable content
+                    status: 422
+                    code: VALIDATION_FAILED
+                    message: Some fields need fixing.
+                    errors:
+                      - field: name
+                        code: REQUIRED
+                        message: This field is required.
+                    request_id: 0194f000-0000-7000-8000-000000000999
+      summary: Add a customer
+      tags:
+        - Customers
+  /api/v1/customers/{id}:
+    get:
+      operationId: CustomersController_get
+      parameters:
+        - name: id
+          required: true
+          in: path
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Success
+          content:
+            application/json:
+              example:
+                id: 0194f000-0000-7000-8000-000000000010
+                name: Udayan School
+                type: school
+                phone: "01711000001"
+                email: office@udayan.test
+                address: Dhanmondi, Dhaka
+                contact_person: Head teacher
+                created_at: 2026-12-22T11:00:00.000+06:00
+                enquiries:
+                  - id: 0194f000-0000-7000-8000-000000000020
+                    title: 300 class-six textbooks
+                    stage: quotation
+                    estimated_value: 120000
+                    currency: BDT
+                    source: phone
+                    owner:
+                      id: 0194f000-0000-7000-8000-000000000003
+                      name: Rahim Mia
+                    waiting: false
+                    created_at: 2026-12-22T11:00:00.000+06:00
+                contacts:
+                  - id: 0194f000-0000-7000-8000-000000000011
+                    customer_id: 0194f000-0000-7000-8000-000000000010
+                    kind: call
+                    note: Asked for class six list
+                    by:
+                      id: 0194f000-0000-7000-8000-000000000003
+                      name: Rahim Mia
+                    at: 2026-12-22T11:00:00.000+06:00
+        "401":
+          description: UNAUTHENTICATED
+          content:
+            application/problem+json:
+              examples:
+                UNAUTHENTICATED:
+                  value:
+                    type: https://boipara.example/problems/unauthenticated
+                    title: Unauthorized
+                    status: 401
+                    code: UNAUTHENTICATED
+                    message: Please sign in again.
+                    errors: []
+                    request_id: 0194f000-0000-7000-8000-000000000999
+        "403":
+          description: FORBIDDEN
+          content:
+            application/problem+json:
+              examples:
+                FORBIDDEN:
+                  value:
+                    type: https://boipara.example/problems/forbidden
+                    title: Forbidden
+                    status: 403
+                    code: FORBIDDEN
+                    message: You are not allowed to do this.
+                    errors: []
+                    request_id: 0194f000-0000-7000-8000-000000000999
+        "404":
+          description: NOT_FOUND
+          content:
+            application/problem+json:
+              examples:
+                NOT_FOUND:
+                  value:
+                    type: https://boipara.example/problems/not-found
+                    title: Not found
+                    status: 404
+                    code: NOT_FOUND
+                    message: We could not find that.
+                    errors: []
+                    request_id: 0194f000-0000-7000-8000-000000000999
+      summary: Read a customer with its enquiries and contacts, newest first
+      tags:
+        - Customers
+    patch:
+      operationId: CustomersController_update
+      parameters:
+        - name: id
+          required: true
+          in: path
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpdateCustomerDto"
+            examples:
+              example:
+                value:
+                  address: Mirpur, Dhaka
+      responses:
+        "200":
+          description: Success
+          content:
+            application/json:
+              example:
+                id: 0194f000-0000-7000-8000-000000000010
+                name: Udayan School
+                type: school
+                phone: "01711000001"
+                email: office@udayan.test
+                address: Dhanmondi, Dhaka
+                contact_person: Head teacher
+                created_at: 2026-12-22T11:00:00.000+06:00
+        "401":
+          description: UNAUTHENTICATED
+          content:
+            application/problem+json:
+              examples:
+                UNAUTHENTICATED:
+                  value:
+                    type: https://boipara.example/problems/unauthenticated
+                    title: Unauthorized
+                    status: 401
+                    code: UNAUTHENTICATED
+                    message: Please sign in again.
+                    errors: []
+                    request_id: 0194f000-0000-7000-8000-000000000999
+        "403":
+          description: FORBIDDEN
+          content:
+            application/problem+json:
+              examples:
+                FORBIDDEN:
+                  value:
+                    type: https://boipara.example/problems/forbidden
+                    title: Forbidden
+                    status: 403
+                    code: FORBIDDEN
+                    message: You are not allowed to do this.
+                    errors: []
+                    request_id: 0194f000-0000-7000-8000-000000000999
+        "404":
+          description: NOT_FOUND
+          content:
+            application/problem+json:
+              examples:
+                NOT_FOUND:
+                  value:
+                    type: https://boipara.example/problems/not-found
+                    title: Not found
+                    status: 404
+                    code: NOT_FOUND
+                    message: We could not find that.
+                    errors: []
+                    request_id: 0194f000-0000-7000-8000-000000000999
+        "422":
+          description: VALIDATION_FAILED
+          content:
+            application/problem+json:
+              examples:
+                VALIDATION_FAILED:
+                  value:
+                    type: https://boipara.example/problems/validation-failed
+                    title: Unprocessable content
+                    status: 422
+                    code: VALIDATION_FAILED
+                    message: Some fields need fixing.
+                    errors:
+                      - field: phone
+                        code: INVALID
+                        message: This value is not valid.
+                    request_id: 0194f000-0000-7000-8000-000000000999
+      summary: Update a customer
+      tags:
+        - Customers
+  /api/v1/customers/{id}/contacts:
+    post:
+      operationId: CustomersController_addContact
+      parameters:
+        - name: id
+          required: true
+          in: path
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateContactDto"
+            examples:
+              example:
+                value:
+                  kind: call
+                  note: Asked for class six list
+      responses:
+        "201":
+          description: Success
+          content:
+            application/json:
+              example:
+                id: 0194f000-0000-7000-8000-000000000011
+                customer_id: 0194f000-0000-7000-8000-000000000010
+                kind: call
+                note: Asked for class six list
+                by:
+                  id: 0194f000-0000-7000-8000-000000000003
+                  name: Rahim Mia
+                at: 2026-12-22T11:00:00.000+06:00
+        "401":
+          description: UNAUTHENTICATED
+          content:
+            application/problem+json:
+              examples:
+                UNAUTHENTICATED:
+                  value:
+                    type: https://boipara.example/problems/unauthenticated
+                    title: Unauthorized
+                    status: 401
+                    code: UNAUTHENTICATED
+                    message: Please sign in again.
+                    errors: []
+                    request_id: 0194f000-0000-7000-8000-000000000999
+        "403":
+          description: FORBIDDEN
+          content:
+            application/problem+json:
+              examples:
+                FORBIDDEN:
+                  value:
+                    type: https://boipara.example/problems/forbidden
+                    title: Forbidden
+                    status: 403
+                    code: FORBIDDEN
+                    message: You are not allowed to do this.
+                    errors: []
+                    request_id: 0194f000-0000-7000-8000-000000000999
+        "404":
+          description: NOT_FOUND
+          content:
+            application/problem+json:
+              examples:
+                NOT_FOUND:
+                  value:
+                    type: https://boipara.example/problems/not-found
+                    title: Not found
+                    status: 404
+                    code: NOT_FOUND
+                    message: We could not find that.
+                    errors: []
+                    request_id: 0194f000-0000-7000-8000-000000000999
+        "422":
+          description: VALIDATION_FAILED
+          content:
+            application/problem+json:
+              examples:
+                VALIDATION_FAILED:
+                  value:
+                    type: https://boipara.example/problems/validation-failed
+                    title: Unprocessable content
+                    status: 422
+                    code: VALIDATION_FAILED
+                    message: Some fields need fixing.
+                    errors:
+                      - field: note
+                        code: REQUIRED
+                        message: This field is required.
+                    request_id: 0194f000-0000-7000-8000-000000000999
+      summary: Log a contact on a customer history
+      tags:
+        - Customers
   /api/v1/leave-requests:
     get:
       description: Salespeople and staff see only their own; the manager and the owner see everyone. Sort by created_at or start_on.
@@ -1860,6 +2333,90 @@ components:
           description: Working days of leave a year; 20 if left out.
           minimum: 0
           maximum: 40
+    CreateCustomerDto:
+      type: object
+      properties:
+        name:
+          type: string
+          example: Udayan School
+          maxLength: 120
+        type:
+          type: string
+          enum:
+            - school
+            - shop
+            - person
+          example: school
+        phone:
+          type: string
+          description: Bangladeshi mobile or landline number.
+          example: "01711000001"
+          maxLength: 20
+        email:
+          type: string
+          example: office@udayan.test
+          maxLength: 254
+        address:
+          type: string
+          example: Dhanmondi, Dhaka
+          maxLength: 300
+        contact_person:
+          type: string
+          example: Head teacher
+          maxLength: 120
+      required:
+        - name
+        - type
+        - phone
+    UpdateCustomerDto:
+      type: object
+      properties:
+        name:
+          type: string
+          example: Udayan School
+          maxLength: 120
+        type:
+          type: string
+          enum:
+            - school
+            - shop
+            - person
+          example: school
+        phone:
+          type: string
+          description: Bangladeshi mobile or landline number.
+          example: "01711000001"
+          maxLength: 20
+        email:
+          type: string
+          example: office@udayan.test
+          maxLength: 254
+        address:
+          type: string
+          example: Dhanmondi, Dhaka
+          maxLength: 300
+        contact_person:
+          type: string
+          example: Head teacher
+          maxLength: 120
+    CreateContactDto:
+      type: object
+      properties:
+        kind:
+          type: string
+          enum:
+            - call
+            - visit
+            - email
+            - book_fair
+          example: call
+        note:
+          type: string
+          example: Asked for class six list
+          maxLength: 1000
+      required:
+        - kind
+        - note
     CreateLeaveDto:
       type: object
       properties:
