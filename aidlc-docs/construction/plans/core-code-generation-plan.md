@@ -16,7 +16,7 @@ This plan is the single source of truth for generating the core unit (Sazzad). A
 - [ ] Step 1: Root and API structure: `Makefile` (install, test, lint, build, up), `.env.example`, `.nvmrc`, `package.json` and lock file, strict TypeScript, ESLint (0 warnings, complexity 15), Prettier, Jest with an 80% limit, jscpd, configuration with defaults
 - [x] Step 2: Common code: clock, working days, Dhaka month range, taka, NFC text, ids, `AppError` and the problem+json filter, validation, paging, request id, redacted logs; unit and property-based tests (G1, G2)
 - [ ] Step 3: Database: Drizzle schema of 13 tables with every check, index, exclusion constraint and history trigger from `data-model.md`; first migration; PostgreSQL and PGlite connection; `inTransaction`; tests that the database refuses each broken rule
-- [ ] Step 4: Audit and `NotificationsService.notify` (G5)
+- [x] Step 4: Audit and `NotificationsService.notify` (G5)
 - [ ] Step 5: Sign-in: login, refresh rotation in a cookie, logout, me, argon2id, sign-in limit, sign-in guard, `@Roles()`, `@Caller()` (C1)
 - [ ] Step 6: Employees and settings, finished with tests and OpenAPI examples as the module to copy (C2, C3)
 - [ ] Step 7: `PresenceService`, `OwnershipService` with tests; `ReassignmentService` and `StallService` returning empty results; empty modules for crm and hr registered in the app
