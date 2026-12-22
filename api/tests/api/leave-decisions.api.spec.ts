@@ -1,7 +1,15 @@
 import { and, eq } from 'drizzle-orm';
 import { Day } from '../../src/common/clock';
-import { auditEvents, employees, leaveRequests, notifications, rosterEntries } from '../../src/database/schema';
-import { createEmployee, createLeave, createShift, Person } from '../support/builders';
+import {
+  auditEvents,
+  employees,
+  enquiries,
+  leaveRequests,
+  notifications,
+  rosterEntries,
+} from '../../src/database/schema';
+import { ReassignmentService } from '../../src/reassignment/reassignment.service';
+import { checkIn, createEmployee, createEnquiry, createLeave, createShift, Person } from '../support/builders';
 import { createTestApp, DEFAULT_NOW, TestApp } from '../support/test-app';
 
 /** The clock stands at Tuesday 22 December 2026. */
@@ -22,6 +30,7 @@ describe('deciding leave', () => {
   afterAll(() => t.close());
   afterEach(() => {
     t.clock.set(DEFAULT_NOW);
+    jest.restoreAllMocks();
   });
   beforeEach(async () => {
     cashier = await createEmployee(t, 'staff', { name: 'শিরিন আক্তার' });
@@ -237,6 +246,43 @@ describe('deciding leave', () => {
         after: { status: 'approved', start_on: SUNDAY, end_on: THURSDAY, days: 5 },
       });
       expect(JSON.stringify(event) + t.logLines.join('')).not.toMatch(/Secret note|Private matter/);
+    });
+  });
+
+  describe('the orders of a salesperson whose leave is approved', () => {
+    const ownerOf = async (id: string) => {
+      const [row] = await t.db.select().from(enquiries).where(eq(enquiries.id, id));
+      return row.ownerId;
+    };
+
+    it('shows the approver which orders moved and which wait', async () => {
+      const rahim = await createEmployee(t, 'salesperson', { name: 'Rahim Mia' });
+      await checkIn(t, rahim);
+      const order = await createEnquiry(t, { owner: nusrat, createdBy: nusrat, title: 'Story books' });
+      const school = await createEnquiry(t, { owner: nusrat, createdBy: nusrat, customerType: 'school' });
+      const { body } = await approve(manager, await ask(nusrat));
+      expect(body.moved).toEqual([
+        { enquiry_id: order.id, title: 'Story books', customer_name: expect.any(String), to_name: 'Rahim Mia' },
+      ]);
+      expect(body.waiting).toEqual([{ enquiry_id: school.id, title: school.title, customer_name: expect.any(String) }]);
+      expect([await ownerOf(order.id), await ownerOf(school.id)]).toEqual([rahim.id, null]);
+    });
+
+    it('leaves the orders alone when the leave is refused', async () => {
+      const order = await createEnquiry(t, { owner: nusrat, createdBy: nusrat });
+      await refuse(manager, await ask(nusrat));
+      expect(await ownerOf(order.id)).toBe(nusrat.id);
+    });
+
+    it('saves nothing when moving the orders fails', async () => {
+      const id = await ask(nusrat);
+      const shift = await createShift(t, nusrat, SUNDAY, '10:00', '14:00');
+      jest.spyOn(t.get(ReassignmentService), 'onLeaveApproved').mockRejectedValueOnce(new Error('no database'));
+      expect(refusal(await approve(manager, id))).toEqual([500, 'INTERNAL_ERROR']);
+      expect(await statusOf(id)).toBe('pending');
+      expect(await t.db.$count(rosterEntries, eq(rosterEntries.id, shift.id))).toBe(1);
+      expect([await noticesOf(nusrat), await historyOf(id, 'approved')]).toEqual([[], []]);
+      expect((await approve(manager, id)).status).toBe(200);
     });
   });
 });
