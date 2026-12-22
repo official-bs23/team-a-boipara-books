@@ -16,10 +16,10 @@ This plan is the single source of truth for generating the crm unit (Sefat). App
 - [x] Step 1: Read the employees module and copy its shape; run `make test` before changing anything
 - [x] Step 2: Customers: create, edit, get, list with Bangla search, filter and paging (A1, A2)
 - [x] Step 3: Contacts and the customer history, newest first (A2)
-- [ ] Step 4: `stage.rules.ts`: allowed changes, value and lost-reason checks; unit and property-based tests (A4)
-- [ ] Step 5: Enquiries: create with the first follow-up, get, list with filters and sorting, own records only (A3, A5)
-- [ ] Step 6: Book fair source: owner from `StallService.pickOwner`, or waiting with a notice; hr tests the choice (F5 support)
-- [ ] Step 7: Stage changes, closing the follow-up on won or lost (A4)
+- [x] Step 4: `stage.rules.ts`: allowed changes, value and lost-reason checks; unit and property-based tests (A4)
+- [x] Step 5: Enquiries: create with the first follow-up, get, list with filters and sorting, own records only (A3, A5)
+- [x] Step 6: Book fair source: owner from `StallService.pickOwner`, or waiting with a notice; hr tests the choice (F5 support)
+- [x] Step 7: Stage changes, closing the follow-up on won or lost (A4)
 - [ ] Step 8: Follow-ups: complete with the next date, list, late list with waiting orders (B1, B2)
 - [ ] Step 9: Change of owner by hand (F7), and the enquiry history view
 - [ ] Step 10: `report.rules.ts` and the monthly report with the manager, Unowned and team rows (B3; its print view is in the web plan)

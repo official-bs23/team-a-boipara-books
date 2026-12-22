@@ -434,3 +434,11 @@ Md. Mostafizur Rahman After approved, please merge with "Create a merge commit",
 **Context**: CONSTRUCTION - Code Generation, crm unit, plan steps 1 to 3.
 
 ---
+
+### Enquiries, Stage Rules and Book Fair Source (Plan Steps 4 to 7)
+**Timestamp**: 2026-12-22T12:54:30Z
+**User Input**: "পুশ করো।"
+**AI Response**: "On branch feat/crm-enquiries, from the approved crm plan (steps 4 to 7): implemented stage.rules.ts with unit and property-based tests, enquiries create (salesperson own, manager/owner with eligible owner_id, book fair routing via StallService.pickOwner or waiting with owner notice, first follow-up on working day, initial owner history row), get (own records only), list with filters/sorting/paging, and stage changes closing the pending follow-up on won/lost (stories A3, A4, A5 and F5 support). Exported docs/api/openapi.yaml and passed prettier, eslint (0 warnings), tsc --noEmit, and jscpd (0.50%)."
+**Context**: CONSTRUCTION - Code Generation, crm unit, plan steps 4 to 7.
+
+---
