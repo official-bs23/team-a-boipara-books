@@ -33,6 +33,7 @@ describe('the weekly roster', () => {
     place: 'book_fair_stall',
   });
   const add = (body: object, by = manager) => t.http.post('/api/v1/roster-entries').set(by.auth).send(body);
+  const remove = (id: string, by = manager) => t.http.delete(`/api/v1/roster-entries/${id}`).set(by.auth);
   const open = (by = manager, query = `week=${SUNDAY}`) => t.http.get(`/api/v1/roster?${query}`).set(by.auth);
   const refusal = (res: { status: number; body: { code: string; errors: { field: string; code: string }[] } }) => [
     res.status,
@@ -112,6 +113,41 @@ describe('the weekly roster', () => {
         '2026-12-27 09:00',
         '2027-01-02 20:00',
       ]);
+    });
+
+    it('shows staff only their own shifts and refuses roster changes', async () => {
+      const cashier = await createEmployee(t, 'staff');
+      const own = await createShift(t, cashier, SUNDAY, '09:00', '15:00');
+      const other = await createShift(t, rahim, SUNDAY, '10:00', '14:00');
+      const idsFor = async (person: Person) => (await open(person)).body.entries.map((e: { id: string }) => e.id);
+      expect(await idsFor(cashier)).toEqual([own.id]);
+      expect(await idsFor(rahim)).toEqual([other.id]);
+      expect(await idsFor(owner)).toEqual([own.id, other.id]);
+      for (const person of [cashier, rahim]) {
+        expect(refusal(await add(shift(person, '2026-12-28'), person))).toEqual([403, 'FORBIDDEN']);
+        expect(refusal(await remove(own.id, person))).toEqual([403, 'FORBIDDEN']);
+      }
+      expect(await idsFor(manager)).toHaveLength(2);
+      expect((await t.http.get(`/api/v1/roster?week=${SUNDAY}`)).status).toBe(401);
+    });
+
+    it('removes a roster entry', async () => {
+      const { body } = await add(shift(rahim, SUNDAY));
+      const removed = await remove(body.id);
+      expect([removed.status, removed.text]).toEqual([204, '']);
+      expect((await open()).body.entries).toEqual([]);
+      const [event] = await history(body.id, 'removed');
+      expect(event).toMatchObject({ actorId: manager.id, entity: 'roster_entry', before: shift(rahim, SUNDAY) });
+      expect((await add(shift(rahim, SUNDAY))).status).toBe(201);
+    });
+
+    it('answers 404 when the shift to remove does not exist', async () => {
+      const { body } = await add(shift(rahim, SUNDAY));
+      await remove(body.id);
+      for (const id of [body.id, UNKNOWN_ID, 'not-an-id']) {
+        expect(refusal(await remove(id))).toEqual([404, 'NOT_FOUND']);
+      }
+      expect(await history(body.id, 'removed')).toHaveLength(1);
     });
 
     it('refuses a roster entry for an unknown or deactivated employee', async () => {

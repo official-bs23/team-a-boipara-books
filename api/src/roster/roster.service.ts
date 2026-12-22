@@ -3,7 +3,7 @@ import { and, asc, between, eq } from 'drizzle-orm';
 import { AuditService } from '../audit/audit.service';
 import { addDays, Clock, Day, dhakaInstant, dhakaIso } from '../common/clock';
 import { Ctx, seesEveryone } from '../common/context';
-import { conflict, invalid, onViolation } from '../common/errors';
+import { conflict, invalid, notFound, onViolation } from '../common/errors';
 import { DATABASE, Db, inTransaction, Tx } from '../database/database';
 import { employees, rosterEntries } from '../database/schema';
 import { PresenceService } from '../reassignment/presence.service';
@@ -97,6 +97,20 @@ export class RosterService {
         after: auditValues(row),
       });
       return rosterEntryJson(row, employee.name);
+    });
+  }
+
+  async remove(ctx: Ctx, id: string): Promise<void> {
+    await inTransaction(this.db, async (tx) => {
+      const [row] = await tx.delete(rosterEntries).where(eq(rosterEntries.id, id)).returning();
+      if (!row) throw notFound();
+      await this.audit.record(tx, {
+        actorId: ctx.employeeId,
+        entity: 'roster_entry',
+        entityId: id,
+        action: 'removed',
+        before: auditValues(row),
+      });
     });
   }
 

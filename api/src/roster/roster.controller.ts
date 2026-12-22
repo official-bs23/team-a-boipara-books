@@ -1,7 +1,8 @@
-import { Body, Controller, Get, Post, Query } from '@nestjs/common';
+import { Body, Controller, Delete, Get, HttpCode, Param, Post, Query } from '@nestjs/common';
 import { ApiTags } from '@nestjs/swagger';
 import { Caller, Roles } from '../auth/auth.decorators';
 import { Ctx } from '../common/context';
+import { ParseIdPipe } from '../common/validators';
 import { ApiDoc } from '../openapi/api-doc.decorator';
 import { CreateRosterEntryDto, RosterQuery } from './roster.dto';
 import { CREATE_ROSTER_ENTRY_EXAMPLE, ROSTER_ENTRY_EXAMPLE, ROSTER_WEEK_EXAMPLE } from './roster.examples';
@@ -40,5 +41,18 @@ export class RosterController {
   })
   add(@Caller() ctx: Ctx, @Body() body: CreateRosterEntryDto) {
     return this.roster.add(ctx, body);
+  }
+
+  @Delete('roster-entries/:id')
+  @HttpCode(204)
+  @Roles('manager', 'owner')
+  @ApiDoc({
+    summary: 'Remove a shift',
+    description: 'The removal is kept in the change history.',
+    success: { status: 204, description: 'Removed' },
+    errors: [{ status: 404, code: 'NOT_FOUND' }],
+  })
+  remove(@Caller() ctx: Ctx, @Param('id', ParseIdPipe) id: string): Promise<void> {
+    return this.roster.remove(ctx, id);
   }
 }
