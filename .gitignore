@@ -47,6 +47,12 @@ GEMINI.md
 .tabnine/
 .zencoder/
 
+# Agent working files
+memory-bank/
+skills-lock.json
+_bmad-output/
+_bmad/custom/config.user.toml
+
 # Dependencies and build output
 node_modules/
 vendor/
