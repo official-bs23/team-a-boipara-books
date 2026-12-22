@@ -3,7 +3,6 @@ import { uuidv7 } from '../../src/common/ids';
 import { auditEvents, enquiries, enquiryOwnerHistory, followUps, notifications } from '../../src/database/schema';
 import { OwnershipService } from '../../src/reassignment/ownership.service';
 import { PresenceService } from '../../src/reassignment/presence.service';
-import { ReassignmentService } from '../../src/reassignment/reassignment.service';
 import { StallService } from '../../src/roster/stall.service';
 import { checkIn, createEmployee, createEnquiry, createLeave, Person } from '../support/builders';
 import { createTestApp, TestApp } from '../support/test-app';
@@ -141,13 +140,7 @@ describe('contracts other modules use', () => {
     });
   });
 
-  it('answers with nothing to move until the reassignment and the roster are built', async () => {
-    const leave = await createLeave(t, nusrat, '2026-12-27', '2026-12-27');
-    const arrival = await checkIn(t, nusrat);
-    const service = t.get(ReassignmentService);
-    const nothing = { moved: [], waiting: [] };
-    expect(await t.tx((tx) => service.onLeaveApproved(tx, leave))).toEqual(nothing);
-    expect(await t.tx((tx) => service.onCheckIn(tx, arrival))).toEqual(nothing);
+  it('lets a book fair enquiry wait until the roster is built', async () => {
     expect(await t.tx((tx) => t.get(StallService).pickOwner(tx, 'school'))).toBeNull();
   });
 });
