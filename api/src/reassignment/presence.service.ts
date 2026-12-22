@@ -3,14 +3,7 @@ import { and, asc, eq, gte, inArray, isNull, lte, ne, notExists, or, sql } from 
 import { Clock, Day } from '../common/clock';
 import { Tx } from '../database/database';
 import { attendance, employees, enquiries, leaveRequests, OPEN_STAGES } from '../database/schema';
-
-/** A salesperson who is in the shop now and could take an order. */
-export interface Candidate {
-  id: string;
-  trainedForSchools: boolean;
-  checkedInAt: Date;
-  openCount: number;
-}
+import { Candidate } from './colleague.rules';
 
 /** Who is at work, read inside the caller's transaction. */
 @Injectable()
@@ -27,13 +20,27 @@ export class PresenceService {
     return rows.length > 0;
   }
 
+  /** The active manager who can take orders today, or null when there is none at hand. */
+  async managerAtHand(tx: Tx, options: { except?: string } = {}): Promise<string | null> {
+    const [manager] = await tx
+      .select({ id: employees.id })
+      .from(employees)
+      .where(
+        and(
+          eq(employees.role, 'manager'),
+          eq(employees.active, true),
+          notExists(this.onLeaveToday(tx)),
+          options.except ? ne(employees.id, options.except) : undefined,
+        ),
+      )
+      .orderBy(asc(employees.id))
+      .limit(1);
+    return manager?.id ?? null;
+  }
+
   /** Active salespeople checked in today, not checked out and not on approved leave, with their open orders. */
   async candidates(tx: Tx, options: { except?: string } = {}): Promise<Candidate[]> {
     const today = this.clock.today();
-    const onLeave = tx
-      .select({ one: sql`1` })
-      .from(leaveRequests)
-      .where(and(eq(leaveRequests.employeeId, employees.id), ...this.approvedOn(today)));
     return tx
       .select({
         id: employees.id,
@@ -51,7 +58,7 @@ export class PresenceService {
           eq(employees.role, 'salesperson'),
           eq(employees.active, true),
           isNull(attendance.checkOutAt),
-          notExists(onLeave),
+          notExists(this.onLeaveToday(tx)),
           options.except ? ne(employees.id, options.except) : undefined,
         ),
       )
@@ -70,6 +77,14 @@ export class PresenceService {
       .where(also.length > 0 ? or(activeSalesperson, inArray(employees.id, also)) : activeSalesperson)
       .orderBy(asc(employees.id))
       .for('update');
+  }
+
+  /** For `exists` in a query on employees: the person has approved leave today. */
+  onLeaveToday(tx: Tx) {
+    return tx
+      .select({ one: sql`1` })
+      .from(leaveRequests)
+      .where(and(eq(leaveRequests.employeeId, employees.id), ...this.approvedOn(this.clock.today())));
   }
 
   private approvedOn(day: Day) {
