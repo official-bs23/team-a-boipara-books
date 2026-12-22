@@ -1,6 +1,6 @@
 import { eq } from 'drizzle-orm';
 import { dhakaInstant } from '../../src/common/clock';
-import { auditEvents, contacts } from '../../src/database/schema';
+import { auditEvents, contacts, enquiries } from '../../src/database/schema';
 import { createCustomer, createEmployee, createEnquiry, Person } from '../support/builders';
 import { createTestApp, TestApp } from '../support/test-app';
 
@@ -78,6 +78,9 @@ describe('customers', () => {
 
     it('updates a customer and answers 404 for unknown ids', async () => {
       const customer = await createCustomer(t, 'person', 'Old Name');
+      const unchanged = await update(customer.id, {});
+      expect(unchanged.status).toBe(200);
+      expect(unchanged.body).toMatchObject({ id: customer.id, name: 'Old Name', type: 'person' });
       const updated = await update(customer.id, { name: 'New Name', address: 'Mirpur, Dhaka' });
       expect(updated.status).toBe(200);
       expect(updated.body).toMatchObject({ name: 'New Name', address: 'Mirpur, Dhaka' });
@@ -87,6 +90,42 @@ describe('customers', () => {
       expect((await getOne('not-a-uuid')).status).toBe(404);
       expect((await update(missing, { name: 'X' })).status).toBe(404);
       expect((await addContact(missing, { kind: 'call', note: 'Hi' })).status).toBe(404);
+    });
+
+    it('refuses customer details that are too long', async () => {
+      const longAddress = await add({
+        name: 'Long Address School',
+        type: 'school',
+        phone: '01711000005',
+        address: 'a'.repeat(301),
+      });
+      expect(longAddress.status).toBe(422);
+      expect(longAddress.body.errors).toEqual([{ field: 'address', code: 'TOO_LONG', message: expect.any(String) }]);
+      const longContactPerson = await add({
+        name: 'Long Contact School',
+        type: 'school',
+        phone: '01711000006',
+        contact_person: 'b'.repeat(121),
+      });
+      expect(longContactPerson.status).toBe(422);
+      expect(longContactPerson.body.errors).toEqual([
+        { field: 'contact_person', code: 'TOO_LONG', message: expect.any(String) },
+      ]);
+      const customer = await createCustomer(t, 'shop', 'Note Limit Shop');
+      const longNote = await addContact(customer.id, { kind: 'call', note: 'c'.repeat(1001) });
+      expect(longNote.status).toBe(422);
+      expect(longNote.body.errors).toEqual([{ field: 'note', code: 'TOO_LONG', message: expect.any(String) }]);
+    });
+
+    it('keeps the owner when a customer becomes a school', async () => {
+      const tanvir = await createEmployee(t, 'salesperson', { name: 'Tanvir Ahmed', trained: false });
+      const customer = await createCustomer(t, 'person', 'Growing Reader');
+      const order = await createEnquiry(t, { customerId: customer.id, owner: tanvir, createdBy: tanvir });
+      const changed = await update(customer.id, { type: 'school' });
+      expect(changed.status).toBe(200);
+      expect(changed.body.type).toBe('school');
+      const [after] = await t.db.select().from(enquiries).where(eq(enquiries.id, order.id));
+      expect(after.ownerId).toBe(tanvir.id);
     });
   });
 
