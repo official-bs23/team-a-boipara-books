@@ -12,7 +12,7 @@ It is a web app backed by a REST API and a PostgreSQL database, for four roles, 
 
 | Persona | Role | Main jobs | Device |
 |---|---|---|---|
-| Shop owner | owner | See waiting orders and results, manage employees, approve the manager's leave | Laptop at the counter, phone at home |
+| Shop owner | owner | See waiting orders and results, manage employees, decide leave when the manager is away and for the manager | Laptop at the counter, phone at home |
 | Manager | manager | Approve leave, build the weekly roster, chase late follow-ups, read the monthly report | Laptop |
 | Salesperson | salesperson | Check in, record enquiries and contacts, complete follow-ups, cover a colleague's orders | Phone and shop PC |
 | Staff (cashier, store) | staff | Check in and out, request leave, see their roster | Phone |
