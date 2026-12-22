@@ -334,6 +334,37 @@ Aro 7 ta rule final korlam, code e egulo dhore niben:
 
 ---
 
+## Unit hr, continued
+
+### Code Generation, Leave Requests
+**Timestamp**: 2026-12-22T10:05:57Z
+**User Input**: "shuro koro,,new bracnch create kore korba kintu"
+**AI Response**: "On the branch feat/hr-leave, from the approved plan, steps 1 to 3: the leave rules with unit and property-based tests, and the endpoints to ask for leave, read one request, list requests and read the balance, with API tests for every criterion of story D1. The API document is exported again. Approve, refuse and cancel are the next steps."
+**Context**: CONSTRUCTION - Code Generation, hr unit, plan steps 1 to 3.
+
+---
+
+### Four New Rules from Sazzad
+**Timestamp**: 2026-12-22T10:40:00Z
+**User Input**: "Aro 3 ta rule add korlam, consider these:
+
+1. Leave cancel hole onno pokkho notice pabe (kind `leave_decided`, status `cancelled`): requester cancel korle approver, approver cancel korle requester.
+2. Purono tarikh e shift add korle 422 (date).
+3. Shukro-shonibar ba shift chara o check-in kora jabe, book fair er jonno.
+4. Owner je karo leave approve, refuse ba cancel korte parbe, shudhu manager er ta na. Manager age jemon chilo temon-i: salesperson ar staff er ta dekhbe, nijer ta parbe na. Staff er notun request er notice manager er kachei jabe.eita details e bolo"
+**AI Response**: "Explained each rule with an example. Nothing was changed yet."
+**Context**: CONSTRUCTION - hr unit. The rules are Sazzad's, passed on by the hr member.
+
+---
+
+### Four New Rules, Added to the Documents
+**Timestamp**: 2026-12-22T10:46:38Z
+**User Input**: "vaiya amke korte bolse,,,toh akon ei branch e ei kaj kore pore akbare kora jabe na"
+**AI Response**: "On feat/hr-leave: the owner can decide anyone's leave (D-20), a notice to the other side when leave is cancelled (D-21), no shift on a past date (D-22), and check-in on weekends and without a shift (D-23). Added 6 acceptance criteria with test names and QA checkpoints (QA-140 to QA-145), so the total is 145, and updated requirements.md, prd.md, srs.md, personas.md, stories.md, qa-checkpoints.md, the design, the story map, the execution plan, the hr plan and the Excel copies. When leave that is still pending is cancelled by its requester, the notice goes to the person the request was announced to; this detail is a proposal for the member to confirm. The leave request code already followed the rules; one function was renamed to say what it does. The rest of the behaviour comes with plan steps 4 to 7."
+**Context**: CONSTRUCTION - hr unit, requirements corrected before plan steps 4 to 7.
+
+---
+
 ## All units
 
 ### Requirements Gaps, Full Check
@@ -349,5 +380,13 @@ Aro 7 ta rule final korlam, code e egulo dhore niben:
 **User Input**: "Chose "Owner can decide any request" on the decision card asking "Choose who approves staff leave when the manager is away""
 **AI Response**: "Wrote the 12 rules into requirements.md, srs.md (decisions D-21 to D-25), prd.md, stories.md, qa-checkpoints.md (QA-146 to QA-159), application-design.md, the story map, the execution plan and the Excel copies. The total is now 159 acceptance criteria. D-21 widens the answer to question 18. Added step 19a to the core plan. No application code was changed."
 **Context**: INCEPTION - Requirements Analysis, User Stories and Application Design, corrections for all units.
+
+---
+
+### Requirements Gaps, One Set of Numbers
+**Timestamp**: 2026-12-22T11:25:52Z
+**User Input**: "Got another PR please review"
+**AI Response**: "The crm and hr branches both used D-20 and QA-140 to QA-145. Joined both branches with the full check and gave every rule one number: the crm rule keeps D-20 and QA-140 to QA-145. The four hr rules keep their wording, criterion ids and test names, and their decisions are now D-21 (the owner decides anyone's leave), D-26 (notice on cancel), D-27 (no shift on a past date) and D-28 (check-in on any day). The total is 161 acceptance criteria with QA-001 to QA-161. The leave code is unchanged."
+**Context**: INCEPTION and CONSTRUCTION - corrections for all units.
 
 ---

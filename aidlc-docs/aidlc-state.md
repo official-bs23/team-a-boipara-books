@@ -35,5 +35,5 @@
 
 ### 🟢 CONSTRUCTION PHASE
 - [x] Code Generation, planning: core, crm, hr, web (approved 2026-12-22)
-- [ ] Code Generation, building: core Part 1 (skeleton, steps 1 to 14) done; crm, hr and web may start; core Part 2 steps 15 to 18 done, step 19 waits for hr and crm
+- [ ] Code Generation, building: core Part 1 (skeleton, steps 1 to 14) done; crm, hr and web may start; core Part 2 steps 15 to 18 done, step 19 waits for hr and crm; hr steps 1 to 3 (leave requests and balance) done
 - [ ] Build and Test

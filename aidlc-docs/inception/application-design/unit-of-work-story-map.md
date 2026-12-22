@@ -19,7 +19,7 @@ Every story has one unit that is responsible for it. The web unit builds the scr
 | C3 Set the open orders cap | core | Sazzad | 2 | Settings |
 | D1 Request leave | hr | Mostafiz | 12 | Leave |
 | D2 Approve or refuse leave | hr | Mostafiz | 10 | Leave to approve |
-| D3 Cancel leave | hr | Mostafiz | 8 | Leave |
+| D3 Cancel leave | hr | Mostafiz | 10 | Leave |
 | D4 Only approved leave counts | hr | Mostafiz | 3 | None (rule) |
 | D5 Print a leave letter | web | Sharif | 2 | Leave letter |
 | E1 Check in and check out | hr | Mostafiz | 8 | Today |

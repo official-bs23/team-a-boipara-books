@@ -1,0 +1,29 @@
+import { EXAMPLE_TIME, exampleId } from '../openapi/examples';
+
+export const CREATE_LEAVE_EXAMPLE = {
+  start_on: '2026-12-27',
+  end_on: '2026-12-31',
+  reason: 'Family wedding in Rajshahi',
+};
+
+export const LEAVE_EXAMPLE = {
+  id: exampleId(61),
+  employee: { id: exampleId(4), name: 'Nusrat Jahan' },
+  ...CREATE_LEAVE_EXAMPLE,
+  days: 5,
+  days_taken: null,
+  status: 'pending',
+  decided_by: null,
+  decided_at: null,
+  note: null,
+  created_at: EXAMPLE_TIME,
+};
+
+export const BALANCE_EXAMPLE = {
+  employee_id: exampleId(4),
+  year: 2026,
+  entitled: 20,
+  approved_days: 3,
+  pending_days: 5,
+  remaining: 12,
+};

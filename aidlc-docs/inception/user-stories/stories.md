@@ -2,7 +2,7 @@
 
 BMAD agent: PM
 
-31 stories in 7 epics with 159 acceptance criteria, each written as Given / When / Then. Every criterion has an ID, the exact name its test will carry, and a QA checkpoint in `qa-checkpoints.md`. Criteria marked (browser) are also checked by Playwright in `e2e/`. Dates in the examples are in Dhaka time; 17 December 2026 is a Thursday.
+31 stories in 7 epics with 161 acceptance criteria, each written as Given / When / Then. Every criterion has an ID, the exact name its test will carry, and a QA checkpoint in `qa-checkpoints.md`. Criteria marked (browser) are also checked by Playwright in `e2e/`. Dates in the examples are in Dhaka time; 17 December 2026 is a Thursday.
 
 Priorities (MoSCoW): Must serves a brief requirement or a common rule; Should is a helper. If time runs short, cut Should stories in this order: C3, E2, D5, G4 (Bangla labels only), never below the common rules. The unit shows who builds it: core (Sazzad), crm (Sefat), hr (Mostafiz), web (Sharif).
 
@@ -224,7 +224,7 @@ Acceptance criteria:
 - **AC-D1.4** Given a request from 30 December 2026 to 3 January 2027, when I send it, then it is refused with 422 naming end_on. Test: `refuses leave that crosses a calendar year`
 - **AC-D1.5** Given my own pending leave on 28 to 29 December, when I request 29 to 30 December, then it is refused with 409 LEAVE_OVERLAP. Test: `refuses leave that overlaps my own leave`
 - **AC-D1.6** Given today is 22 December, when I request leave starting 21 December, then it is refused with 422 naming start_on. Test: `refuses leave that starts in the past`
-- **AC-D1.7** Given I am a salesperson, when I send a leave request, then the manager gets a notice of a new request to approve. Test: `notifies the approver of a new leave request`
+- **AC-D1.7** Given I am a salesperson, when I send a leave request, then the manager gets a notice of a new request to approve, and the owner does not. Test: `notifies the approver of a new leave request`
 - **AC-D1.8** Given a colleague's leave request, when I open it by its id, then the answer is 404. Test: `answers 404 for a colleague's leave request`
 - **AC-D1.9** Given no days left in 2026, when I request Sunday 3 to Monday 4 January 2027, then it is saved as pending, because it uses the balance of 2027. Test: `counts leave against the balance of its own year`
 - **AC-D1.10** Given a request from Friday 25 to Saturday 26 December, when I send it, then it is refused with 422 naming end_on. Test: `refuses leave without a working day`
@@ -251,14 +251,14 @@ Acceptance criteria:
 - **AC-D2.7** Given a request that was already refused, when I approve it, then it is refused with 409 LEAVE_DECIDED and stays refused. Test: `refuses deciding a leave request twice`
 - **AC-D2.8** Given a cashier has 5 days left and a pending request for those 5 days, when I approve it, then it is approved, because the request does not count against itself. Test: `approves leave that uses the whole balance`
 - **AC-D2.9** Given a pending request for 5 days and a yearly balance that the owner has since lowered to 3 days, when I approve it, then it is refused with 422 LEAVE_EXCEEDS_BALANCE and stays pending. Test: `checks the balance again when leave is approved`
-- **AC-D2.10** Given a pending request from a cashier while the manager is on leave, when the owner approves it, then it is approved. Test: `lets the owner decide any leave request`
+- **AC-D2.10** Given a pending request from a cashier while the manager is away, when I approve it as the owner, then it is approved and the cashier gets a notice. Test: `lets the owner approve leave of salespeople and staff`
 
 ### Story D3: Cancel leave
 
 As an employee, I want to cancel a pending or approved leave before it ends, so that my plans can change and my balance comes back.
 
 - **Priority:** Must
-- **Personas:** Salesperson, Staff
+- **Personas:** Salesperson, Staff, Manager, Owner
 - **Unit:** hr
 - **Traceability:** Brief 6, 12; FR-6.4, FR-12.1; SRS-F17
 
@@ -271,7 +271,9 @@ Acceptance criteria:
 - **AC-D3.5** Given my request for Sunday 20 to Thursday 24 December was never approved, when I cancel it on Tuesday 22 December, then no day counts as taken. Test: `uses no days when pending leave is cancelled`
 - **AC-D3.6** Given my approved leave from Sunday 20 to Thursday 24 December, when I cancel it on Thursday 24 December, then it is cancelled, 4 days count as taken and 1 day returns. Test: `lets leave be cancelled on its last day`
 - **AC-D3.7** Given Rahim's shift on 28 December was removed when his leave was approved, when the leave is cancelled, then the shift stays removed and the manager can add it again. Test: `does not bring back removed shifts when leave is cancelled`
-- **AC-D3.8** Given my leave that the manager approved, when I cancel it, then the manager gets a notice that it is cancelled; when the manager cancels it, I get the notice. Test: `tells the other side when leave is cancelled`
+- **AC-D3.8** Given Nusrat's approved leave that has not started, when I cancel it as the owner, then it is cancelled and her days return. Test: `lets the owner cancel anyone's leave`
+- **AC-D3.9** Given my leave that the owner approved, when I cancel it, then the owner gets a notice that it was cancelled; had it still been pending, the manager would get the notice. Test: `notifies the approver when the requester cancels leave`
+- **AC-D3.10** Given Nusrat's approved leave, when I cancel it as the manager, then Nusrat gets a notice that it was cancelled. Test: `notifies the requester when the approver cancels leave`
 
 ### Story D4: Only approved leave counts
 
@@ -322,7 +324,7 @@ Acceptance criteria:
 - **AC-E1.5** Given I checked in today, when I check out, then the time is saved and I no longer count as checked in now. Test: `checks out once a day`
 - **AC-E1.6** Given I checked out today, when I check out again, then it is refused with 409 ALREADY_CHECKED_OUT. Test: `refuses a second check-out on the same day`
 - **AC-E1.7** Given colleagues have leave requests and attendance too, when I open the leave list or the attendance list as staff or a salesperson, then I see only my own. Test: `lists only their own leave and attendance for staff and salespeople`
-- **AC-E1.8** Given today is Friday 25 December and I have no shift, when I check in, then it is saved. Test: `allows a check-in on a weekend day without a shift`
+- **AC-E1.8** Given it is Friday 25 December and I have no shift, when I check in for the book fair, then it is saved and I count as checked in now. Test: `allows a check-in on a weekend day without a shift`
 
 ### Story E2: Spot a forgotten check-out
 
@@ -358,7 +360,7 @@ Acceptance criteria:
 - **AC-E3.7** Given Rahim's shift on 27 December, when I remove it as the manager, then it is gone from the week and the removal is in the change history. Test: `removes a roster entry`
 - **AC-E3.8** Given an employee_id that is unknown or belongs to a deactivated employee, when I add a shift, then it is refused with 422 naming employee_id. Test: `refuses a roster entry for an unknown or deactivated employee`
 - **AC-E3.9** Given a shift from 14:00 to 10:00, or one that starts at 10:15, when I add it, then it is refused with 422 naming end_time or start_time. Test: `refuses a shift that ends before it starts or is not in 30-minute steps`
-- **AC-E3.10** Given today is 22 December, when I add a shift on 21 December, then it is refused with 422 naming date. Test: `refuses a shift on a past date`
+- **AC-E3.10** Given today is 22 December, when I add a shift on 21 December, then it is refused with 422 naming date; a shift today is saved. Test: `refuses a shift on a past date`
 
 ## Epic F: Orders never left behind
 
