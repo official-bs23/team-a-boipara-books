@@ -1,5 +1,5 @@
 import { Inject, Injectable } from '@nestjs/common';
-import { and, count, desc, eq, ilike, or } from 'drizzle-orm';
+import { and, count, desc, eq, ilike, or, sql } from 'drizzle-orm';
 import { AuditService } from '../audit/audit.service';
 import { Clock } from '../common/clock';
 import { Ctx } from '../common/context';
@@ -37,10 +37,9 @@ export class CustomersService {
   ) {}
 
   async list(query: CustomerQuery): Promise<Page<CustomerJson>> {
-    const pattern = query.q ? searchPattern(query.q) : undefined;
     const where = and(
       query.type ? eq(customers.type, query.type) : undefined,
-      pattern ? or(ilike(customers.name, pattern), ilike(customers.phone, pattern)) : undefined,
+      query.q ? this.matches(query.q) : undefined,
     );
     const { limit, offset } = pageWindow(query);
     const rows = await this.db
@@ -191,6 +190,15 @@ export class CustomersService {
         at: row.at,
       };
     });
+  }
+
+  /** By name, or by phone however either one is written: 01711000103 finds 01711-000103 and the other way round. */
+  private matches(q: string) {
+    const digits = /^[+\d\s-]+$/.test(q) ? q.replace(/\D/g, '').replace(/^880/, '0') : '';
+    return or(
+      ilike(customers.name, searchPattern(q)),
+      digits ? sql`regexp_replace(${customers.phone}, '[^0-9]', '', 'g') like ${`%${digits}%`}` : undefined,
+    );
   }
 
   private async lock(tx: Tx, id: string): Promise<CustomerRow> {
