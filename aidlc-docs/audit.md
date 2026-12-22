@@ -333,3 +333,21 @@ Aro 7 ta rule final korlam, code e egulo dhore niben:
 **Context**: INCEPTION - Requirements Analysis, User Stories and Application Design, corrections for the crm unit before Code Generation.
 
 ---
+
+## All units
+
+### Requirements Gaps, Full Check
+**Timestamp**: 2026-12-22T10:26:02Z
+**User Input**: "FYI: we shouldn't have these kinds of gaps from both teammates in our initial planning! You should be more careful and wise next times!"
+**AI Response**: "Compared the brief, the requirements, the stories, the design, the database schema and the code, action by action: done twice, already closed, each role, a missing approver, unknown ids, past and future dates, limits and notices. Found 12 more gaps in the crm, hr and core rules and proposed a rule for each."
+**Context**: INCEPTION - Requirements Analysis, User Stories and Application Design, corrections for all units.
+
+---
+
+### Requirements Gaps, Who Decides Leave
+**Timestamp**: 2026-12-22T10:27:48Z
+**User Input**: "Chose "Owner can decide any request" on the decision card asking "Choose who approves staff leave when the manager is away""
+**AI Response**: "Wrote the 12 rules into requirements.md, srs.md (decisions D-21 to D-25), prd.md, stories.md, qa-checkpoints.md (QA-146 to QA-159), application-design.md, the story map, the execution plan and the Excel copies. The total is now 159 acceptance criteria. D-21 widens the answer to question 18. Added step 19a to the core plan. No application code was changed."
+**Context**: INCEPTION - Requirements Analysis, User Stories and Application Design, corrections for all units.
+
+---
