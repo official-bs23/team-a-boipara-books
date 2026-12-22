@@ -442,3 +442,11 @@ Md. Mostafizur Rahman After approved, please merge with "Create a merge commit",
 **Context**: CONSTRUCTION - Code Generation, crm unit, plan steps 4 to 7.
 
 ---
+
+### Follow-ups, Manual Owner Change and Enquiry History (Plan Steps 8 and 9)
+**Timestamp**: 2026-12-22T13:17:26Z
+**User Input**: "আচ্ছা, স্টেপ নয় করো। ড্রায় রান বানাও। তোমার যেগুলো করা দরকার স্টেপ নয় করো। যেগুলো যেগুলো কমেন্ট করা দরকার ওগুলো ভাইকে পরে বলবো। যা করা দরকার তুমি নয় করো, যেহেতু আমার কাছে টাইম নেই।"
+**AI Response**: "On branch feat/crm-followups-owner, from the approved crm plan (steps 8 and 9): implemented GET /follow-ups (with due=today oldest first, own records only for salespeople), POST /follow-ups/{id}/complete (closes pending follow-up and creates next working-day follow-up in one transaction, 404 on other's first, 409 FOLLOW_UP_CLOSED), GET /follow-ups/late (manager/owner, >= 2 working days late including waiting orders), PATCH /enquiries/{id}/owner (via OwnershipService.assign with keep_date, 409 ENQUIRY_CLOSED and OWNER_NOT_ELIGIBLE), and GET /enquiries/{id}/history (owner and stage changes newest first), plus API tests covering every criterion of B1, B2 and F7. Exported docs/api/openapi.yaml and passed prettier, eslint (0 warnings), tsc --noEmit, and jscpd (0.57%)."
+**Context**: CONSTRUCTION - Code Generation, crm unit, plan steps 8 and 9.
+
+---
