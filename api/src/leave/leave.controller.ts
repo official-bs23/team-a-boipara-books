@@ -1,7 +1,8 @@
-import { Body, Controller, Post } from '@nestjs/common';
+import { Body, Controller, Get, Param, Post } from '@nestjs/common';
 import { ApiTags } from '@nestjs/swagger';
 import { Caller, Roles } from '../auth/auth.decorators';
 import { Ctx } from '../common/context';
+import { ParseIdPipe } from '../common/validators';
 import { ApiDoc } from '../openapi/api-doc.decorator';
 import { CreateLeaveDto } from './leave.dto';
 import { CREATE_LEAVE_EXAMPLE, LEAVE_EXAMPLE } from './leave.examples';
@@ -32,5 +33,16 @@ export class LeaveController {
   })
   request(@Caller() ctx: Ctx, @Body() body: CreateLeaveDto) {
     return this.leave.request(ctx, body);
+  }
+
+  @Get(':id')
+  @ApiDoc({
+    summary: 'Read one leave request',
+    description: "A colleague's request answers 404 to salespeople and staff.",
+    success: { status: 200, example: LEAVE_EXAMPLE },
+    errors: [{ status: 404, code: 'NOT_FOUND' }],
+  })
+  get(@Caller() ctx: Ctx, @Param('id', ParseIdPipe) id: string) {
+    return this.leave.get(ctx, id);
   }
 }

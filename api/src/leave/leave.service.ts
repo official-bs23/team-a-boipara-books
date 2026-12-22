@@ -2,8 +2,8 @@ import { Inject, Injectable } from '@nestjs/common';
 import { and, eq, sql } from 'drizzle-orm';
 import { AuditService } from '../audit/audit.service';
 import { Clock } from '../common/clock';
-import { Ctx } from '../common/context';
-import { AppError, conflict, invalid, onViolation } from '../common/errors';
+import { Ctx, seesEveryone } from '../common/context';
+import { AppError, conflict, invalid, notFound, onViolation } from '../common/errors';
 import { countWorkingDays } from '../common/working-days';
 import { DATABASE, Db, inTransaction, Tx } from '../database/database';
 import { employees, leaveRequests } from '../database/schema';
@@ -52,6 +52,12 @@ export class LeaveService {
     private readonly audit: AuditService,
     private readonly notices: NotificationsService,
   ) {}
+
+  async get(ctx: Ctx, id: string): Promise<LeaveJson> {
+    const [row] = await this.withNames().where(and(eq(leaveRequests.id, id), this.visibleTo(ctx)));
+    if (!row) throw notFound();
+    return leaveJson(row.leave, row.name);
+  }
 
   /** Saves a pending request and tells the approver. The person's row is locked, so two requests cannot share days. */
   async request(ctx: Ctx, dto: CreateLeaveDto): Promise<LeaveJson> {
@@ -110,5 +116,16 @@ export class LeaveService {
       .select({ status: leaveRequests.status, days: leaveRequests.days, daysTaken: leaveRequests.daysTaken })
       .from(leaveRequests)
       .where(and(eq(leaveRequests.employeeId, employeeId), sql`extract(year from ${leaveRequests.startOn}) = ${year}`));
+  }
+
+  private withNames() {
+    return this.db
+      .select({ leave: leaveRequests, name: employees.name })
+      .from(leaveRequests)
+      .innerJoin(employees, eq(employees.id, leaveRequests.employeeId));
+  }
+
+  private visibleTo(ctx: Ctx) {
+    return seesEveryone(ctx) ? undefined : eq(leaveRequests.employeeId, ctx.employeeId);
   }
 }

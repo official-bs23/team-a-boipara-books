@@ -24,6 +24,7 @@ describe('leave requests', () => {
   const send = (person: Person, body: object) => t.http.post('/api/v1/leave-requests').set(person.auth).send(body);
   const ask = (person: Person, start_on: Day, end_on: Day, reason = 'Family wedding') =>
     send(person, { start_on, end_on, reason });
+  const get = (person: Person, path: string) => t.http.get(`/api/v1/${path}`).set(person.auth);
   const refusal = (res: { status: number; body: { code: string; errors: { field: string; code: string }[] } }) => [
     res.status,
     res.body.code,
@@ -120,6 +121,17 @@ describe('leave requests', () => {
       expect((await ask(second, '2026-12-27', '2026-12-27')).status).toBe(201);
       expect(await noticesFor(owner)).toHaveLength(1);
       expect(await noticesFor(second)).toHaveLength(0);
+    });
+
+    it("answers 404 for a colleague's leave request", async () => {
+      const colleague = await createEmployee(t, 'staff');
+      const { body } = await ask(nusrat, '2026-12-27', '2026-12-31');
+      const read = (person: Person, id = body.id) => get(person, `leave-requests/${id}`);
+      expect((await read(nusrat)).body).toEqual(body);
+      expect(refusal(await read(colleague))).toEqual([404, 'NOT_FOUND']);
+      expect([(await read(manager)).status, (await read(owner)).status]).toEqual([200, 200]);
+      expect((await read(manager, 'not-an-id')).status).toBe(404);
+      expect((await read(manager, '0194f000-0000-7000-8000-000000000000')).status).toBe(404);
     });
 
     it('counts leave against the balance of its own year', async () => {
