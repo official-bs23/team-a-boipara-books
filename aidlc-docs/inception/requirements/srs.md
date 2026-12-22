@@ -56,11 +56,11 @@ Base path `/api/v1`. "Now" and "today" always come from the injectable Dhaka clo
 |---|---|---|
 | SRS-F13 | `POST /employees` (owner) takes `name`, `department`, `role`, `email` (unique, case-insensitive), `password` (at least 10 characters), `trained_for_schools` (salesperson only), `yearly_leave_days` (0 to 40, default 20). `PATCH /employees/{id}` edits; `POST /employees/{id}/deactivate` sets `active = false` and revokes refresh tokens. Deactivating, or changing the role of, a salesperson who owns open enquiries answers 409 `HAS_OPEN_ENQUIRIES`; the owner deactivating their own account or changing their own role answers 409 `OWN_ACCOUNT`, so nobody locks the shop out. | FR-5.1, FR-5.2 |
 | SRS-F14 | A pure function `countWorkingDays(start, end)` counts dates from `start` to `end` inclusive, skipping Friday and Saturday. | FR-6.1, BR-1 |
-| SRS-F15 | `POST /leave-requests` takes `start_on`, `end_on`, `reason`. Refused with 422 when `end_on < start_on` (`end_on`), `start_on` is before today (`start_on`), the dates cross a calendar year (`end_on`), the range has no working day (`end_on`), or `days > balance − approved − pending` (`LEAVE_EXCEEDS_BALANCE`); with 409 `LEAVE_OVERLAP` when it overlaps the person's own pending or approved leave. | FR-6.1, FR-6.2 |
-| SRS-F16 | `POST /leave-requests/{id}/approve` and `/refuse` (`note` optional): approver is the manager for salespeople and staff, the owner for the manager; anyone else with the right role answers 404, the requester approving their own answers 403 `SELF_APPROVAL`. Approving after `end_on` answers 409 `LEAVE_ENDED`. Approve re-checks the balance and deletes the person's roster entries on the leave days in the same transaction, returning them as `removed_shifts[]` and recording them in `audit_events`; on a salesperson it calls `reassignment.onLeaveApproved(tx, leave)` inside the same transaction. | FR-6.3, FR-6.7, FR-9.1 |
-| SRS-F17 | `POST /leave-requests/{id}/cancel` by the requester or approver, on `pending` or on `approved` while today ≤ `end_on`; sets `cancelled` and `days_taken` (working days of the leave before today; 0 if it has not started), writes history; never moves enquiries back. `GET /leave-balances/{employee_id}?year=` returns `entitled`, `approved_days`, `pending_days`, `remaining`, where approved days are the `days` of approved requests plus the `days_taken` of cancelled ones. | FR-6.4, FR-6.5, FR-12.1 |
-| SRS-F18 | `POST /attendance/check-in` creates the Dhaka day's row; a second one answers 409 `ALREADY_CHECKED_IN`; on a day of approved leave answers 409 `ON_LEAVE`. It calls `reassignment.onCheckIn(tx, attendance)` in the same transaction. `POST /attendance/check-out` without a check-in answers 409 `NOT_CHECKED_IN`. `isCheckedInNow(employee, now)` is a row for today's Dhaka date with no `check_out_at`. `GET /attendance/missing-check-outs` (manager, owner) lists past days with no check-out. | FR-7.1 to FR-7.3 |
-| SRS-F19 | `POST /roster-entries` (manager, owner) takes `employee_id`, `date`, `start_time`, `end_time` (30-minute steps, `start < end`), `place` (`shop`, `book_fair_stall`). An exclusion constraint on (`employee_id`, time range) refuses overlaps with 409 `ROSTER_OVERLAP`; a date in the person's approved leave answers 409 `ON_LEAVE`. `GET /roster?week=YYYY-MM-DD` requires a Sunday (else 422 naming `week`) and returns Sunday to Saturday; staff and salespeople get only their own rows. `DELETE /roster-entries/{id}` removes one. A shift covers `[start, end)`. | FR-8.1 to FR-8.4 |
+| SRS-F15 | `POST /leave-requests` takes `start_on`, `end_on`, `reason` (1 to 500 characters); the owner, whose leave nobody could approve, gets 403. Refused with 422 when `end_on < start_on` (`end_on`), `start_on` is before today (`start_on`), the dates cross a calendar year (`end_on`), the range has no working day (`end_on`), or `days > balance − approved − pending` (`LEAVE_EXCEEDS_BALANCE`), where the three are those of the calendar year of the leave; with 409 `LEAVE_OVERLAP` when it overlaps the person's own pending or approved leave. `GET /leave-requests?status=&employee_id=&page=&page_size=` lists requests: salespeople and staff get only their own, the manager and the owner everyone's; `employee_id` is for the manager and the owner. | FR-6.1, FR-6.2 |
+| SRS-F16 | `POST /leave-requests/{id}/approve` and `/refuse` (`note` optional, at most 500 characters): approver is the manager for salespeople and staff, the owner for the manager; anyone else with the right role answers 404, the requester approving their own answers 403 `SELF_APPROVAL`. Approving after `end_on` answers 409 `LEAVE_ENDED`; approving or refusing a request that is no longer pending answers 409 `LEAVE_DECIDED`. Approve checks the balance again, now against the approved days only, because the request itself is among the pending ones (`days > balance − approved` answers 422 `LEAVE_EXCEEDS_BALANCE`), and deletes the person's roster entries on the leave days in the same transaction, returning them as `removed_shifts[]` and recording them in `audit_events`; on a salesperson it calls `reassignment.onLeaveApproved(tx, leave)` inside the same transaction. | FR-6.3, FR-6.7, FR-9.1 |
+| SRS-F17 | `POST /leave-requests/{id}/cancel` by the requester or approver, on `pending` or on `approved` while today ≤ `end_on` (a refused or cancelled one answers 409 `LEAVE_DECIDED`); sets `cancelled` and `days_taken` (working days of approved leave before today; 0 if it has not started or was still pending), writes history; never moves enquiries back and never brings removed shifts back. `GET /leave-balances/{employee_id}?year=` returns `entitled`, `approved_days`, `pending_days`, `remaining`, where approved days are the `days` of approved requests plus the `days_taken` of cancelled ones. | FR-6.4, FR-6.5, FR-12.1 |
+| SRS-F18 | `POST /attendance/check-in` creates the Dhaka day's row; a second one answers 409 `ALREADY_CHECKED_IN`; on a day of approved leave answers 409 `ON_LEAVE`. It calls `reassignment.onCheckIn(tx, attendance)` in the same transaction. `POST /attendance/check-out` saves the time on today's row; without a check-in it answers 409 `NOT_CHECKED_IN`, a second one 409 `ALREADY_CHECKED_OUT`. `GET /attendance?date=&page=&page_size=` lists a day (default today): salespeople and staff get only their own row. `isCheckedInNow(employee, now)` is a row for today's Dhaka date with no `check_out_at`. `GET /attendance/missing-check-outs` (manager, owner) lists past days with no check-out. | FR-7.1 to FR-7.3 |
+| SRS-F19 | `POST /roster-entries` (manager, owner) takes `employee_id` (an active employee, else 422 naming `employee_id`), `date`, `start_time`, `end_time` (30-minute steps, `start < end`), `place` (`shop`, `book_fair_stall`). An exclusion constraint on (`employee_id`, time range) refuses overlaps with 409 `ROSTER_OVERLAP`; a date in the person's approved leave answers 409 `ON_LEAVE`. `GET /roster?week=YYYY-MM-DD` requires a Sunday (else 422 naming `week`) and returns Sunday to Saturday; staff and salespeople get only their own rows. `DELETE /roster-entries/{id}` removes one. A shift covers `[start, end)`. | FR-8.1 to FR-8.4 |
 
 ### Reassignment and the book fair
 
@@ -112,7 +112,7 @@ Base path `/api/v1`. "Now" and "today" always come from the injectable Dhaka clo
 | Enquiries | `GET /enquiries`, `POST /enquiries`, `GET /enquiries/{id}`, `PATCH /enquiries/{id}/stage`, `PATCH /enquiries/{id}/owner`, `GET /enquiries/{id}/history`, `GET /enquiries/unowned` | salesperson (own), manager, owner |
 | Follow-ups | `GET /follow-ups?due=today`, `POST /follow-ups/{id}/complete`, `GET /follow-ups/late` | salesperson (own), manager, owner |
 | Reports | `GET /reports/enquiries?month=` | manager, owner, salesperson (own row) |
-| Leave | `POST /leave-requests`, `GET /leave-requests`, `GET /leave-requests/{id}`, `POST /leave-requests/{id}/approve`, `POST /leave-requests/{id}/refuse`, `POST /leave-requests/{id}/cancel`, `GET /leave-balances/{employee_id}` | all (own), manager, owner |
+| Leave | `POST /leave-requests`, `GET /leave-requests`, `GET /leave-requests/{id}`, `POST /leave-requests/{id}/approve`, `POST /leave-requests/{id}/refuse`, `POST /leave-requests/{id}/cancel`, `GET /leave-balances/{employee_id}` | all (own), manager, owner; the owner does not request leave |
 | Attendance | `POST /attendance/check-in`, `POST /attendance/check-out`, `GET /attendance?date=`, `GET /attendance/missing-check-outs` | all (own), manager, owner |
 | Roster | `GET /roster?week=`, `POST /roster-entries`, `DELETE /roster-entries/{id}` | all (own view), manager, owner (edit) |
 | Notifications | `GET /notifications`, `GET /notifications/unread-count`, `POST /notifications/{id}/read` | all (own) |
@@ -154,7 +154,7 @@ The brief's main tables are all kept. Added: `refresh_tokens` (sign-in), `settin
 | Enquiries: create, change stage, complete follow-up | yes | yes | own (others 404) | 403 |
 | Change owner by hand, late list, unowned list | yes | yes | 403 | 403 |
 | Monthly report | all rows | all rows | own row | 403 |
-| Request and cancel own leave | yes | yes | yes | yes |
+| Request and cancel own leave | 403 | yes | yes | yes |
 | Approve or refuse leave | manager's | salespeople and staff (own: 403) | 403 | 403 |
 | Check in and out | yes | yes | yes | yes |
 | Roster: create and remove | yes | yes | 403 | 403 |
@@ -182,6 +182,8 @@ The brief's main tables are all kept. Added: `refresh_tokens` (sign-in), `settin
 | D-15 | The manager may hold orders that pass the cap, school orders included, without the training flag; at a check-in or at the stall, orders above the cap keep waiting. | The brief sends them to the manager "instead"; the manager shares them out by hand, and the training rule applies to that move. |
 | D-16 | Approving leave removes the person's shifts on those days. | The brief says a roster entry never overlaps approved leave. Refusing the approval would hold up the leave for a shift the manager can refill. |
 | D-17 | A salesperson with open enquiries cannot be deactivated or change role. | Otherwise orders stay with someone who has left. |
+| D-18 | The owner does not request leave. | The owner approves the manager's leave, but nobody could approve the owner's, so the request would stay pending for ever. |
+| D-19 | Approved leave can be cancelled up to and including its last day. Only approved leave uses days when it is cancelled, and removed shifts do not come back. | On the last day there is still a day to give back. A person whose leave was never approved was at work. The manager may have filled the shift, so the manager adds it again. |
 
 ## Database choice and reason
 
@@ -257,16 +259,26 @@ The chain runs business need → feature → requirement → story → acceptanc
 | D1 Request leave | FR-6.1, FR-6.2; SRS-F14, SRS-F15 | AC-D1.6 | `refuses leave that starts in the past` |
 | D1 Request leave | FR-6.1, FR-6.2; SRS-F14, SRS-F15 | AC-D1.7 | `notifies the approver of a new leave request` |
 | D1 Request leave | FR-6.1, FR-6.2; SRS-F14, SRS-F15 | AC-D1.8 | `answers 404 for a colleague's leave request` |
+| D1 Request leave | FR-6.1, FR-6.2; SRS-F14, SRS-F15 | AC-D1.9 | `counts leave against the balance of its own year` |
+| D1 Request leave | FR-6.1, FR-6.2; SRS-F14, SRS-F15 | AC-D1.10 | `refuses leave without a working day` |
+| D1 Request leave | FR-6.1, FR-6.2; SRS-F14, SRS-F15 | AC-D1.11 | `refuses a leave reason longer than 500 characters` |
+| D1 Request leave | FR-6.1, FR-6.2; SRS-F14, SRS-F15 | AC-D1.12 | `refuses a leave request from the owner` |
 | D2 Approve or refuse leave | FR-6.3, FR-6.7; SRS-F16, D-16 | AC-D2.1 | `approves a leave request and notifies the requester` |
 | D2 Approve or refuse leave | FR-6.3, FR-6.7; SRS-F16, D-16 | AC-D2.2 | `refuses leave approval to staff` |
 | D2 Approve or refuse leave | FR-6.3, FR-6.7; SRS-F16, D-16 | AC-D2.3 | `refuses approving your own leave` |
 | D2 Approve or refuse leave | FR-6.3, FR-6.7; SRS-F16, D-16 | AC-D2.4 | `refuses a leave request without using the balance` |
 | D2 Approve or refuse leave | FR-6.3, FR-6.7; SRS-F16, D-16 | AC-D2.5 | `removes shifts on the days of approved leave` |
 | D2 Approve or refuse leave | FR-6.3, FR-6.7; SRS-F16, D-16 | AC-D2.6 | `refuses approving leave after its last day` |
+| D2 Approve or refuse leave | FR-6.3, FR-6.7; SRS-F16, D-16 | AC-D2.7 | `refuses deciding a leave request twice` |
+| D2 Approve or refuse leave | FR-6.3, FR-6.7; SRS-F16, D-16 | AC-D2.8 | `approves leave that uses the whole balance` |
+| D2 Approve or refuse leave | FR-6.3, FR-6.7; SRS-F16, D-16 | AC-D2.9 | `checks the balance again when leave is approved` |
 | D3 Cancel leave | FR-6.4, FR-12.1; SRS-F17 | AC-D3.1 | `returns the days of cancelled leave to the balance` |
 | D3 Cancel leave | FR-6.4, FR-12.1; SRS-F17 | AC-D3.2 | `refuses cancelling leave after its last day` |
 | D3 Cancel leave | FR-6.4, FR-12.1; SRS-F17 | AC-D3.3 | `returns only the days not taken when leave is cancelled part way` |
 | D3 Cancel leave | FR-6.4, FR-12.1; SRS-F17 | AC-D3.4 | `lets the approver cancel leave` |
+| D3 Cancel leave | FR-6.4, FR-12.1; SRS-F17 | AC-D3.5 | `uses no days when pending leave is cancelled` |
+| D3 Cancel leave | FR-6.4, FR-12.1; SRS-F17 | AC-D3.6 | `lets leave be cancelled on its last day` |
+| D3 Cancel leave | FR-6.4, FR-12.1; SRS-F17 | AC-D3.7 | `does not bring back removed shifts when leave is cancelled` |
 | D4 Only approved leave counts | FR-6.5; BR-5 | AC-D4.1 | `lets a person with pending leave check in and be rostered` |
 | D4 Only approved leave counts | FR-6.5; BR-5 | AC-D4.2 | `keeps a person with refused leave eligible for orders` |
 | D4 Only approved leave counts | FR-6.5; BR-5 | AC-D4.3 | `does not move orders for pending leave` |
@@ -276,6 +288,9 @@ The chain runs business need → feature → requirement → story → acceptanc
 | E1 Check in and check out | FR-7.1, FR-7.2; SRS-F18 | AC-E1.2 | `refuses a second check-in on the same day` |
 | E1 Check in and check out | FR-7.1, FR-7.2; SRS-F18 | AC-E1.3 | `refuses a check-out without a check-in` |
 | E1 Check in and check out | FR-7.1, FR-7.2; SRS-F18 | AC-E1.4 | `refuses a check-in on a day of approved leave` |
+| E1 Check in and check out | FR-7.1, FR-7.2; SRS-F18 | AC-E1.5 | `checks out once a day` |
+| E1 Check in and check out | FR-7.1, FR-7.2; SRS-F18 | AC-E1.6 | `refuses a second check-out on the same day` |
+| E1 Check in and check out | FR-7.1, FR-7.2; SRS-F15, SRS-F18 | AC-E1.7 | `lists only their own leave and attendance for staff and salespeople` |
 | E2 Spot a forgotten check-out | FR-7.3; SRS-F18, D-6 | AC-E2.1 | `lists a day without a check-out` |
 | E2 Spot a forgotten check-out | FR-7.3; SRS-F18, D-6 | AC-E2.2 | `does not count yesterday's open check-in as checked in now` |
 | E3 Build the weekly roster | FR-8.1 to FR-8.4; SRS-F19 | AC-E3.1 | `creates a roster entry at the book fair stall` |
@@ -285,6 +300,8 @@ The chain runs business need → feature → requirement → story → acceptanc
 | E3 Build the weekly roster | FR-8.1 to FR-8.4; SRS-F19 | AC-E3.5 | `requires the roster week to start on a Sunday` |
 | E3 Build the weekly roster | FR-8.1 to FR-8.4; SRS-F19 | AC-E3.6 | `shows staff only their own shifts and refuses roster changes` |
 | E3 Build the weekly roster | FR-8.1 to FR-8.4; SRS-F19 | AC-E3.7 | `removes a roster entry` |
+| E3 Build the weekly roster | FR-8.1 to FR-8.4; SRS-F19 | AC-E3.8 | `refuses a roster entry for an unknown or deactivated employee` |
+| E3 Build the weekly roster | FR-8.1 to FR-8.4; SRS-F19 | AC-E3.9 | `refuses a shift that ends before it starts or is not in 30-minute steps` |
 | F1 Move open orders when leave is approved | FR-9.1, FR-9.5; SRS-F16, SRS-F21, SRS-N06 | AC-F1.1 | `moves a school order only to a colleague trained for school accounts` |
 | F1 Move open orders when leave is approved | FR-9.1, FR-9.5; SRS-F16, SRS-F21, SRS-N06 | AC-F1.2 | `moves open orders to the checked-in colleague with the fewest open orders` |
 | F1 Move open orders when leave is approved | FR-9.1, FR-9.5; SRS-F16, SRS-F21, SRS-N06 | AC-F1.3 | `gives the colleague a notice and a follow-up due the next working day` |
@@ -306,6 +323,8 @@ The chain runs business need → feature → requirement → story → acceptanc
 | F5 Route a book fair enquiry to the person at the stall | FR-10.1 to FR-10.3; SRS-F20 | AC-F5.2 | `does not count a shift's end time as at the stall` |
 | F5 Route a book fair enquiry to the person at the stall | FR-10.1 to FR-10.3; SRS-F20 | AC-F5.3 | `keeps a book fair enquiry waiting when nobody is at the stall` |
 | F5 Route a book fair enquiry to the person at the stall | FR-10.1 to FR-10.3; SRS-F20 | AC-F5.4 | `keeps a school's book fair enquiry for a trained colleague` |
+| F5 Route a book fair enquiry to the person at the stall | FR-10.1 to FR-10.3; SRS-F20 | AC-F5.5 | `gives a book fair enquiry to the person at the stall with the fewest open orders` |
+| F5 Route a book fair enquiry to the person at the stall | FR-10.1 to FR-10.3; SRS-F20 | AC-F5.6 | `keeps a book fair enquiry waiting when the person at the stall is at the cap` |
 | F6 Keep the owner history after a cancel | FR-12.1, FR-12.2; SRS-F17, SRS-F25 | AC-F6.1 | `keeps moved orders with the colleague when leave is cancelled` |
 | F6 Keep the owner history after a cancel | FR-12.1, FR-12.2; SRS-F17, SRS-F25 | AC-F6.2 | `shows who held each order and why` |
 | F6 Keep the owner history after a cancel | FR-12.1, FR-12.2; SRS-F17, SRS-F25 | AC-F6.3 | `keeps the owner history append-only` |

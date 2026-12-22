@@ -2,7 +2,7 @@
 
 BMAD agent: PM
 
-31 stories in 7 epics with 122 acceptance criteria, each written as Given / When / Then. Every criterion has an ID, the exact name its test will carry, and a QA checkpoint in `qa-checkpoints.md`. Criteria marked (browser) are also checked by Playwright in `e2e/`. Dates in the examples are in Dhaka time; 17 December 2026 is a Thursday.
+31 stories in 7 epics with 139 acceptance criteria, each written as Given / When / Then. Every criterion has an ID, the exact name its test will carry, and a QA checkpoint in `qa-checkpoints.md`. Criteria marked (browser) are also checked by Playwright in `e2e/`. Dates in the examples are in Dhaka time; 17 December 2026 is a Thursday.
 
 Priorities (MoSCoW): Must serves a brief requirement or a common rule; Should is a helper. If time runs short, cut Should stories in this order: C3, E2, D5, G4 (Bangla labels only), never below the common rules. The unit shows who builds it: core (Sazzad), crm (Sefat), hr (Mostafiz), web (Sharif).
 
@@ -211,6 +211,10 @@ Acceptance criteria:
 - **AC-D1.6** Given today is 22 December, when I request leave starting 21 December, then it is refused with 422 naming start_on. Test: `refuses leave that starts in the past`
 - **AC-D1.7** Given I am a salesperson, when I send a leave request, then the manager gets a notice of a new request to approve. Test: `notifies the approver of a new leave request`
 - **AC-D1.8** Given a colleague's leave request, when I open it by its id, then the answer is 404. Test: `answers 404 for a colleague's leave request`
+- **AC-D1.9** Given no days left in 2026, when I request Sunday 3 to Monday 4 January 2027, then it is saved as pending, because it uses the balance of 2027. Test: `counts leave against the balance of its own year`
+- **AC-D1.10** Given a request from Friday 25 to Saturday 26 December, when I send it, then it is refused with 422 naming end_on. Test: `refuses leave without a working day`
+- **AC-D1.11** Given a reason of 501 characters, when I request leave, then it is refused with 422 naming reason. Test: `refuses a leave reason longer than 500 characters`
+- **AC-D1.12** Given I am the owner, when I request leave, then it is refused with 403, because nobody could approve it. Test: `refuses a leave request from the owner`
 
 ### Story D2: Approve or refuse leave
 
@@ -229,6 +233,9 @@ Acceptance criteria:
 - **AC-D2.4** Given a pending request, when I refuse it with the note "Book fair week", then it is refused, the balance is unchanged and the requester gets a notice. Test: `refuses a leave request without using the balance`
 - **AC-D2.5** Given Rahim is rostered on 28 December and has pending leave that day, when I approve the leave, then the shift is removed and shown to me as removed. Test: `removes shifts on the days of approved leave`
 - **AC-D2.6** Given a pending request that ended yesterday, when I approve it, then it is refused with 409 LEAVE_ENDED. Test: `refuses approving leave after its last day`
+- **AC-D2.7** Given a request that was already refused, when I approve it, then it is refused with 409 LEAVE_DECIDED and stays refused. Test: `refuses deciding a leave request twice`
+- **AC-D2.8** Given a cashier has 5 days left and a pending request for those 5 days, when I approve it, then it is approved, because the request does not count against itself. Test: `approves leave that uses the whole balance`
+- **AC-D2.9** Given a pending request for 5 days and a yearly balance that the owner has since lowered to 3 days, when I approve it, then it is refused with 422 LEAVE_EXCEEDS_BALANCE and stays pending. Test: `checks the balance again when leave is approved`
 
 ### Story D3: Cancel leave
 
@@ -245,6 +252,9 @@ Acceptance criteria:
 - **AC-D3.2** Given my approved leave that ended yesterday, when I cancel it, then it is refused with 409 LEAVE_ENDED. Test: `refuses cancelling leave after its last day`
 - **AC-D3.3** Given my approved leave from Sunday 20 to Thursday 24 December, when I cancel it on Tuesday 22 December, then 2 days count as taken and 3 days return to my balance. Test: `returns only the days not taken when leave is cancelled part way`
 - **AC-D3.4** Given Nusrat's approved leave, which I approved as the manager, when I cancel it, then it is cancelled and her days return. Test: `lets the approver cancel leave`
+- **AC-D3.5** Given my request for Sunday 20 to Thursday 24 December was never approved, when I cancel it on Tuesday 22 December, then no day counts as taken. Test: `uses no days when pending leave is cancelled`
+- **AC-D3.6** Given my approved leave from Sunday 20 to Thursday 24 December, when I cancel it on Thursday 24 December, then it is cancelled, 4 days count as taken and 1 day returns. Test: `lets leave be cancelled on its last day`
+- **AC-D3.7** Given Rahim's shift on 28 December was removed when his leave was approved, when the leave is cancelled, then the shift stays removed and the manager can add it again. Test: `does not bring back removed shifts when leave is cancelled`
 
 ### Story D4: Only approved leave counts
 
@@ -292,6 +302,9 @@ Acceptance criteria:
 - **AC-E1.2** Given I checked in today, when I check in again, then it is refused with 409 ALREADY_CHECKED_IN. Test: `refuses a second check-in on the same day`
 - **AC-E1.3** Given I have not checked in today, when I check out, then it is refused with 409 NOT_CHECKED_IN. Test: `refuses a check-out without a check-in`
 - **AC-E1.4** Given I am on approved leave today, when I check in, then it is refused with 409 ON_LEAVE. Test: `refuses a check-in on a day of approved leave`
+- **AC-E1.5** Given I checked in today, when I check out, then the time is saved and I no longer count as checked in now. Test: `checks out once a day`
+- **AC-E1.6** Given I checked out today, when I check out again, then it is refused with 409 ALREADY_CHECKED_OUT. Test: `refuses a second check-out on the same day`
+- **AC-E1.7** Given colleagues have leave requests and attendance too, when I open the leave list or the attendance list as staff or a salesperson, then I see only my own. Test: `lists only their own leave and attendance for staff and salespeople`
 
 ### Story E2: Spot a forgotten check-out
 
@@ -325,6 +338,8 @@ Acceptance criteria:
 - **AC-E3.5** Given a week given as Monday 28 December, when I open the roster, then it is refused with 422 naming week. Test: `requires the roster week to start on a Sunday`
 - **AC-E3.6** Given I am staff, when I open the roster and try to add an entry, then I see only my own shifts, and adding is refused with 403. Test: `shows staff only their own shifts and refuses roster changes`
 - **AC-E3.7** Given Rahim's shift on 27 December, when I remove it as the manager, then it is gone from the week and the removal is in the change history. Test: `removes a roster entry`
+- **AC-E3.8** Given an employee_id that is unknown or belongs to a deactivated employee, when I add a shift, then it is refused with 422 naming employee_id. Test: `refuses a roster entry for an unknown or deactivated employee`
+- **AC-E3.9** Given a shift from 14:00 to 10:00, or one that starts at 10:15, when I add it, then it is refused with 422 naming end_time or start_time. Test: `refuses a shift that ends before it starts or is not in 30-minute steps`
 
 ## Epic F: Orders never left behind
 
@@ -408,6 +423,8 @@ Acceptance criteria:
 - **AC-F5.2** Given Rahim's stall shift ends at 14:00, when a book fair enquiry is entered at 14:00, then it does not go to Rahim. Test: `does not count a shift's end time as at the stall`
 - **AC-F5.3** Given nobody eligible is at the stall, when a book fair enquiry is entered, then it waits without an owner and the owner gets a notice. Test: `keeps a book fair enquiry waiting when nobody is at the stall`
 - **AC-F5.4** Given only Tanvir (not trained) is at the stall, when a school's book fair enquiry is entered, then it waits for a trained colleague. Test: `keeps a school's book fair enquiry for a trained colleague`
+- **AC-F5.5** Given Rahim with 4 open orders and Tanvir with 2 are both on the stall shift and checked in, when a person's book fair enquiry is entered, then Tanvir owns it. Test: `gives a book fair enquiry to the person at the stall with the fewest open orders`
+- **AC-F5.6** Given only Rahim is at the stall, he holds 15 open orders and the cap is 15, when a book fair enquiry is entered, then it waits without an owner and the owner gets a notice. Test: `keeps a book fair enquiry waiting when the person at the stall is at the cap`
 
 ### Story F6: Keep the owner history after a cancel
 

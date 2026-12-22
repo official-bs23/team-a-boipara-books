@@ -128,3 +128,20 @@ One checkpoint per acceptance criterion, with a value that passes and a value th
 | QA-120 | G4 (AC-G4.4) | I see a not-allowed message and no CRM link in the menu (browser) | not allowed | enquiry list shown fails | `hides CRM screens from staff` |
 | QA-121 | G5 (AC-G5.1) | Each has an audit row with actor, time and before and after values | 3 audit rows | missing row fails | `records key changes in the history` |
 | QA-122 | G5 (AC-G5.2) | The log shows neither | redacted | value in log fails | `keeps passwords and personal data out of the logs` |
+| QA-123 | D2 (AC-D2.7) | It is refused with 409 LEAVE_DECIDED and stays refused | pending: 200 | already refused: 409 | `refuses deciding a leave request twice` |
+| QA-124 | E1 (AC-E1.5) | The time is saved and I no longer count as checked in now | check-out time saved | still checked in now fails | `checks out once a day` |
+| QA-125 | E1 (AC-E1.6) | It is refused with 409 ALREADY_CHECKED_OUT | first: 200 | second: 409 | `refuses a second check-out on the same day` |
+| QA-126 | D1 (AC-D1.9) | It is saved as pending, because it uses the balance of 2027 | January 2027: 201 | a day left in December 2026: 422 | `counts leave against the balance of its own year` |
+| QA-127 | D1 (AC-D1.10) | It is refused with 422 naming end_on | Thursday 24 to Saturday 26 December: 201 | Friday 25 to Saturday 26 December: 422 | `refuses leave without a working day` |
+| QA-128 | D1 (AC-D1.11) | It is refused with 422 naming reason | 500 characters: 201 | 501 characters: 422 | `refuses a leave reason longer than 500 characters` |
+| QA-129 | D1 (AC-D1.12) | It is refused with 403 | manager: 201 | owner: 403 | `refuses a leave request from the owner` |
+| QA-130 | D2 (AC-D2.8) | It is approved, because the request does not count against itself | 200, 0 days left | 422 fails | `approves leave that uses the whole balance` |
+| QA-131 | D2 (AC-D2.9) | It is refused with 422 LEAVE_EXCEEDS_BALANCE and stays pending | balance of 5 days: 200 | balance of 3 days: 422 | `checks the balance again when leave is approved` |
+| QA-132 | D3 (AC-D3.5) | No day counts as taken | 0 days taken | 2 days taken fails | `uses no days when pending leave is cancelled` |
+| QA-133 | D3 (AC-D3.6) | It is cancelled, 4 days count as taken and 1 day returns | 200, 1 day back | 409 LEAVE_ENDED fails | `lets leave be cancelled on its last day` |
+| QA-134 | D3 (AC-D3.7) | The shift stays removed and the manager can add it again | shift gone; adding it: 201 | shift back by itself fails | `does not bring back removed shifts when leave is cancelled` |
+| QA-135 | E3 (AC-E3.8) | It is refused with 422 naming employee_id | active employee: 201 | unknown or deactivated: 422 | `refuses a roster entry for an unknown or deactivated employee` |
+| QA-136 | E3 (AC-E3.9) | It is refused with 422 naming end_time or start_time | 10:00 to 14:00: 201 | 14:00 to 10:00: 422 naming end_time; 10:15 to 14:00: 422 naming start_time | `refuses a shift that ends before it starts or is not in 30-minute steps` |
+| QA-137 | F5 (AC-F5.5) | Tanvir owns it | owner Tanvir | owner Rahim fails | `gives a book fair enquiry to the person at the stall with the fewest open orders` |
+| QA-138 | F5 (AC-F5.6) | It waits without an owner and the owner gets a notice | waiting, notice | owner Rahim or the manager fails | `keeps a book fair enquiry waiting when the person at the stall is at the cap` |
+| QA-139 | E1 (AC-E1.7) | I see only my own | own rows only | a colleague's row in either list fails | `lists only their own leave and attendance for staff and salespeople` |

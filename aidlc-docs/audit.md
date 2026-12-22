@@ -230,3 +230,59 @@ FYI: I want to deliver the best output than other teams, so be careful and use y
 **Context**: CONSTRUCTION - Code Generation Part 2, core unit.
 
 ---
+
+## Unit hr
+
+### Requirements Gaps Request
+**Timestamp**: 2026-12-22T09:05:33Z
+**User Input**: "shuno requritement kora thak,,but tmr jodhi mone hoi kora lagbe tahole korte hobe amr part ta,,onno kono part na"
+**AI Response**: "Read the hr requirements again and added three missing rules to the documents: a second check-out, a leave request that was already decided, and who sees which leave and attendance list."
+**Context**: INCEPTION - Requirements Analysis, User Stories and Application Design, corrections for the hr unit before Code Generation.
+
+---
+
+### Requirements Gaps, Show Before Changing
+**Timestamp**: 2026-12-22T09:13:48Z
+**User Input**: "HR er kon 3 ta choto gap peyecho dekhaw,,r tmi amke na bole change kno korso"
+**AI Response**: "Showed the three gaps. From here on, changes are proposed first and written only after the member agrees."
+**Context**: INCEPTION - Requirements Analysis, User Stories and Application Design, corrections for the hr unit before Code Generation.
+
+---
+
+### Requirements Gaps, Second Check
+**Timestamp**: 2026-12-22T09:17:58Z
+**User Input**: "r kono gap ache naki dekho?"
+**AI Response**: "Listed further gaps in leave, cancelling and the roster, each with a proposed rule. No file was changed."
+**Context**: INCEPTION - Requirements Analysis, User Stories and Application Design, corrections for the hr unit before Code Generation.
+
+---
+
+### Requirements Gaps, Final Check
+**Timestamp**: 2026-12-22T09:25:34Z
+**User Input**: "r kichu gap ache naki check koro final and last"
+**AI Response**: "Gave the final list of gaps, including rules that had no test name. No file was changed."
+**Context**: INCEPTION - Requirements Analysis, User Stories and Application Design, corrections for the hr unit before Code Generation.
+
+---
+
+### Requirements Gaps, Decision
+**Timestamp**: 2026-12-22T09:32:25Z
+**User Input**: "jeghula bolla oighula thik kore daw ,,,r jeghula thik korso oighula toh thik korso,,r owner request korte parbe na leave er jonno,,aghula akta new branch create kore sob kaj korba,,karon pr dibo toh"
+**AI Response**: "On the branch docs/hr-requirements-gaps: the owner does not request leave (D-18), rules for cancelling leave (D-19), the balance at approval and of the leave's own year, 500 characters for the reason and the note, and an active employee for each shift. Added 16 acceptance criteria with test names and QA checkpoints (QA-123 to QA-138), so the total is 138, and updated requirements.md, srs.md, stories.md, qa-checkpoints.md, application-design.md, the story map and the Excel copies. The field names of the hr screens are still open between the hr and web units. No application code was changed."
+**Context**: INCEPTION - Requirements Analysis, User Stories and Application Design, corrections for the hr unit before Code Generation.
+
+---
+
+### Requirements Gaps, Review by Sazzad
+**Timestamp**: 2026-12-22T09:45:03Z
+**User Input**: "Good catch, PR er age 3 ta choto jinish:
+
+1. execution-plan.md er line 16 ar 89 e 122 ke 139 kore din.
+2. Ekta AC add korun (AC-E1.7, QA-139): staff ar salesperson leave ar attendance list e shudhu nijer ta dekhe. Stories, QA checkpoints, SRS, story map ar Excel eo add korben. Mot 139 hobe.
+3. audit.md er sheshe amar ei uttor ta hubohu add kore din.
+
+Tarpor PR din."
+**AI Response**: "Changed the count from 122 to 139 on both lines of execution-plan.md, and added AC-E1.7 with checkpoint QA-139 to the stories, the QA checkpoints, the SRS traceability, the story map and the Excel copies. The total is now 139 acceptance criteria. No application code was changed."
+**Context**: INCEPTION - review of the hr corrections. The answer is Sazzad's, passed on by the hr member; the changes go to the pull request that is already open.
+
+---
