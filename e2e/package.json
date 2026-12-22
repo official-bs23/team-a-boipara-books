@@ -1,0 +1,23 @@
+{
+  "name": "boipara-e2e",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Boipara Desk: browser tests",
+  "license": "UNLICENSED",
+  "engines": {
+    "node": ">=20.19"
+  },
+  "scripts": {
+    "test": "playwright test --trace off",
+    "lint": "eslint . --max-warnings 0 && prettier --check . && tsc --noEmit -p tsconfig.json"
+  },
+  "devDependencies": {
+    "@eslint/js": "10.0.1",
+    "@playwright/test": "1.63.0",
+    "@types/node": "22.20.8",
+    "eslint": "10.17.0",
+    "prettier": "3.10.2",
+    "typescript": "6.0.3",
+    "typescript-eslint": "8.75.0"
+  }
+}
