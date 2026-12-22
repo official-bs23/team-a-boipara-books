@@ -74,8 +74,8 @@ X) Other (please describe after [Answer]: tag below)
 
 ## Execution checklist
 
-- [ ] Write `unit-of-work.md`: unit definitions, owners, folders and code organisation
-- [ ] Write `unit-of-work-dependency.md`: dependency matrix and contracts between units
-- [ ] Write `unit-of-work-story-map.md`: every story mapped to a unit
-- [ ] Check that every story has one unit and that unit boundaries match the design
-- [ ] Write one code generation plan per unit in `aidlc-docs/construction/plans/`
+- [x] Write `unit-of-work.md`: unit definitions, owners, folders and code organisation
+- [x] Write `unit-of-work-dependency.md`: dependency matrix and contracts between units
+- [x] Write `unit-of-work-story-map.md`: every story mapped to a unit
+- [x] Check that every story has one unit and that unit boundaries match the design
+- [x] Write one code generation plan per unit in `aidlc-docs/construction/plans/`

@@ -23,7 +23,7 @@ This SRS specifies Boipara Desk, the CRM and HR system for Boipara Books (HR and
 | customers | Customers, contacts, history, search | crm (Sefat) |
 | enquiries | Enquiries, stages, lost reasons, owners, follow-ups, late list | crm (Sefat) |
 | reports | Monthly enquiry report | crm (Sefat) |
-| notifications | In-app notices, unread count | crm (Sefat) |
+| notifications | In-app notices, unread count | crm (Sefat); writing a notice is in the core skeleton |
 | leave | Leave requests, approval, refusal, cancel, balances | hr (Mostafiz) |
 | attendance | Check-in, check-out, missing check-outs | hr (Mostafiz) |
 | roster | Roster entries, weekly view, overlap and leave checks, book fair routing | hr (Mostafiz) |
@@ -142,7 +142,7 @@ The brief's main tables are all kept. Added: `refresh_tokens` (sign-in), `settin
 
 ## Security and access control
 
-- Passwords hashed with argon2id; JWT access tokens of 15 minutes and rotating refresh tokens of 7 days, stored hashed; login failures answer 401 with one generic message; after 5 failed sign-ins for one email within 15 minutes, further tries answer 429 until the 15 minutes pass.
+- Passwords hashed with argon2id; JWT access tokens of 15 minutes and rotating refresh tokens of 7 days, stored hashed and sent only in an `httpOnly`, `SameSite=Strict` cookie; the web app keeps the access token in memory; login failures answer 401 with one generic message; after 5 failed sign-ins for one email within 15 minutes, further tries answer 429 until the 15 minutes pass.
 - Every route has a role guard (wrong role: 403) and a record-scope check in the service (not the user's or team's record: 404).
 - Security headers (helmet), CORS limited to the web origin, request size limits, validation pipes that strip unknown fields.
 - No secret in the repository: `.env.example` lists every setting with fake values; compose has safe defaults for local use only.
@@ -185,7 +185,7 @@ The brief's main tables are all kept. Added: `refresh_tokens` (sign-in), `settin
 
 ## Database choice and reason
 
-**PostgreSQL 17.** The key rule needs real transactions with row locks (`SELECT … FOR UPDATE`) so that leave approval or check-in and every move, follow-up, notice and history row commit together. PostgreSQL also gives an exclusion constraint (with `btree_gist`) that refuses overlapping roster entries in the database itself, partial unique indexes for "one pending follow-up per enquiry" and "one check-in per day", check constraints for "an open enquiry has an owner or is waiting", triggers that make history append-only, and full UTF-8 for Bangla text. Tests run on PGlite, the same PostgreSQL compiled to WebAssembly, so a fresh clone needs no database server and no Docker.
+**PostgreSQL 17.** The key rule needs real transactions with row locks (`SELECT … FOR UPDATE`) so that leave approval or check-in and every move, follow-up, notice and history row commit together. PostgreSQL also gives an exclusion constraint (with `btree_gist`) that refuses overlapping roster entries in the database itself, partial unique indexes for "one pending follow-up per enquiry" and "one check-in per day", check constraints for "an open enquiry has an owner or is waiting", triggers that make history append-only, and full UTF-8 for Bangla text. Tests run on PGlite, PostgreSQL compiled to WebAssembly (a newer major version, so the schema uses only features both have), so a fresh clone needs no database server and no Docker.
 
 ## Traceability
 

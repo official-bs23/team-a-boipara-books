@@ -26,7 +26,7 @@ flowchart TD
         RE["Reverse Engineering: SKIP"]
         RA["Requirements Analysis: COMPLETED"]
         US["User Stories: COMPLETED"]
-        WP["Workflow Planning: IN PROGRESS"]
+        WP["Workflow Planning: COMPLETED"]
         AD["Application Design: EXECUTE"]
         UG["Units Generation: EXECUTE"]
     end
@@ -57,7 +57,7 @@ flowchart TD
     style WD fill:#4CAF50,stroke:#1B5E20,color:#fff
     style RA fill:#4CAF50,stroke:#1B5E20,color:#fff
     style US fill:#4CAF50,stroke:#1B5E20,color:#fff
-    style WP fill:#FFA726,stroke:#E65100,color:#000
+    style WP fill:#4CAF50,stroke:#1B5E20,color:#fff
     style AD fill:#FFA726,stroke:#E65100,color:#000
     style CG fill:#FFA726,stroke:#E65100,color:#000
     style BT fill:#FFA726,stroke:#E65100,color:#000
@@ -69,7 +69,7 @@ flowchart TD
     style ID fill:#BDBDBD,stroke:#424242,color:#000
 ```
 
-Text alternative: Workspace Detection, Requirements Analysis and User Stories are completed; Workflow Planning is in progress; Application Design, Units Generation, Code Generation, and Build and Test will run; Reverse Engineering, Functional Design, NFR Requirements, NFR Design and Infrastructure Design are skipped.
+Text alternative: Workspace Detection, Requirements Analysis and User Stories are completed; Workflow Planning is completed; Application Design, Units Generation, Code Generation, and Build and Test will run; Reverse Engineering, Functional Design, NFR Requirements, NFR Design and Infrastructure Design are skipped.
 
 ## Phases to Execute
 
@@ -78,10 +78,10 @@ Text alternative: Workspace Detection, Requirements Analysis and User Stories ar
 - [x] Reverse Engineering (SKIPPED: greenfield)
 - [x] Requirements Analysis (COMPLETED)
 - [x] User Stories (COMPLETED)
-- [x] Execution Plan (WRITTEN, waiting for approval)
-- [ ] Application Design - EXECUTE
+- [x] Execution Plan (COMPLETED)
+- [x] Application Design - EXECUTE (WRITTEN, waiting for approval)
   - **Rationale**: 12 API modules and the web screens need responsibilities, methods and dependencies; the module rules require the architecture, the request-flow sequence diagram and the ERD before code.
-- [ ] Units Generation - EXECUTE
+- [x] Units Generation - EXECUTE (WRITTEN, waiting for approval)
   - **Rationale**: Four people build at the same time. Units fix who owns which folder and story, and what each unit may expect from the others.
 
 ### CONSTRUCTION PHASE

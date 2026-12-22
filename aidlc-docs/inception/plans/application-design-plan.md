@@ -118,13 +118,13 @@ X) Other (please describe after [Answer]: tag below)
 
 ## Execution checklist
 
-- [ ] Write `components.md`: each component's purpose, responsibilities and interfaces
-- [ ] Write `component-methods.md`: method signatures with inputs and outputs
-- [ ] Write `services.md`: service definitions, transactions and orchestration
-- [ ] Write `component-dependency.md`: dependency matrix, communication and data flow
-- [ ] Write `architecture.md`: back end and front end diagram, and the request-flow sequence diagram for leave approval
-- [ ] Write `data-model.md`: ERD of every table, key and link, with constraints
-- [ ] Write the screen list per role and the design tokens
-- [ ] Write `application-design.md` consolidating the above
-- [ ] Put a `BMAD agent:` line on every design document
-- [ ] Validate the Mermaid diagrams by rendering them, and check the design against the SRS and stories
+- [x] Write `components.md`: each component's purpose, responsibilities and interfaces
+- [x] Write `component-methods.md`: method signatures with inputs and outputs
+- [x] Write `services.md`: service definitions, transactions and orchestration
+- [x] Write `component-dependency.md`: dependency matrix, communication and data flow
+- [x] Write `architecture.md`: back end and front end diagram, and the request-flow sequence diagram for leave approval
+- [x] Write `data-model.md`: ERD of every table, key and link, with constraints
+- [x] Write the screen list per role and the design tokens
+- [x] Write `application-design.md` consolidating the above
+- [x] Put a `BMAD agent:` line on every design document
+- [x] Validate the Mermaid diagrams by rendering them, and check the design against the SRS and stories
