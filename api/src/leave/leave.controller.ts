@@ -6,7 +6,7 @@ import { ParseIdPipe } from '../common/validators';
 import { ApiDoc } from '../openapi/api-doc.decorator';
 import { pageExample } from '../openapi/examples';
 import { CreateLeaveDto, DecideLeaveDto, LeaveQuery } from './leave.dto';
-import { CREATE_LEAVE_EXAMPLE, LEAVE_EXAMPLE, REFUSED_LEAVE_EXAMPLE } from './leave.examples';
+import { APPROVAL_EXAMPLE, CREATE_LEAVE_EXAMPLE, LEAVE_EXAMPLE, REFUSED_LEAVE_EXAMPLE } from './leave.examples';
 import { LeaveService } from './leave.service';
 
 const NOTE_EXAMPLE = { note: 'Book fair week' };
@@ -60,6 +60,26 @@ export class LeaveController {
   })
   get(@Caller() ctx: Ctx, @Param('id', ParseIdPipe) id: string) {
     return this.leave.get(ctx, id);
+  }
+
+  @Post(':id/approve')
+  @HttpCode(200)
+  @Roles('manager', 'owner')
+  @ApiDoc({
+    summary: 'Approve a leave request',
+    description: `${WHO_DECIDES} In one step it removes the shifts on those days, moves the open orders of a salesperson to colleagues at work and tells the person who asked.`,
+    request: { type: DecideLeaveDto, example: {} },
+    success: { status: 200, example: APPROVAL_EXAMPLE },
+    errors: [
+      { status: 403, code: 'SELF_APPROVAL' },
+      { status: 404, code: 'NOT_FOUND' },
+      { status: 409, code: 'LEAVE_DECIDED' },
+      { status: 409, code: 'LEAVE_ENDED' },
+      { status: 422, code: 'LEAVE_EXCEEDS_BALANCE' },
+    ],
+  })
+  approve(@Caller() ctx: Ctx, @Param('id', ParseIdPipe) id: string, @Body() body: DecideLeaveDto) {
+    return this.leave.approve(ctx, id, body);
   }
 
   @Post(':id/refuse')

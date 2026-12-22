@@ -1038,6 +1038,152 @@ paths:
       summary: Read one leave request
       tags:
         - Leave
+  /api/v1/leave-requests/{id}/approve:
+    post:
+      description: The manager decides for salespeople and staff, the owner for everyone. Nobody decides their own. In one step it removes the shifts on those days, moves the open orders of a salesperson to colleagues at work and tells the person who asked.
+      operationId: LeaveController_approve
+      parameters:
+        - name: id
+          required: true
+          in: path
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/DecideLeaveDto"
+            examples:
+              example:
+                value: {}
+      responses:
+        "200":
+          description: Success
+          content:
+            application/json:
+              example:
+                leave:
+                  id: 0194f000-0000-7000-8000-000000000061
+                  employee:
+                    id: 0194f000-0000-7000-8000-000000000004
+                    name: Nusrat Jahan
+                  start_on: 2026-12-27
+                  end_on: 2026-12-31
+                  reason: Family wedding in Rajshahi
+                  days: 5
+                  days_taken: null
+                  status: approved
+                  decided_by: 0194f000-0000-7000-8000-000000000002
+                  decided_at: 2026-12-22T11:00:00.000+06:00
+                  note: null
+                  created_at: 2026-12-22T11:00:00.000+06:00
+                moved:
+                  - enquiry_id: 0194f000-0000-7000-8000-000000000031
+                    title: 300 class-six textbooks
+                    customer_name: Motijheel Ideal School
+                    to_name: Rahim Mia
+                waiting: []
+                removed_shifts:
+                  - id: 0194f000-0000-7000-8000-000000000072
+                    employee:
+                      id: 0194f000-0000-7000-8000-000000000004
+                      name: Nusrat Jahan
+                    date: 2026-12-28
+                    start_time: 10:00
+                    end_time: 14:00
+                    place: shop
+        "401":
+          description: UNAUTHENTICATED
+          content:
+            application/problem+json:
+              examples:
+                UNAUTHENTICATED:
+                  value:
+                    type: https://boipara.example/problems/unauthenticated
+                    title: Unauthorized
+                    status: 401
+                    code: UNAUTHENTICATED
+                    message: Please sign in again.
+                    errors: []
+                    request_id: 0194f000-0000-7000-8000-000000000999
+        "403":
+          description: FORBIDDEN or SELF_APPROVAL
+          content:
+            application/problem+json:
+              examples:
+                FORBIDDEN:
+                  value:
+                    type: https://boipara.example/problems/forbidden
+                    title: Forbidden
+                    status: 403
+                    code: FORBIDDEN
+                    message: You are not allowed to do this.
+                    errors: []
+                    request_id: 0194f000-0000-7000-8000-000000000999
+                SELF_APPROVAL:
+                  value:
+                    type: https://boipara.example/problems/self-approval
+                    title: Forbidden
+                    status: 403
+                    code: SELF_APPROVAL
+                    message: You cannot decide your own leave.
+                    errors: []
+                    request_id: 0194f000-0000-7000-8000-000000000999
+        "404":
+          description: NOT_FOUND
+          content:
+            application/problem+json:
+              examples:
+                NOT_FOUND:
+                  value:
+                    type: https://boipara.example/problems/not-found
+                    title: Not found
+                    status: 404
+                    code: NOT_FOUND
+                    message: We could not find that.
+                    errors: []
+                    request_id: 0194f000-0000-7000-8000-000000000999
+        "409":
+          description: LEAVE_DECIDED or LEAVE_ENDED
+          content:
+            application/problem+json:
+              examples:
+                LEAVE_DECIDED:
+                  value:
+                    type: https://boipara.example/problems/leave-decided
+                    title: Conflict
+                    status: 409
+                    code: LEAVE_DECIDED
+                    message: This leave request was already decided.
+                    errors: []
+                    request_id: 0194f000-0000-7000-8000-000000000999
+                LEAVE_ENDED:
+                  value:
+                    type: https://boipara.example/problems/leave-ended
+                    title: Conflict
+                    status: 409
+                    code: LEAVE_ENDED
+                    message: This leave is already over.
+                    errors: []
+                    request_id: 0194f000-0000-7000-8000-000000000999
+        "422":
+          description: LEAVE_EXCEEDS_BALANCE
+          content:
+            application/problem+json:
+              examples:
+                LEAVE_EXCEEDS_BALANCE:
+                  value:
+                    type: https://boipara.example/problems/leave-exceeds-balance
+                    title: Unprocessable content
+                    status: 422
+                    code: LEAVE_EXCEEDS_BALANCE
+                    message: This leave is longer than the days left this year.
+                    errors: []
+                    request_id: 0194f000-0000-7000-8000-000000000999
+      summary: Approve a leave request
+      tags:
+        - Leave
   /api/v1/leave-requests/{id}/refuse:
     post:
       description: The manager decides for salespeople and staff, the owner for everyone. Nobody decides their own. The days stay in the balance, and the person who asked is told.
