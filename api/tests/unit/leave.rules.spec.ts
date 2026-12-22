@@ -1,13 +1,16 @@
 import * as fc from 'fast-check';
 import { addDays, Day } from '../../src/common/clock';
+import { Role, ROLES } from '../../src/common/context';
 import { countWorkingDays } from '../../src/common/working-days';
 import { LEAVE_STATUSES } from '../../src/database/schema';
 import {
+  approvalProblem,
   approvedDays,
   firstApproverRole,
   checkRequest,
   daysTaken,
   LeaveUse,
+  mayDecide,
   pendingDays,
   remainingDays,
 } from '../../src/leave/leave.rules';
@@ -50,6 +53,34 @@ describe('checking a leave request', () => {
     expect(ask('2026-12-21', '2026-12-23')).toEqual({ ok: false, code: 'IN_THE_PAST', field: 'start_on' });
     expect(ask('2026-12-30', '2027-01-03')).toEqual({ ok: false, code: 'CROSSES_YEAR', field: 'end_on' });
     expect(ask('2026-12-25', '2026-12-26')).toEqual({ ok: false, code: 'NO_WORKING_DAY', field: 'end_on' });
+  });
+});
+
+describe('deciding a leave request', () => {
+  it('lets the manager decide for salespeople and staff, and the owner for everyone', () => {
+    const decidedBy = (decider: Role) => ROLES.filter((requester) => mayDecide(decider, requester));
+    expect(decidedBy('owner')).toEqual(ROLES);
+    expect(decidedBy('manager')).toEqual(['salesperson', 'staff']);
+    expect([...decidedBy('salesperson'), ...decidedBy('staff')]).toEqual([]);
+  });
+
+  it('approves up to the last day and up to the days left', () => {
+    const problem = (endOn: Day, days: number, left: number) => approvalProblem({ endOn, days }, TODAY, left);
+    expect(problem(TODAY, 5, 5)).toBeNull();
+    expect(problem('2026-12-21', 5, 5)).toBe('LEAVE_ENDED');
+    expect(problem(TODAY, 5, 4)).toBe('LEAVE_EXCEEDS_BALANCE');
+  });
+
+  it('never refuses at approval what the balance allowed when it was asked for', () => {
+    const days = fc.integer({ min: 1, max: 20 });
+    fc.assert(
+      fc.property(fc.array(days, { maxLength: 4 }), fc.array(days, { maxLength: 4 }), days, (gone, open, asked) => {
+        const others = [...gone.map((n) => use('approved', n)), ...open.map((n) => use('pending', n))];
+        fc.pre(asked <= remainingDays(40, others));
+        const left = 40 - approvedDays([...others, use('pending', asked)]);
+        expect(approvalProblem({ endOn: TODAY, days: asked }, TODAY, left)).toBeNull();
+      }),
+    );
   });
 });
 
