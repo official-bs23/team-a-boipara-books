@@ -189,16 +189,139 @@ The brief's main tables are all kept. Added: `refresh_tokens` (sign-in), `settin
 
 ## Traceability
 
-The chain runs business need → feature → requirement → SRS → story → acceptance criterion → test. Story and acceptance criterion ids are added at the user stories stage, and test names at code generation, in this table.
+The chain runs business need → feature → requirement → story → acceptance criterion → test. The first table links needs to stories; the second links every acceptance criterion to its test.
 
-| Business need | Feature | Requirement | SRS |
+| Business need | Feature | Requirement | SRS | Stories |
+|---|---|---|---|---|
+| BG-1 No order left with someone away | F-10, F-12, F-13 | FR-9, FR-11, FR-12 | SRS-F16, SRS-F21 to F25 | F1, F2, F3, F4, F6, F7 |
+| BG-2 School orders only to trained staff | F-2, F-10, F-11 | FR-3.5, FR-5.1, FR-9.2, FR-10.1 | SRS-F11, F13, F20, F22, F23 | C2, F1, F3, F4, F5, F7 |
+| BG-3 Every enquiry owned and followed up | F-3, F-4, F-5, F-11 | FR-1, FR-2, FR-3, FR-10 | SRS-F01 to F11, F20 | A1, A2, A3, A4, A5, B1, B2, F5 |
+| BG-4 Monthly results per salesperson | F-6 | FR-4 | SRS-F12, F29 | B3 |
+| BG-5 Leave, attendance and roster in one place | F-7, F-8, F-9 | FR-6, FR-7, FR-8 | SRS-F14 to F19 | D1, D2, D3, D4, D5, E1, E2, E3 |
+| BG-6 Every change traceable | F-13 | FR-12.2, FR-13.4 | SRS-F25, F27 | F6, G5 |
+| Common rules: access, errors, time, money, language, notices | F-1, F-14, F-15 | FR-5.3, FR-13, NFR-1 to NFR-8 | SRS-F26, F28, F29, SRS-N01 to N09 | C1, C3, G1, G2, G3, G4 |
+
+| Story | Requirement | Acceptance criterion | Test |
 |---|---|---|---|
-| BG-1 No order left with someone away | F-10, F-12, F-13 | FR-9, FR-11, FR-12 | SRS-F16, F21 to F25 |
-| BG-2 School orders only to trained staff | F-2, F-10, F-11 | FR-3.5, FR-5.1, FR-9.2, FR-10.1 | SRS-F11, F13, F20, F22, F23 |
-| BG-3 Every enquiry owned and followed up | F-4, F-5, F-11 | FR-2, FR-3, FR-10 | SRS-F04 to F11, F20 |
-| BG-4 Monthly results per salesperson | F-6 | FR-4 | SRS-F12, F29 |
-| BG-5 Leave, attendance, roster in one place | F-7, F-8, F-9 | FR-6, FR-7, FR-8 | SRS-F14 to F19 |
-| BG-6 Every change traceable | F-13 | FR-12.2, FR-13.4 | SRS-F25, F27 |
-| Customer history | F-3 | FR-1 | SRS-F01 to F03 |
-| Sign-in and roles | F-1, F-2 | FR-5 | SRS-F13, security table |
-| Notices and languages | F-14, F-15 | FR-13 | SRS-F26, F29 |
+| A1 Record a customer | FR-1.1, FR-1.4; SRS-F01, SRS-N08 | AC-A1.1 | `creates a customer with a name, type and phone` |
+| A1 Record a customer | FR-1.1, FR-1.4; SRS-F01, SRS-N08 | AC-A1.2 | `rejects a customer without a name with 422 naming name` |
+| A1 Record a customer | FR-1.1, FR-1.4; SRS-F01, SRS-N08 | AC-A1.3 | `saves a Bangla customer name unchanged` |
+| A1 Record a customer | FR-1.1, FR-1.4; SRS-F01, SRS-N08 | AC-A1.4 | `refuses customer changes to staff with 403` |
+| A2 Find a customer and see their history | FR-1.2, FR-1.3, FR-13.2; SRS-F02, SRS-F03, SRS-N03 | AC-A2.1 | `finds a customer by a Bangla name` |
+| A2 Find a customer and see their history | FR-1.2, FR-1.3, FR-13.2; SRS-F02, SRS-F03, SRS-N03 | AC-A2.2 | `shows a customer's enquiries and contacts newest first` |
+| A2 Find a customer and see their history | FR-1.2, FR-1.3, FR-13.2; SRS-F02, SRS-F03, SRS-N03 | AC-A2.3 | `logs a contact on the customer history` |
+| A2 Find a customer and see their history | FR-1.2, FR-1.3, FR-13.2; SRS-F02, SRS-F03, SRS-N03 | AC-A2.4 | `pages the customer list` |
+| A3 Record an enquiry with its first follow-up | FR-2.1, FR-3.1; SRS-F04, SRS-F08 | AC-A3.1 | `creates an enquiry owned by me with one pending follow-up` |
+| A3 Record an enquiry with its first follow-up | FR-2.1, FR-3.1; SRS-F04, SRS-F08 | AC-A3.2 | `refuses a first follow-up on a Friday or Saturday` |
+| A3 Record an enquiry with its first follow-up | FR-2.1, FR-3.1; SRS-F04, SRS-F08 | AC-A3.3 | `rejects an enquiry without a customer with 422 naming customer_id` |
+| A3 Record an enquiry with its first follow-up | FR-2.1, FR-3.1; SRS-F04, SRS-F08 | AC-A3.4 | `answers 404 for another salesperson's enquiry` |
+| A4 Move an enquiry through its stages | FR-2.2 to FR-2.4, FR-3.3; SRS-F05, SRS-F06 | AC-A4.1 | `moves a new enquiry to quotation` |
+| A4 Move an enquiry through its stages | FR-2.2 to FR-2.4, FR-3.3; SRS-F05, SRS-F06 | AC-A4.2 | `closes the pending follow-up when an enquiry is won` |
+| A4 Move an enquiry through its stages | FR-2.2 to FR-2.4, FR-3.3; SRS-F05, SRS-F06 | AC-A4.3 | `refuses a lost enquiry without a reason` |
+| A4 Move an enquiry through its stages | FR-2.2 to FR-2.4, FR-3.3; SRS-F05, SRS-F06 | AC-A4.4 | `requires a note when the lost reason is other` |
+| A4 Move an enquiry through its stages | FR-2.2 to FR-2.4, FR-3.3; SRS-F05, SRS-F06 | AC-A4.5 | `refuses won straight from new` |
+| A4 Move an enquiry through its stages | FR-2.2 to FR-2.4, FR-3.3; SRS-F05, SRS-F06 | AC-A4.6 | `keeps won and lost final` |
+| A5 List enquiries with filters | FR-2.5; SRS-F07 | AC-A5.1 | `filters enquiries by stage and sorts by next follow-up` |
+| A5 List enquiries with filters | FR-2.5; SRS-F07 | AC-A5.2 | `lists only a salesperson's own enquiries` |
+| A5 List enquiries with filters | FR-2.5; SRS-F07 | AC-A5.3 | `refuses the owner filter to a salesperson` |
+| B1 Complete a follow-up and set the next one | FR-3.1, FR-3.2; SRS-F09 | AC-B1.1 | `completes a follow-up and creates the next one` |
+| B1 Complete a follow-up and set the next one | FR-3.1, FR-3.2; SRS-F09 | AC-B1.2 | `requires the next follow-up date on an open enquiry` |
+| B1 Complete a follow-up and set the next one | FR-3.1, FR-3.2; SRS-F09 | AC-B1.3 | `refuses a next follow-up on a weekend day` |
+| B2 See follow-ups two working days late | FR-3.4; SRS-F10 | AC-B2.1 | `lists a follow-up due Thursday as late on Monday` |
+| B2 See follow-ups two working days late | FR-3.4; SRS-F10 | AC-B2.2 | `does not count Friday and Saturday as late days` |
+| B2 See follow-ups two working days late | FR-3.4; SRS-F10 | AC-B2.3 | `refuses the late list to a salesperson` |
+| B2 See follow-ups two working days late | FR-3.4; SRS-F10 | AC-B2.4 | `lists a waiting order on the late list` |
+| B3 Read the monthly report | FR-4.1 to FR-4.3; SRS-F12 | AC-B3.1 | `reports won, lost and open enquiries per salesperson` |
+| B3 Read the monthly report | FR-4.1 to FR-4.3; SRS-F12 | AC-B3.2 | `counts a win by its Dhaka month` |
+| B3 Read the monthly report | FR-4.1 to FR-4.3; SRS-F12 | AC-B3.3 | `shows a salesperson only their own report row` |
+| B3 Read the monthly report | FR-4.1 to FR-4.3; SRS-F12 | AC-B3.4 | `rejects an invalid report month` |
+| B3 Read the monthly report | FR-4.1 to FR-4.3; SRS-F12 | AC-B3.5 | `adds unowned and manager enquiries to the team total` |
+| B3 Read the monthly report | FR-4.1 to FR-4.3; SRS-F12 | AC-B3.6 | `prints the monthly report with Bangla names` |
+| C1 Sign in | FR-5.3; SRS security | AC-C1.1 | `signs in with email and password` |
+| C1 Sign in | FR-5.3; SRS security | AC-C1.2 | `answers 401 with one message for any failed sign-in` |
+| C1 Sign in | FR-5.3; SRS security | AC-C1.3 | `refuses sign-in to a deactivated employee` |
+| C1 Sign in | FR-5.3; SRS security | AC-C1.4 | `answers 401 without a valid token` |
+| C1 Sign in | FR-5.3; SRS security | AC-C1.5 | `limits repeated failed sign-ins` |
+| C2 Manage employees | FR-5.1, FR-5.2; SRS-F13 | AC-C2.1 | `creates an employee and stores only a password hash` |
+| C2 Manage employees | FR-5.1, FR-5.2; SRS-F13 | AC-C2.2 | `refuses employee changes to the manager` |
+| C2 Manage employees | FR-5.1, FR-5.2; SRS-F13 | AC-C2.3 | `refuses a duplicate login email` |
+| C2 Manage employees | FR-5.1, FR-5.2; SRS-F13 | AC-C2.4 | `allows the school training flag only for salespeople` |
+| C2 Manage employees | FR-5.1, FR-5.2; SRS-F13 | AC-C2.5 | `refuses to deactivate a salesperson with open enquiries` |
+| C3 Set the open orders cap | SRS-F28; D-1 | AC-C3.1 | `uses the open orders cap set by the owner` |
+| C3 Set the open orders cap | SRS-F28; D-1 | AC-C3.2 | `rejects a cap below 1` |
+| D1 Request leave | FR-6.1, FR-6.2; SRS-F14, SRS-F15 | AC-D1.1 | `counts a Sunday to Thursday request as 5 working days` |
+| D1 Request leave | FR-6.1, FR-6.2; SRS-F14, SRS-F15 | AC-D1.2 | `skips Friday and Saturday when counting leave` |
+| D1 Request leave | FR-6.1, FR-6.2; SRS-F14, SRS-F15 | AC-D1.3 | `refuses leave longer than the balance` |
+| D1 Request leave | FR-6.1, FR-6.2; SRS-F14, SRS-F15 | AC-D1.4 | `refuses leave that crosses a calendar year` |
+| D1 Request leave | FR-6.1, FR-6.2; SRS-F14, SRS-F15 | AC-D1.5 | `refuses leave that overlaps my own leave` |
+| D1 Request leave | FR-6.1, FR-6.2; SRS-F14, SRS-F15 | AC-D1.6 | `refuses leave that starts in the past` |
+| D1 Request leave | FR-6.1, FR-6.2; SRS-F14, SRS-F15 | AC-D1.7 | `notifies the approver of a new leave request` |
+| D1 Request leave | FR-6.1, FR-6.2; SRS-F14, SRS-F15 | AC-D1.8 | `answers 404 for a colleague's leave request` |
+| D2 Approve or refuse leave | FR-6.3, FR-6.7; SRS-F16, D-16 | AC-D2.1 | `approves a leave request and notifies the requester` |
+| D2 Approve or refuse leave | FR-6.3, FR-6.7; SRS-F16, D-16 | AC-D2.2 | `refuses leave approval to staff` |
+| D2 Approve or refuse leave | FR-6.3, FR-6.7; SRS-F16, D-16 | AC-D2.3 | `refuses approving your own leave` |
+| D2 Approve or refuse leave | FR-6.3, FR-6.7; SRS-F16, D-16 | AC-D2.4 | `refuses a leave request without using the balance` |
+| D2 Approve or refuse leave | FR-6.3, FR-6.7; SRS-F16, D-16 | AC-D2.5 | `removes shifts on the days of approved leave` |
+| D2 Approve or refuse leave | FR-6.3, FR-6.7; SRS-F16, D-16 | AC-D2.6 | `refuses approving leave after its last day` |
+| D3 Cancel leave | FR-6.4, FR-12.1; SRS-F17 | AC-D3.1 | `returns the days of cancelled leave to the balance` |
+| D3 Cancel leave | FR-6.4, FR-12.1; SRS-F17 | AC-D3.2 | `refuses cancelling leave after its last day` |
+| D3 Cancel leave | FR-6.4, FR-12.1; SRS-F17 | AC-D3.3 | `returns only the days not taken when leave is cancelled part way` |
+| D3 Cancel leave | FR-6.4, FR-12.1; SRS-F17 | AC-D3.4 | `lets the approver cancel leave` |
+| D4 Only approved leave counts | FR-6.5; BR-5 | AC-D4.1 | `lets a person with pending leave check in and be rostered` |
+| D4 Only approved leave counts | FR-6.5; BR-5 | AC-D4.2 | `keeps a person with refused leave eligible for orders` |
+| D4 Only approved leave counts | FR-6.5; BR-5 | AC-D4.3 | `does not move orders for pending leave` |
+| D5 Print a leave letter | FR-6.6; SRS-F29 | AC-D5.1 | `prints a leave letter with a Bangla name` |
+| D5 Print a leave letter | FR-6.6; SRS-F29 | AC-D5.2 | `prints a letter only for approved leave` |
+| E1 Check in and check out | FR-7.1, FR-7.2; SRS-F18 | AC-E1.1 | `checks in once a day` |
+| E1 Check in and check out | FR-7.1, FR-7.2; SRS-F18 | AC-E1.2 | `refuses a second check-in on the same day` |
+| E1 Check in and check out | FR-7.1, FR-7.2; SRS-F18 | AC-E1.3 | `refuses a check-out without a check-in` |
+| E1 Check in and check out | FR-7.1, FR-7.2; SRS-F18 | AC-E1.4 | `refuses a check-in on a day of approved leave` |
+| E2 Spot a forgotten check-out | FR-7.3; SRS-F18, D-6 | AC-E2.1 | `lists a day without a check-out` |
+| E2 Spot a forgotten check-out | FR-7.3; SRS-F18, D-6 | AC-E2.2 | `does not count yesterday's open check-in as checked in now` |
+| E3 Build the weekly roster | FR-8.1 to FR-8.4; SRS-F19 | AC-E3.1 | `creates a roster entry at the book fair stall` |
+| E3 Build the weekly roster | FR-8.1 to FR-8.4; SRS-F19 | AC-E3.2 | `refuses a roster entry that overlaps another` |
+| E3 Build the weekly roster | FR-8.1 to FR-8.4; SRS-F19 | AC-E3.3 | `allows back-to-back shifts` |
+| E3 Build the weekly roster | FR-8.1 to FR-8.4; SRS-F19 | AC-E3.4 | `refuses a roster entry on a day of approved leave` |
+| E3 Build the weekly roster | FR-8.1 to FR-8.4; SRS-F19 | AC-E3.5 | `requires the roster week to start on a Sunday` |
+| E3 Build the weekly roster | FR-8.1 to FR-8.4; SRS-F19 | AC-E3.6 | `shows staff only their own shifts and refuses roster changes` |
+| E3 Build the weekly roster | FR-8.1 to FR-8.4; SRS-F19 | AC-E3.7 | `removes a roster entry` |
+| F1 Move open orders when leave is approved | FR-9.1, FR-9.5; SRS-F16, SRS-F21, SRS-N06 | AC-F1.1 | `moves a school order only to a colleague trained for school accounts` |
+| F1 Move open orders when leave is approved | FR-9.1, FR-9.5; SRS-F16, SRS-F21, SRS-N06 | AC-F1.2 | `moves open orders to the checked-in colleague with the fewest open orders` |
+| F1 Move open orders when leave is approved | FR-9.1, FR-9.5; SRS-F16, SRS-F21, SRS-N06 | AC-F1.3 | `gives the colleague a notice and a follow-up due the next working day` |
+| F1 Move open orders when leave is approved | FR-9.1, FR-9.5; SRS-F16, SRS-F21, SRS-N06 | AC-F1.4 | `rolls back the approval when moving the orders fails` |
+| F1 Move open orders when leave is approved | FR-9.1, FR-9.5; SRS-F16, SRS-F21, SRS-N06 | AC-F1.5 | `moves only open orders` |
+| F2 Choose the colleague fairly | FR-9.2 to FR-9.4; SRS-F22, D-1, D-4 | AC-F2.1 | `recounts open orders after each move` |
+| F2 Choose the colleague fairly | FR-9.2 to FR-9.4; SRS-F22, D-1, D-4 | AC-F2.2 | `breaks a tie by the earliest check-in` |
+| F2 Choose the colleague fairly | FR-9.2 to FR-9.4; SRS-F22, D-1, D-4 | AC-F2.3 | `sends the order to the manager when every colleague is at the cap` |
+| F2 Choose the colleague fairly | FR-9.2 to FR-9.4; SRS-F22, D-1, D-4 | AC-F2.4 | `skips colleagues on leave, not checked in or checked out` |
+| F2 Choose the colleague fairly | FR-9.2 to FR-9.4; SRS-F22, D-1, D-4 | AC-F2.5 | `keeps the order waiting when the manager is on leave too` |
+| F3 Keep orders waiting when nobody is eligible | FR-11.1; SRS-F22, SRS-F24 | AC-F3.1 | `keeps orders waiting and tells the owner when nobody is checked in` |
+| F3 Keep orders waiting when nobody is eligible | FR-11.1; SRS-F22, SRS-F24 | AC-F3.2 | `keeps a school order waiting when no trained colleague is checked in` |
+| F3 Keep orders waiting when nobody is eligible | FR-11.1; SRS-F22, SRS-F24 | AC-F3.3 | `lists unowned orders for the manager` |
+| F4 Move waiting orders at the next check-in | FR-11.2, FR-11.3; SRS-F23, D-13 | AC-F4.1 | `moves a waiting order at the next eligible check-in` |
+| F4 Move waiting orders at the next check-in | FR-11.2, FR-11.3; SRS-F23, D-13 | AC-F4.2 | `keeps a school order waiting at an untrained check-in` |
+| F4 Move waiting orders at the next check-in | FR-11.2, FR-11.3; SRS-F23, D-13 | AC-F4.3 | `moves waiting orders only up to the cap` |
+| F4 Move waiting orders at the next check-in | FR-11.2, FR-11.3; SRS-F23, D-13 | AC-F4.4 | `moves orders still held by someone on leave at the next check-in` |
+| F5 Route a book fair enquiry to the person at the stall | FR-10.1 to FR-10.3; SRS-F20 | AC-F5.1 | `sends a book fair enquiry to the person at the stall` |
+| F5 Route a book fair enquiry to the person at the stall | FR-10.1 to FR-10.3; SRS-F20 | AC-F5.2 | `does not count a shift's end time as at the stall` |
+| F5 Route a book fair enquiry to the person at the stall | FR-10.1 to FR-10.3; SRS-F20 | AC-F5.3 | `keeps a book fair enquiry waiting when nobody is at the stall` |
+| F5 Route a book fair enquiry to the person at the stall | FR-10.1 to FR-10.3; SRS-F20 | AC-F5.4 | `keeps a school's book fair enquiry for a trained colleague` |
+| F6 Keep the owner history after a cancel | FR-12.1, FR-12.2; SRS-F17, SRS-F25 | AC-F6.1 | `keeps moved orders with the colleague when leave is cancelled` |
+| F6 Keep the owner history after a cancel | FR-12.1, FR-12.2; SRS-F17, SRS-F25 | AC-F6.2 | `shows who held each order and why` |
+| F6 Keep the owner history after a cancel | FR-12.1, FR-12.2; SRS-F17, SRS-F25 | AC-F6.3 | `keeps the owner history append-only` |
+| F7 Change an owner by hand | FR-3.5 to FR-3.7; SRS-F11, D-15 | AC-F7.1 | `gives a waiting order to a chosen salesperson` |
+| F7 Change an owner by hand | FR-3.5 to FR-3.7; SRS-F11, D-15 | AC-F7.2 | `refuses giving a school order to an untrained salesperson` |
+| F7 Change an owner by hand | FR-3.5 to FR-3.7; SRS-F11, D-15 | AC-F7.3 | `refuses an owner change to a salesperson` |
+| G1 Get clear errors | NFR-1, NFR-2; SRS-N01, SRS-N02 | AC-G1.1 | `answers 422 naming every bad field without a stack trace` |
+| G1 Get clear errors | NFR-1, NFR-2; SRS-N01, SRS-N02 | AC-G1.2 | `hides internal errors behind a request id` |
+| G2 See Dhaka time and taka everywhere | NFR-3, NFR-4; SRS-N04, SRS-N05 | AC-G2.1 | `formats taka with the sign and Bangladeshi grouping` |
+| G2 See Dhaka time and taka everywhere | NFR-3, NFR-4; SRS-N04, SRS-N05 | AC-G2.2 | `shows times in Dhaka time` |
+| G2 See Dhaka time and taka everywhere | NFR-3, NFR-4; SRS-N04, SRS-N05 | AC-G2.3 | `judges dates in Dhaka time` |
+| G3 Read my notices | FR-13.1; SRS-F26 | AC-G3.1 | `marks a notice read and updates the unread count` |
+| G3 Read my notices | FR-13.1; SRS-F26 | AC-G3.2 | `answers 404 for someone else's notice` |
+| G4 Use the screens in Bangla, on a phone and with the keyboard | FR-13.3, NFR-8; SRS-N09, SRS-F29 | AC-G4.1 | `switches the main labels to Bangla` |
+| G4 Use the screens in Bangla, on a phone and with the keyboard | FR-13.3, NFR-8; SRS-N09, SRS-F29 | AC-G4.2 | `fits the enquiry list on a phone` |
+| G4 Use the screens in Bangla, on a phone and with the keyboard | FR-13.3, NFR-8; SRS-N09, SRS-F29 | AC-G4.3 | `signs in and opens follow-ups with the keyboard only` |
+| G4 Use the screens in Bangla, on a phone and with the keyboard | FR-13.3, NFR-8; SRS-N09, SRS-F29 | AC-G4.4 | `hides CRM screens from staff` |
+| G5 Keep a history of key changes | FR-13.4; SRS-F27 | AC-G5.1 | `records key changes in the history` |
+| G5 Keep a history of key changes | FR-13.4; SRS-F27 | AC-G5.2 | `keeps passwords and personal data out of the logs` |
