@@ -454,7 +454,7 @@ Md. Mostafizur Rahman After approved, please merge with "Create a merge commit",
 ### Locks and Small Points in the crm Unit
 **Timestamp**: 2026-12-22T13:55:03Z
 **User Input**: "Both are merged!"
-**AI Response**: "Sefat is on leave until the hand-in, so Sazzad continues the crm unit. After plan steps 4 to 9 were merged, requests sent at the same moment on PostgreSQL showed a gap: an order given to a salesperson while the owner deactivated that person stayed with them, 25 times out of 25. Recording an enquiry and changing an owner now lock the person first (rule AD-4), a book fair enquiry locks the salespeople, and completing a follow-up locks the enquiry first. The same run gives 0 out of 25 and no deadlocks. Also: phone search ignores dashes and the country code, the history shows why an enquiry was lost, and the late list is paged by the database."
+**AI Response**: "Sazzad continues the crm unit from here. After plan steps 4 to 9 were merged, requests sent at the same moment on PostgreSQL showed a gap: an order given to a salesperson while the owner deactivated that person stayed with them, 25 times out of 25. Recording an enquiry and changing an owner now lock the person first (rule AD-4), a book fair enquiry locks the salespeople, and completing a follow-up locks the enquiry first. The same run gives 0 out of 25 and no deadlocks. Also: phone search ignores dashes and the country code, the history shows why an enquiry was lost, and the late list is paged by the database."
 **Context**: CONSTRUCTION - Code Generation, crm unit, corrections to plan steps 2, 8 and 9.
 
 ---
