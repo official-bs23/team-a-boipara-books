@@ -1,0 +1,114 @@
+import { Inject, Injectable } from '@nestjs/common';
+import { and, eq, sql } from 'drizzle-orm';
+import { AuditService } from '../audit/audit.service';
+import { Clock } from '../common/clock';
+import { Ctx } from '../common/context';
+import { AppError, conflict, invalid, onViolation } from '../common/errors';
+import { countWorkingDays } from '../common/working-days';
+import { DATABASE, Db, inTransaction, Tx } from '../database/database';
+import { employees, leaveRequests } from '../database/schema';
+import { NotificationsService } from '../notifications/notifications.service';
+import { CreateLeaveDto } from './leave.dto';
+import { firstApproverRole, checkRequest, LeaveDates, LeaveUse, remainingDays, yearOf } from './leave.rules';
+
+type LeaveRow = typeof leaveRequests.$inferSelect;
+type EmployeeRow = typeof employees.$inferSelect;
+
+/** What the API answers. The name saves the approver's screen a second request. */
+export function leaveJson(row: LeaveRow, employeeName: string) {
+  return {
+    id: row.id,
+    employee: { id: row.employeeId, name: employeeName },
+    start_on: row.startOn,
+    end_on: row.endOn,
+    days: row.days,
+    days_taken: row.daysTaken,
+    reason: row.reason,
+    status: row.status,
+    decided_by: row.decidedBy,
+    decided_at: row.decidedAt,
+    note: row.note,
+    created_at: row.createdAt,
+  };
+}
+
+export type LeaveJson = ReturnType<typeof leaveJson>;
+
+/** What goes in the history: no reason and no note, because they are personal. */
+const auditValues = (row: LeaveRow) => ({
+  status: row.status,
+  start_on: row.startOn,
+  end_on: row.endOn,
+  days: row.days,
+});
+
+const overlap = onViolation('ex_leave_requests_overlap', conflict('LEAVE_OVERLAP'));
+
+@Injectable()
+export class LeaveService {
+  constructor(
+    @Inject(DATABASE) private readonly db: Db,
+    private readonly clock: Clock,
+    private readonly audit: AuditService,
+    private readonly notices: NotificationsService,
+  ) {}
+
+  /** Saves a pending request and tells the approver. The person's row is locked, so two requests cannot share days. */
+  async request(ctx: Ctx, dto: CreateLeaveDto): Promise<LeaveJson> {
+    const dates = { startOn: dto.start_on, endOn: dto.end_on };
+    return inTransaction(this.db, async (tx) => {
+      const [employee] = await tx.select().from(employees).where(eq(employees.id, ctx.employeeId)).for('update');
+      await this.checkDates(tx, employee, dates);
+      const [row] = await tx
+        .insert(leaveRequests)
+        .values({
+          ...dates,
+          employeeId: employee.id,
+          days: countWorkingDays(dates.startOn, dates.endOn),
+          reason: dto.reason,
+          createdAt: this.clock.now(),
+        })
+        .returning()
+        .catch(overlap);
+      await this.tellApprover(tx, employee, row);
+      await this.audit.record(tx, {
+        actorId: ctx.employeeId,
+        entity: 'leave_request',
+        entityId: row.id,
+        action: 'created',
+        after: auditValues(row),
+      });
+      return leaveJson(row, employee.name);
+    });
+  }
+
+  private async checkDates(tx: Tx, employee: EmployeeRow, dates: LeaveDates): Promise<void> {
+    const requests = await this.requestsOfYear(tx, employee.id, yearOf(dates.startOn));
+    const check = checkRequest(dates, this.clock.today(), remainingDays(employee.yearlyLeaveDays, requests));
+    if (check.ok) return;
+    if (check.code === 'LEAVE_EXCEEDS_BALANCE') throw new AppError(422, check.code, check.field);
+    throw invalid({ field: check.field, code: check.code });
+  }
+
+  private async tellApprover(tx: Tx, employee: EmployeeRow, leave: LeaveRow): Promise<void> {
+    const approvers = await tx
+      .select({ id: employees.id })
+      .from(employees)
+      .where(and(eq(employees.role, firstApproverRole(employee.role)), eq(employees.active, true)));
+    for (const { id: recipientId } of approvers) {
+      await this.notices.notify(tx, {
+        recipientId,
+        kind: 'leave_requested',
+        payload: { leave_id: leave.id, start_on: leave.startOn, end_on: leave.endOn, days: leave.days },
+      });
+    }
+  }
+
+  /** Leave never crosses a year, so the first day says which balance it uses. */
+  private requestsOfYear(db: Db | Tx, employeeId: string, year: number): Promise<LeaveUse[]> {
+    return db
+      .select({ status: leaveRequests.status, days: leaveRequests.days, daysTaken: leaveRequests.daysTaken })
+      .from(leaveRequests)
+      .where(and(eq(leaveRequests.employeeId, employeeId), sql`extract(year from ${leaveRequests.startOn}) = ${year}`));
+  }
+}

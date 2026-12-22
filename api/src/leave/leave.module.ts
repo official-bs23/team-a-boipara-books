@@ -1,4 +1,7 @@
 import { Module } from '@nestjs/common';
+import { LeaveService } from './leave.service';
 
-@Module({})
+@Module({
+  providers: [LeaveService],
+})
 export class LeaveModule {}

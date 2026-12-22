@@ -1,4 +1,5 @@
 import { addDays, Day } from '../common/clock';
+import { Role } from '../common/context';
 import { FieldErrorCode } from '../common/messages';
 import { countWorkingDays } from '../common/working-days';
 import { LeaveStatus } from '../database/schema';
@@ -52,6 +53,11 @@ export function daysTaken({ status, startOn, endOn }: LeaveDates & { status: Lea
   if (status !== 'approved') return 0;
   const yesterday = addDays(today, -1);
   return countWorkingDays(startOn, endOn < yesterday ? endOn : yesterday);
+}
+
+/** Who is told of a new request: the owner for the manager's leave, the manager for everyone else's. */
+export function firstApproverRole(requester: Role): Role {
+  return requester === 'manager' ? 'owner' : 'manager';
 }
 
 export function yearOf(day: Day): number {

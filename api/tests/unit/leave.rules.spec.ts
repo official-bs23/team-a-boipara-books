@@ -4,6 +4,7 @@ import { countWorkingDays } from '../../src/common/working-days';
 import { LEAVE_STATUSES } from '../../src/database/schema';
 import {
   approvedDays,
+  firstApproverRole,
   checkRequest,
   daysTaken,
   LeaveUse,
@@ -64,6 +65,11 @@ describe('days taken when leave is cancelled', () => {
     expect(daysTaken({ ...week, status: 'approved' }, '2026-12-20')).toBe(0);
     expect(daysTaken({ ...week, status: 'pending' }, '2026-12-22')).toBe(0);
   });
+});
+
+it("sends the manager's request to the owner and everyone else's to the manager", () => {
+  expect(firstApproverRole('manager')).toBe('owner');
+  expect([firstApproverRole('salesperson'), firstApproverRole('staff')]).toEqual(['manager', 'manager']);
 });
 
 describe('leave properties', () => {
