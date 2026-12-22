@@ -1,0 +1,2 @@
+# Reviewed false positive (gitleaks): a SHA-256 file hash written by the BMAD installer, not a secret.
+0fc323d3776cd91d8848a0dbb24119f2975bb949:_bmad/_config/files-manifest.csv:generic-api-key:48
