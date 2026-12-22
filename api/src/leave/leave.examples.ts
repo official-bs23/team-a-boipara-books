@@ -19,6 +19,28 @@ export const LEAVE_EXAMPLE = {
   created_at: EXAMPLE_TIME,
 };
 
+const DECISION = { decided_by: exampleId(2), decided_at: EXAMPLE_TIME };
+
+export const REFUSED_LEAVE_EXAMPLE = { ...LEAVE_EXAMPLE, ...DECISION, status: 'refused', note: 'Book fair week' };
+
+const ORDER = { enquiry_id: exampleId(31), title: '300 class-six textbooks', customer_name: 'Motijheel Ideal School' };
+
+export const APPROVAL_EXAMPLE = {
+  leave: { ...LEAVE_EXAMPLE, ...DECISION, status: 'approved' },
+  moved: [{ ...ORDER, to_name: 'Rahim Mia' }],
+  waiting: [],
+  removed_shifts: [
+    {
+      id: exampleId(72),
+      employee: LEAVE_EXAMPLE.employee,
+      date: '2026-12-28',
+      start_time: '10:00',
+      end_time: '14:00',
+      place: 'shop',
+    },
+  ],
+};
+
 export const BALANCE_EXAMPLE = {
   employee_id: exampleId(4),
   year: 2026,

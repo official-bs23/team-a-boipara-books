@@ -24,6 +24,15 @@ export class CreateLeaveDto {
   reason!: string;
 }
 
+export class DecideLeaveDto {
+  @ApiPropertyOptional({ description: 'For the person who asked.', example: 'Book fair week', maxLength: 500 })
+  @IsOptional()
+  @NormalizeText()
+  @IsString()
+  @MaxLength(500)
+  note?: string;
+}
+
 export class LeaveQuery extends PageQuery {
   @ApiPropertyOptional({ enum: LEAVE_STATUSES, example: 'pending' })
   @IsOptional()

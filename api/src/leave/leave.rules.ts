@@ -1,6 +1,6 @@
 import { addDays, Day } from '../common/clock';
 import { Role } from '../common/context';
-import { FieldErrorCode } from '../common/messages';
+import { ErrorCode, FieldErrorCode } from '../common/messages';
 import { countWorkingDays } from '../common/working-days';
 import { LeaveStatus } from '../database/schema';
 
@@ -46,6 +46,21 @@ export function checkRequest({ startOn, endOn }: LeaveDates, today: Day, remaini
   if (days === 0) return { ok: false, code: 'NO_WORKING_DAY', field: 'end_on' };
   if (days > remaining) return { ok: false, code: 'LEAVE_EXCEEDS_BALANCE', field: 'end_on' };
   return { ok: true };
+}
+
+/** Whether this role may approve or refuse the requester's leave. Nobody decides their own; the caller checks that. */
+export function mayDecide(decider: Role, requester: Role): boolean {
+  if (decider === 'owner') return true;
+  return decider === 'manager' && (requester === 'salesperson' || requester === 'staff');
+}
+
+/**
+ * Why pending leave cannot be approved today, or null when it can. `left` is the yearly days minus the approved
+ * ones only, because the request itself is among the pending ones.
+ */
+export function approvalProblem(leave: { endOn: Day; days: number }, today: Day, left: number): ErrorCode | null {
+  if (leave.endOn < today) return 'LEAVE_ENDED';
+  return leave.days > left ? 'LEAVE_EXCEEDS_BALANCE' : null;
 }
 
 /** Working days already used when leave is cancelled today. Only approved leave uses days; today is given back. */
