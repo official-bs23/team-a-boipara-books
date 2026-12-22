@@ -287,6 +287,14 @@ Tarpor PR din."
 
 ---
 
+### Code Generation, Leave Requests
+**Timestamp**: 2026-12-22T10:05:57Z
+**User Input**: "shuro koro,,new bracnch create kore korba kintu"
+**AI Response**: "On the branch feat/hr-leave, from the approved plan, steps 1 to 3: the leave rules with unit and property-based tests, and the endpoints to ask for leave, read one request, list requests and read the balance, with API tests for every criterion of story D1. The API document is exported again. Approve, refuse and cancel are the next steps."
+**Context**: CONSTRUCTION - Code Generation, hr unit, plan steps 1 to 3.
+
+---
+
 ### Four New Rules from Sazzad
 **Timestamp**: 2026-12-22T10:40:00Z
 **User Input**: "Aro 3 ta rule add korlam, consider these:
