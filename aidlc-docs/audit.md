@@ -190,3 +190,19 @@ FYI: I want to deliver the best output than other teams, so be careful and use y
 **Context**: INCEPTION - Workflow Planning, Application Design Step 6 and Units Generation Step 9 gates.
 
 ---
+
+## Workflow Planning, Design Plan and Unit Plan - Approval Response
+**Timestamp**: 2026-12-22T05:49:53Z
+**User Input**: "approve"
+**AI Response**: "Execution plan approved. The 10 design answers and 6 unit answers are confirmed as recommended; none is ambiguous."
+**Context**: INCEPTION - Workflow Planning gate passed; Application Design and Units Generation may be written.
+
+---
+
+## Application Design, Units and Code Plans - Approval Prompt
+**Timestamp**: 2026-12-22T05:53:26Z
+**User Input**: "(awaiting)"
+**AI Response**: "Wrote the application design with the bmad-agent-architect definition and the bmad-architecture guidance on rules between units: architecture with the request-flow sequence diagram, data model, components, methods, services, dependencies, screens and look; three unit documents; and one code generation plan per unit (core, crm, hr, web) in aidlc-docs/construction/plans/. The three Mermaid diagrams were rendered without errors, the colour contrasts were calculated, and the roster exclusion constraint was tried on PGlite. The SRS now names the refresh cookie and the PGlite version difference. To save time the design, the units and the code plans are presented at one gate. No application code is written before the team lead approves."
+**Context**: INCEPTION - Application Design Step 11, Units Generation Step 16; CONSTRUCTION - Code Generation Part 1 Step 6.
+
+---
