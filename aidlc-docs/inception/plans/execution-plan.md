@@ -86,7 +86,7 @@ Text alternative: Workspace Detection, Requirements Analysis and User Stories ar
 
 ### CONSTRUCTION PHASE
 - [x] Functional Design - SKIP
-  - **Rationale**: The business rules are already specified to test level: SRS-F01 to SRS-F29, decisions D-1 to D-17, and 139 acceptance criteria with passing and failing values.
+  - **Rationale**: The business rules are already specified to test level: SRS-F01 to SRS-F29, decisions D-1 to D-19, and 139 acceptance criteria with passing and failing values.
 - [x] NFR Requirements - SKIP
   - **Rationale**: The stack and the NFRs are decided and recorded (NFR-1 to NFR-11, SRS-N01 to SRS-N12, security and access control).
 - [x] NFR Design - SKIP
