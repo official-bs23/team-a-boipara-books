@@ -43,10 +43,10 @@ Base path `/api/v1`. Full details are in the OpenAPI file. "Own" means a record 
 | `GET /settings`, `PATCH /settings` | core | owner | 200 | 403, 422 |
 | `GET /enquiries/unowned` | core | manager, owner | 200 | 403 |
 | `GET /customers`, `POST /customers`, `GET /customers/{id}`, `PATCH /customers/{id}`, `POST /customers/{id}/contacts` | crm | salesperson, manager, owner | 200, 201 | 403, 404, 422 |
-| `GET /enquiries`, `POST /enquiries`, `GET /enquiries/{id}`, `GET /enquiries/{id}/history` | crm | salesperson (own), manager, owner | 200, 201 | 403, 404, 422 |
+| `GET /enquiries`, `POST /enquiries`, `GET /enquiries/{id}`, `GET /enquiries/{id}/history` | crm | salesperson (own), manager, owner | 200, 201 | 403, 404, 409 `OWNER_NOT_ELIGIBLE`, 422 |
 | `PATCH /enquiries/{id}/stage` | crm | salesperson (own), manager, owner | 200 | 404, 409 `INVALID_STAGE_CHANGE`, 422 |
-| `PATCH /enquiries/{id}/owner` | crm | manager, owner | 200 | 403, 404, 409 `OWNER_NOT_ELIGIBLE` |
-| `GET /follow-ups`, `POST /follow-ups/{id}/complete` | crm | salesperson (own), manager, owner | 200 | 404, 422 `NOT_A_WORKING_DAY` |
+| `PATCH /enquiries/{id}/owner` | crm | manager, owner | 200 | 403, 404, 409 `OWNER_NOT_ELIGIBLE`, `ENQUIRY_CLOSED` |
+| `GET /follow-ups`, `POST /follow-ups/{id}/complete` | crm | salesperson (own), manager, owner | 200 | 404, 409 `FOLLOW_UP_CLOSED`, 422 `NOT_A_WORKING_DAY` |
 | `GET /follow-ups/late` | crm | manager, owner | 200 | 403 |
 | `GET /reports/enquiries?month=` | crm | manager, owner, salesperson (own row) | 200 | 403, 422 |
 | `GET /notifications`, `GET /notifications/unread-count`, `POST /notifications/{id}/read` | crm | all (own) | 200, 204 | 404 |

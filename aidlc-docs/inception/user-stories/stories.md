@@ -2,7 +2,7 @@
 
 BMAD agent: PM
 
-31 stories in 7 epics with 139 acceptance criteria, each written as Given / When / Then. Every criterion has an ID, the exact name its test will carry, and a QA checkpoint in `qa-checkpoints.md`. Criteria marked (browser) are also checked by Playwright in `e2e/`. Dates in the examples are in Dhaka time; 17 December 2026 is a Thursday.
+31 stories in 7 epics with 145 acceptance criteria, each written as Given / When / Then. Every criterion has an ID, the exact name its test will carry, and a QA checkpoint in `qa-checkpoints.md`. Criteria marked (browser) are also checked by Playwright in `e2e/`. Dates in the examples are in Dhaka time; 17 December 2026 is a Thursday.
 
 Priorities (MoSCoW): Must serves a brief requirement or a common rule; Should is a helper. If time runs short, cut Should stories in this order: C3, E2, D5, G4 (Bangla labels only), never below the common rules. The unit shows who builds it: core (Sazzad), crm (Sefat), hr (Mostafiz), web (Sharif).
 
@@ -55,6 +55,10 @@ Acceptance criteria:
 - **AC-A3.2** Given a first follow-up date on Friday 25 December, when I record the enquiry, then it is refused with 422 NOT_A_WORKING_DAY naming first_follow_up_on. Test: `refuses a first follow-up on a Friday or Saturday`
 - **AC-A3.3** Given no customer_id, when I record an enquiry, then it is refused with 422 naming customer_id. Test: `rejects an enquiry without a customer with 422 naming customer_id`
 - **AC-A3.4** Given an enquiry owned by another salesperson, when I open it by its id, then the answer is 404. Test: `answers 404 for another salesperson's enquiry`
+- **AC-A3.5** Given I am signed in as the manager, when I record a non-book-fair enquiry with owner_id set to Rahim (an eligible salesperson), then Rahim owns it, gets an order_moved notice, and the owner history records reason created. Test: `lets the manager create an enquiry for a chosen salesperson`
+- **AC-A3.6** Given I am signed in as the manager or owner, when I record a non-book-fair enquiry without owner_id, then it is refused with 422 naming owner_id. Test: `requires owner_id when a manager or owner creates an enquiry`
+- **AC-A3.7** Given I am signed in as the manager, when I record a school enquiry with owner_id set to an untrained, inactive or on-leave salesperson, then it is refused with 409 OWNER_NOT_ELIGIBLE. Test: `refuses creating an enquiry for an ineligible salesperson`
+- **AC-A3.8** Given I am signed in as a salesperson, when I record an enquiry with owner_id, then it is refused with 403. Test: `refuses owner_id from a salesperson creating an enquiry`
 
 ### Story A4: Move an enquiry through its stages
 
@@ -105,6 +109,7 @@ Acceptance criteria:
 - **AC-B1.1** (browser) Given a pending follow-up on an open enquiry, when I complete it with outcome "Sent price list" and next follow-up Monday 28 December, then it is done and a new pending follow-up on 28 December exists. Test: `completes a follow-up and creates the next one`
 - **AC-B1.2** Given a pending follow-up on an open enquiry, when I complete it without a next follow-up date, then it is refused with 422 naming next_follow_up_on. Test: `requires the next follow-up date on an open enquiry`
 - **AC-B1.3** Given a pending follow-up, when I set the next follow-up on Saturday 26 December, then it is refused with 422 NOT_A_WORKING_DAY. Test: `refuses a next follow-up on a weekend day`
+- **AC-B1.4** Given a follow-up that is already done, moved or closed, when I try to complete it again, then it is refused with 409 FOLLOW_UP_CLOSED (and another salesperson's follow-up answers 404 first). Test: `refuses completing a follow-up that is already closed`
 
 ### Story B2: See follow-ups two working days late
 
@@ -455,6 +460,7 @@ Acceptance criteria:
 - **AC-F7.1** Given a waiting school order, when I give it to Rahim, who is trained, then Rahim owns it with its follow-up date unchanged, gets a notice, and the history shows reason manual. Test: `gives a waiting order to a chosen salesperson`
 - **AC-F7.2** Given a school's order, when I give it to Tanvir, who is not trained, then it is refused with 409 OWNER_NOT_ELIGIBLE. Test: `refuses giving a school order to an untrained salesperson`
 - **AC-F7.3** Given I am a salesperson, when I try to change an owner, then it is refused with 403. Test: `refuses an owner change to a salesperson`
+- **AC-F7.4** Given a won or lost enquiry, when I try to change its owner by hand, then it is refused with 409 ENQUIRY_CLOSED. Test: `refuses changing the owner of a closed enquiry`
 
 ## Epic G: Platform: access, errors, time, money, language, notices
 

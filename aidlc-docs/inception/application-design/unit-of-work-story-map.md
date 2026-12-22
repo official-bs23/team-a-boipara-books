@@ -8,10 +8,10 @@ Every story has one unit that is responsible for it. The web unit builds the scr
 |---|---|---|---|---|
 | A1 Record a customer | crm | Sefat | 4 | Customers |
 | A2 Find a customer and see their history | crm | Sefat | 4 | Customers, Customer |
-| A3 Record an enquiry with its first follow-up | crm | Sefat | 4 | New enquiry |
+| A3 Record an enquiry with its first follow-up | crm | Sefat | 8 | New enquiry |
 | A4 Move an enquiry through its stages | crm | Sefat | 6 | Enquiry |
 | A5 List enquiries with filters | crm | Sefat | 3 | Enquiries |
-| B1 Complete a follow-up and set the next one | crm | Sefat | 3 | Enquiry, Today |
+| B1 Complete a follow-up and set the next one | crm | Sefat | 4 | Enquiry, Today |
 | B2 See follow-ups two working days late | crm | Sefat | 4 | Late and unowned |
 | B3 Read the monthly report | crm | Sefat | 6 | Monthly report |
 | C1 Sign in | core | Sazzad | 5 | Sign in |
@@ -31,7 +31,7 @@ Every story has one unit that is responsible for it. The web unit builds the scr
 | F4 Move waiting orders at the next check-in | core | Sazzad | 4 | Today |
 | F5 Route a book fair enquiry to the person at the stall | hr | Mostafiz | 6 | New enquiry |
 | F6 Keep the owner history after a cancel | core | Sazzad | 3 | Enquiry |
-| F7 Change an owner by hand | crm | Sefat | 3 | Enquiry, Late and unowned |
+| F7 Change an owner by hand | crm | Sefat | 4 | Enquiry, Late and unowned |
 | G1 Get clear errors | core | Sazzad | 2 | Every form |
 | G2 See Dhaka time and taka everywhere | core | Sazzad | 3 | Every screen |
 | G3 Read my notices | crm | Sefat | 2 | Notices |

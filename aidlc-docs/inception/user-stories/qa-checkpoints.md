@@ -145,3 +145,9 @@ One checkpoint per acceptance criterion, with a value that passes and a value th
 | QA-137 | F5 (AC-F5.5) | Tanvir owns it | owner Tanvir | owner Rahim fails | `gives a book fair enquiry to the person at the stall with the fewest open orders` |
 | QA-138 | F5 (AC-F5.6) | It waits without an owner and the owner gets a notice | waiting, notice | owner Rahim or the manager fails | `keeps a book fair enquiry waiting when the person at the stall is at the cap` |
 | QA-139 | E1 (AC-E1.7) | I see only my own | own rows only | a colleague's row in either list fails | `lists only their own leave and attendance for staff and salespeople` |
+| QA-140 | A3 (AC-A3.5) | Rahim owns it, gets an order_moved notice, and the owner history has reason created | owner Rahim, notice, reason created | manager as owner or missing notice fails | `lets the manager create an enquiry for a chosen salesperson` |
+| QA-141 | A3 (AC-A3.6) | It is refused with 422 naming owner_id | with owner_id: 201 | without owner_id: 422 naming owner_id | `requires owner_id when a manager or owner creates an enquiry` |
+| QA-142 | A3 (AC-A3.7) | It is refused with 409 OWNER_NOT_ELIGIBLE | eligible salesperson: 201 | untrained, inactive or on-leave: 409 OWNER_NOT_ELIGIBLE | `refuses creating an enquiry for an ineligible salesperson` |
+| QA-143 | A3 (AC-A3.8) | It is refused with 403 | without owner_id: 201 | salesperson sending owner_id: 403 | `refuses owner_id from a salesperson creating an enquiry` |
+| QA-144 | B1 (AC-B1.4) | It is refused with 409 FOLLOW_UP_CLOSED (other's answers 404 first) | pending: 200 | already done/moved/closed: 409 FOLLOW_UP_CLOSED; other's: 404 | `refuses completing a follow-up that is already closed` |
+| QA-145 | F7 (AC-F7.4) | It is refused with 409 ENQUIRY_CLOSED | open or waiting: 200 | won or lost: 409 ENQUIRY_CLOSED | `refuses changing the owner of a closed enquiry` |

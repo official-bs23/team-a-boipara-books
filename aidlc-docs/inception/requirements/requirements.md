@@ -21,7 +21,7 @@ Numbers in brackets are the brief's requirement numbers. "Q" refers to the answe
 - FR-1.4 Salespeople, the manager and the owner see and edit customers; staff have no CRM access (Q21).
 
 ### FR-2 Enquiries and stages [2]
-- FR-2.1 An enquiry belongs to one customer, has a title, an estimated value in taka, a source (shop, phone, online, book fair stall), an owner and a stage.
+- FR-2.1 An enquiry belongs to one customer, has a title, an estimated value in taka, a source (shop, phone, online, book fair stall), an owner and a stage. A salesperson owns the non-book-fair enquiry they create; when the manager or owner creates one, they select an eligible salesperson (subject to FR-3.5, without the cap), who gets an in-app notice and a history entry with reason created.
 - FR-2.2 Stages are new, quotation, won and lost. Allowed changes: new to quotation, quotation to won, new or quotation to lost. Won and lost are final (Q2).
 - FR-2.3 Moving to quotation requires an estimated value above zero; the value can be given or corrected in the same action.
 - FR-2.4 Moving to lost requires a reason from a fixed list (price, bought elsewhere, no response, item not available, other); a note is required when the reason is other (Q3).
@@ -29,11 +29,11 @@ Numbers in brackets are the brief's requirement numbers. "Q" refers to the answe
 
 ### FR-3 Owner and follow-ups [3]
 - FR-3.1 Every open enquiry (new or quotation) has exactly one pending follow-up with a due date on a working day, and exactly one owner unless it is waiting for one under FR-11 (Q1, Q5). A waiting enquiry keeps its pending follow-up, so it still appears on the late list.
-- FR-3.2 Completing a follow-up records an outcome note and, while the enquiry stays open, sets the next follow-up date in the same action.
+- FR-3.2 Completing a pending follow-up records an outcome note and, while the enquiry stays open, sets the next follow-up date in the same action. Completing a follow-up that is already done, moved or closed is refused (another salesperson's follow-up answers 404 first).
 - FR-3.3 Winning or losing an enquiry closes its pending follow-up.
 - FR-3.4 The manager sees a list of pending follow-ups that are at least 2 working days late in Dhaka time (Friday and Saturday not counted). A follow-up due Thursday 17 December is listed from Monday 21 December (Q6).
 - FR-3.5 Only an active salesperson can own an enquiry; a salesperson on approved leave today cannot receive one; a school enquiry moves only to a salesperson trained for school accounts (Q9).
-- FR-3.6 The manager or owner can change an owner by hand, subject to FR-3.5; every change is kept in the owner history (Q15). The pending follow-up goes to the new owner with the same due date, and the new owner gets a notice. The cap does not stop a change by hand.
+- FR-3.6 The manager or owner can change the owner of an open or waiting enquiry by hand, subject to FR-3.5; changing the owner of a won or lost enquiry is refused. Every change is kept in the owner history (Q15). The pending follow-up goes to the new owner with the same due date, and the new owner gets a notice. The cap does not stop a change by hand.
 - FR-3.7 The manager is the one exception to FR-3.5: the manager holds enquiries that arrive because everyone eligible is at the cap (FR-9.4), school enquiries included, and passes them on by hand.
 
 ### FR-4 Monthly report [4]
