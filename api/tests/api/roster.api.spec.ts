@@ -1,11 +1,12 @@
 import { and, eq } from 'drizzle-orm';
 import { auditEvents, rosterEntries } from '../../src/database/schema';
-import { createEmployee, createShift, Person } from '../support/builders';
+import { createEmployee, createLeave, createShift, Person } from '../support/builders';
 import { createTestApp, TestApp } from '../support/test-app';
 
 /** The clock stands at Tuesday 22 December 2026. The week under test starts on Sunday 27 December. */
 describe('the weekly roster', () => {
   const SUNDAY = '2026-12-27';
+  const UNKNOWN_ID = '0194f000-0000-7000-8000-000000000000';
   let t: TestApp;
   let owner: Person;
   let manager: Person;
@@ -68,6 +69,28 @@ describe('the weekly roster', () => {
       expect(JSON.stringify(event)).not.toContain('রহিম');
     });
 
+    it('refuses a roster entry that overlaps another', async () => {
+      await add(shift(rahim, SUNDAY));
+      expect(refusal(await add(shift(rahim, SUNDAY, '13:00', '17:00')))).toEqual([409, 'ROSTER_OVERLAP']);
+      expect(refusal(await add(shift(rahim, SUNDAY)))).toEqual([409, 'ROSTER_OVERLAP']);
+      expect((await add(shift(nusrat, SUNDAY, '13:00', '17:00'))).status).toBe(201);
+      expect((await open()).body.entries).toHaveLength(2);
+    });
+
+    it('allows back-to-back shifts', async () => {
+      await add(shift(rahim, SUNDAY));
+      expect((await add(shift(rahim, SUNDAY, '14:00', '18:00'))).status).toBe(201);
+      expect((await add(shift(rahim, SUNDAY, '08:00', '10:00'))).status).toBe(201);
+    });
+
+    it('refuses a roster entry on a day of approved leave', async () => {
+      await createLeave(t, nusrat, '2026-12-28', '2026-12-28');
+      await createLeave(t, nusrat, '2026-12-30', '2026-12-30', 'pending');
+      expect(refusal(await add(shift(nusrat, '2026-12-28')))).toEqual([409, 'ON_LEAVE']);
+      const others = [shift(nusrat, SUNDAY), shift(nusrat, '2026-12-29'), shift(nusrat, '2026-12-30')];
+      for (const body of [...others, shift(rahim, '2026-12-28')]) expect((await add(body)).status).toBe(201);
+    });
+
     it('requires the roster week to start on a Sunday', async () => {
       expect((await open()).status).toBe(200);
       const refused = async (query: string) => refusal(await open(manager, query));
@@ -89,6 +112,48 @@ describe('the weekly roster', () => {
         '2026-12-27 09:00',
         '2027-01-02 20:00',
       ]);
+    });
+
+    it('refuses a roster entry for an unknown or deactivated employee', async () => {
+      const left = await createEmployee(t, 'staff', { active: false });
+      for (const person of [left, { id: UNKNOWN_ID }, { id: 'rahim' }]) {
+        const refused = await add(shift(person, SUNDAY));
+        expect(refusal(refused)).toEqual([422, 'VALIDATION_FAILED', 'employee_id INVALID']);
+      }
+      expect((await add(shift(rahim, SUNDAY))).status).toBe(201);
+    });
+
+    it('refuses a shift that ends before it starts or is not in 30-minute steps', async () => {
+      const refused = async (start: string, end: string) => refusal(await add(shift(rahim, SUNDAY, start, end)));
+      expect(await refused('14:00', '10:00')).toEqual([422, 'VALIDATION_FAILED', 'end_time BEFORE_START']);
+      expect(await refused('10:00', '10:00')).toEqual([422, 'VALIDATION_FAILED', 'end_time BEFORE_START']);
+      expect(await refused('10:15', '14:00')).toEqual([422, 'VALIDATION_FAILED', 'start_time INVALID']);
+      expect(await refused('10:00', '14:10')).toEqual([422, 'VALIDATION_FAILED', 'end_time INVALID']);
+      expect((await add(shift(rahim, SUNDAY, '10:30', '11:00'))).status).toBe(201);
+    });
+
+    it('names every field that is missing or not allowed', async () => {
+      expect(refusal(await add({ place: 'warehouse' }))).toEqual([
+        422,
+        'VALIDATION_FAILED',
+        'employee_id REQUIRED',
+        'date REQUIRED',
+        'start_time REQUIRED',
+        'end_time REQUIRED',
+        'place NOT_ALLOWED',
+      ]);
+    });
+
+    it('refuses a shift on a past date', async () => {
+      expect(refusal(await add(shift(rahim, '2026-12-21')))).toEqual([422, 'VALIDATION_FAILED', 'date IN_THE_PAST']);
+      expect((await add(shift(rahim, '2026-12-22'))).status).toBe(201);
+    });
+
+    it('judges a past date by the date in Dhaka', async () => {
+      t.clock.set('2026-12-22T19:00:00Z');
+      const answers = [await add(shift(rahim, '2026-12-22')), await add(shift(rahim, '2026-12-23'))];
+      t.clock.set('2026-12-22T11:00:00+06:00');
+      expect(answers.map((res) => res.status)).toEqual([422, 201]);
     });
   });
 });
