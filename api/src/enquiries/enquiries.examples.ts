@@ -32,3 +32,20 @@ export const CHANGE_STAGE_EXAMPLE = {
   stage: 'quotation',
   estimated_value: 120_000,
 };
+
+export const CHANGE_OWNER_EXAMPLE = {
+  owner_id: exampleId(3),
+};
+
+export const ENQUIRY_HISTORY_EXAMPLE = {
+  data: [
+    {
+      kind: 'owner_changed',
+      from_owner: null,
+      to_owner: { id: exampleId(3), name: 'Rahim Mia' },
+      reason: 'manual',
+      actor: { id: exampleId(2), name: 'Kamal Uddin' },
+      at: EXAMPLE_TIME,
+    },
+  ],
+};
