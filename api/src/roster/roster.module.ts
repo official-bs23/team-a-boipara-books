@@ -8,6 +8,6 @@ import { StallService } from './stall.service';
   imports: [ReassignmentModule],
   controllers: [RosterController],
   providers: [RosterService, StallService],
-  exports: [StallService],
+  exports: [RosterService, StallService],
 })
 export class RosterModule {}

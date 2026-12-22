@@ -10,7 +10,7 @@ import { PresenceService } from '../reassignment/presence.service';
 import { CreateRosterEntryDto } from './roster.dto';
 import { shiftProblems, weekProblem } from './roster.rules';
 
-type RosterRow = typeof rosterEntries.$inferSelect;
+export type RosterRow = typeof rosterEntries.$inferSelect;
 
 const dhakaTime = (instant: Date): string => dhakaIso(instant).slice(11, 16);
 
@@ -27,6 +27,13 @@ export function rosterEntryJson(row: RosterRow, employeeName: string) {
 }
 
 export type RosterEntryJson = ReturnType<typeof rosterEntryJson>;
+
+/** Whose leave it is and which days it covers, both ends included. */
+export interface LeaveDays {
+  employeeId: string;
+  startOn: Day;
+  endOn: Day;
+}
 
 export interface RosterWeekJson {
   week: Day;
@@ -104,13 +111,32 @@ export class RosterService {
     await inTransaction(this.db, async (tx) => {
       const [row] = await tx.delete(rosterEntries).where(eq(rosterEntries.id, id)).returning();
       if (!row) throw notFound();
-      await this.audit.record(tx, {
-        actorId: ctx.employeeId,
-        entity: 'roster_entry',
-        entityId: id,
-        action: 'removed',
-        before: auditValues(row),
-      });
+      await this.recordRemoval(tx, row, ctx.employeeId);
+    });
+  }
+
+  /** Removes the person's shifts on the days of leave, in the approval's transaction, and answers what was removed. */
+  async removeForLeave(tx: Tx, leave: LeaveDays, actorId: string): Promise<RosterRow[]> {
+    const rows = await tx
+      .delete(rosterEntries)
+      .where(
+        and(
+          eq(rosterEntries.employeeId, leave.employeeId),
+          between(rosterEntries.workDate, leave.startOn, leave.endOn),
+        ),
+      )
+      .returning();
+    for (const row of rows) await this.recordRemoval(tx, row, actorId);
+    return rows.sort((a, b) => a.startsAt.getTime() - b.startsAt.getTime());
+  }
+
+  private async recordRemoval(tx: Tx, row: RosterRow, actorId: string): Promise<void> {
+    await this.audit.record(tx, {
+      actorId,
+      entity: 'roster_entry',
+      entityId: row.id,
+      action: 'removed',
+      before: auditValues(row),
     });
   }
 
