@@ -1,0 +1,36 @@
+import { Language } from './labels';
+
+const TIME_ZONE = 'Asia/Dhaka';
+const LOCALES: Record<Language, string> = { en: 'en-GB', bn: 'bn-BD' };
+const grouping = new Intl.NumberFormat('en-IN', { maximumFractionDigits: 0 });
+
+/** 120000 becomes "৳ 1,20,000". */
+export function formatTaka(amount: number): string {
+  return `৳ ${grouping.format(amount)}`;
+}
+
+/** "2026-12-22" becomes "Tue, 22 Dec 2026". */
+export function formatDay(day: string, language: Language = 'en'): string {
+  return new Date(`${day}T00:00:00Z`).toLocaleDateString(LOCALES[language], {
+    timeZone: 'UTC',
+    weekday: 'short',
+    day: 'numeric',
+    month: 'short',
+    year: 'numeric',
+  });
+}
+
+/** An instant becomes its time in Dhaka, such as "09:30", wherever the browser is. */
+export function formatTime(iso: string, language: Language = 'en'): string {
+  return new Date(iso).toLocaleTimeString(LOCALES[language], {
+    timeZone: TIME_ZONE,
+    hour: '2-digit',
+    minute: '2-digit',
+    hour12: false,
+  });
+}
+
+/** Today's date in Dhaka as YYYY-MM-DD. */
+export function todayInDhaka(now = new Date()): string {
+  return now.toLocaleDateString('en-CA', { timeZone: TIME_ZONE });
+}

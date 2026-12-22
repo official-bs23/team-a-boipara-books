@@ -1,0 +1,371 @@
+/* The shared components in src/ui. */
+
+.button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: var(--touch);
+  padding: 0.5rem 1rem;
+  border: 1px solid var(--line);
+  border-radius: var(--corner);
+  color: var(--ink);
+  background: var(--surface);
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 120ms;
+}
+
+.button:hover {
+  background: var(--spine-tint);
+}
+
+.button:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.button-main {
+  border-color: var(--spine);
+  color: #fff;
+  background: var(--spine);
+}
+
+.button-main:hover {
+  background: var(--spine-dark);
+}
+
+.button-quiet {
+  border-color: transparent;
+  color: var(--spine);
+  background: none;
+}
+
+.button-danger {
+  border-color: var(--stop);
+  color: #fff;
+  background: var(--stop);
+}
+
+.button-danger:hover {
+  background: #7f2117;
+}
+
+.card {
+  padding: 1.25rem;
+  border: 1px solid var(--rule);
+  border-radius: var(--corner);
+  background: var(--surface);
+}
+
+.narrow {
+  max-width: 28rem;
+}
+
+.narrow .button {
+  justify-self: start;
+}
+
+.field {
+  display: grid;
+  align-content: start;
+  gap: 0.25rem;
+}
+
+.field label {
+  font-size: var(--text-small);
+  font-weight: 600;
+}
+
+.field .checkbox {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  min-height: var(--touch);
+  font-size: var(--text-body);
+  font-weight: 400;
+}
+
+.checkbox input {
+  width: 1.25rem;
+  height: 1.25rem;
+  accent-color: var(--spine);
+}
+
+.field input:not([type='checkbox']),
+.field select,
+.field textarea {
+  width: 100%;
+  min-height: var(--touch);
+  padding: 0.5rem 0.75rem;
+  border: 1px solid var(--line);
+  border-radius: var(--corner);
+  background: var(--surface);
+}
+
+.field [aria-invalid='true'] {
+  border: 2px solid var(--stop);
+}
+
+.field-hint {
+  color: var(--ink-soft);
+  font-size: var(--text-small);
+}
+
+.field-error {
+  color: var(--stop);
+  font-size: var(--text-small);
+  font-weight: 600;
+}
+
+.columns {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr));
+  gap: 1rem;
+}
+
+.filters {
+  display: grid;
+  grid-template-columns: minmax(12rem, 2fr) repeat(auto-fit, minmax(9rem, 1fr));
+  gap: 0.75rem;
+  max-width: 46rem;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 0.75rem;
+}
+
+.badge {
+  display: inline-block;
+  padding: 0.125rem 0.625rem;
+  border-radius: 999px;
+  font-size: var(--text-small);
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.badges {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.25rem 0.5rem;
+}
+
+.badge-good,
+.notice-good {
+  color: var(--spine-dark);
+  background: var(--spine-tint);
+}
+
+.badge-act,
+.notice-act {
+  color: var(--act);
+  background: var(--act-tint);
+}
+
+.badge-stop,
+.notice-stop {
+  color: var(--stop);
+  background: var(--stop-tint);
+}
+
+.badge-info {
+  color: var(--info);
+  background: var(--info-tint);
+}
+
+.badge-quiet {
+  color: var(--ink-soft);
+  background: var(--paper);
+  box-shadow: inset 0 0 0 1px var(--rule);
+}
+
+.notice {
+  padding: 0.75rem 1rem;
+  border-left: 4px solid currentcolor;
+  border-radius: var(--corner);
+  font-weight: 600;
+}
+
+.table {
+  width: 100%;
+  border: 1px solid var(--rule);
+  border-radius: var(--corner);
+  border-spacing: 0;
+  background: var(--surface);
+}
+
+.table th {
+  padding: 0.625rem 1rem;
+  border-bottom: 2px solid var(--spine);
+  color: var(--ink-soft);
+  font-size: var(--text-small);
+  font-weight: 600;
+  text-align: left;
+}
+
+.table td {
+  padding: 0.5rem 1rem;
+  border-bottom: 1px solid var(--rule);
+}
+
+.table tbody tr:last-child td {
+  border-bottom: 0;
+}
+
+.table .cell-number {
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+
+.table .cell-actions {
+  text-align: right;
+  white-space: nowrap;
+}
+
+.pager {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  margin-top: 1rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.dialog {
+  width: min(40rem, calc(100vw - 2rem));
+  max-height: calc(100dvh - 2rem);
+  padding: 1.5rem;
+  border: 0;
+  border-top: 6px solid var(--spine);
+  border-radius: var(--corner);
+  color: var(--ink);
+  background: var(--paper);
+  box-shadow: 0 12px 40px #23201b40;
+}
+
+.dialog::backdrop {
+  background: #23201b99;
+}
+
+.dialog h2 {
+  margin-bottom: 1rem;
+}
+
+.empty {
+  display: grid;
+  justify-items: start;
+  gap: 0.75rem;
+  padding: 2rem 1.25rem;
+  border: 1px dashed var(--line);
+  border-radius: var(--corner);
+}
+
+.empty-title {
+  font-size: var(--text-head);
+  font-weight: 600;
+}
+
+.loading {
+  display: grid;
+  gap: 0.75rem;
+}
+
+.loading-line {
+  height: 3rem;
+  border-radius: var(--corner);
+  background: var(--rule);
+  animation: breathe 1.2s ease-in-out infinite alternate;
+}
+
+@keyframes breathe {
+  from {
+    opacity: 1;
+  }
+
+  to {
+    opacity: 0.45;
+  }
+}
+
+@media (width < 640px) {
+  .page-head .button {
+    width: 100%;
+  }
+
+  .filters {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .filters .field:first-child {
+    grid-column: 1 / -1;
+  }
+
+  /* Each row becomes a card, with the column's name beside each value. */
+  .table,
+  .table tbody,
+  .table tr,
+  .table td {
+    display: block;
+  }
+
+  .table {
+    border: 0;
+    background: none;
+  }
+
+  .table thead {
+    display: none;
+  }
+
+  .table tr {
+    margin-bottom: 0.75rem;
+    padding: 0.5rem 1rem;
+    border: 1px solid var(--rule);
+    border-left: 4px solid var(--spine);
+    border-radius: var(--corner);
+    background: var(--surface);
+  }
+
+  .table td {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 0.375rem 0;
+    border-bottom: 0;
+    text-align: right;
+  }
+
+  .table td::before {
+    content: attr(data-label);
+    flex: none;
+    color: var(--ink-soft);
+    font-size: var(--text-small);
+  }
+
+  .table .badges {
+    justify-content: flex-end;
+  }
+
+  .table .cell-actions {
+    justify-content: flex-end;
+  }
+
+  .table .cell-actions::before {
+    content: none;
+  }
+
+  .table .cell-actions:empty {
+    display: none;
+  }
+}
+
+@media print {
+  .button,
+  .filters,
+  .pager {
+    display: none;
+  }
+}

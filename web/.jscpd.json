@@ -1,0 +1,7 @@
+{
+  "threshold": 5,
+  "path": ["src"],
+  "reporters": ["console"],
+  "ignore": ["**/*.test.tsx", "**/*.test.ts"],
+  "minLines": 6
+}

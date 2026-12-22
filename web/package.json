@@ -1,0 +1,54 @@
+{
+  "name": "boipara-web",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Boipara Desk: web screens for the CRM and HR work of Boipara Books",
+  "license": "UNLICENSED",
+  "type": "module",
+  "engines": {
+    "node": ">=20.19"
+  },
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit -p tsconfig.json && vite build",
+    "preview": "vite preview",
+    "test": "vitest run --coverage",
+    "lint": "eslint . --max-warnings 0 && stylelint \"src/**/*.css\" --max-warnings 0 && html-validate index.html && prettier --check . && tsc --noEmit -p tsconfig.json && jscpd",
+    "format": "prettier --write ."
+  },
+  "dependencies": {
+    "@fontsource/noto-sans": "5.3.1",
+    "@fontsource/noto-sans-bengali": "5.3.1",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "react-router-dom": "7.18.8"
+  },
+  "devDependencies": {
+    "@eslint/js": "10.0.1",
+    "@testing-library/jest-dom": "6.9.1",
+    "@testing-library/react": "16.3.3",
+    "@testing-library/user-event": "14.6.15",
+    "@types/node": "22.20.8",
+    "@types/react": "19.3.4",
+    "@types/react-dom": "19.3.0",
+    "@vitejs/plugin-react": "6.3.1",
+    "@vitest/coverage-v8": "4.1.12",
+    "eslint": "10.17.0",
+    "eslint-plugin-react-hooks": "7.1.1",
+    "globals": "17.15.0",
+    "html-validate": "10.17.1",
+    "jscpd": "5.4.3",
+    "jsdom": "28.1.0",
+    "prettier": "3.10.2",
+    "stylelint": "17.16.0",
+    "stylelint-config-standard": "40.0.0",
+    "typescript": "6.0.3",
+    "typescript-eslint": "8.75.0",
+    "vite": "8.4.5",
+    "vitest": "4.1.12"
+  },
+  "overrides": {
+    "glob": "15.0.9",
+    "minimatch": "11.0.20"
+  }
+}

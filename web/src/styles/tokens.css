@@ -1,0 +1,25 @@
+/* The look of Boipara Desk: paper, ink and cloth spines. Use these tokens; do not write colours elsewhere. */
+:root {
+  --paper: #fbf7f0;
+  --surface: #fff;
+  --ink: #23201b;
+  --ink-soft: #655e53;
+  --spine: #1f5c46;
+  --spine-dark: #174534;
+  --spine-tint: #ddebe3;
+  --act: #8a4b08;
+  --act-tint: #fcebd0;
+  --stop: #9f2a1d;
+  --stop-tint: #fbe4e0;
+  --info: #24507a;
+  --info-tint: #e0eaf3;
+  --line: #8c8372;
+  --rule: #e4dccd;
+  --text-small: 0.875rem;
+  --text-body: 1rem;
+  --text-head: 1.25rem;
+  --text-title: 1.625rem;
+  --corner: 8px;
+  --touch: 44px;
+  --bottom-bar: 64px;
+}
