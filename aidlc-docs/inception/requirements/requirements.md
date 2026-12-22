@@ -47,10 +47,10 @@ Numbers in brackets are the brief's requirement numbers. "Q" refers to the answe
 - FR-5.3 Everyone signs in with email and password; passwords are stored hashed (Q27).
 
 ### FR-6 Leave [6]
-- FR-6.1 An employee requests leave with a start date, an end date and a reason. Days are counted in working days only (Q17).
-- FR-6.2 A request is refused if its days exceed the yearly balance minus approved and pending days, if it crosses a calendar year, if it overlaps the person's own pending or approved leave, or if it starts in the past.
-- FR-6.3 The manager approves or refuses requests of salespeople and staff; the owner approves the manager's; nobody approves their own (Q18). A request whose last day has passed can no longer be approved.
-- FR-6.4 The requester or the approver can cancel a pending request, or an approved one before its last day. Days not taken return to the balance: when leave is cancelled part way, the working days before today count as taken and the rest return.
+- FR-6.1 An employee, except the owner, requests leave with a start date, an end date and a reason. Days are counted in working days only (Q17).
+- FR-6.2 A request is refused if its days exceed the balance of the leave's own year minus approved and pending days, if it crosses a calendar year, if it overlaps the person's own pending or approved leave, or if it starts in the past.
+- FR-6.3 The manager approves or refuses requests of salespeople and staff; the owner approves the manager's; nobody approves their own (Q18). A request whose last day has passed can no longer be approved. Approval checks the balance again, minus approved days only.
+- FR-6.4 The requester or the approver can cancel a pending request, or an approved one up to and including its last day. Days not taken return to the balance: when approved leave is cancelled part way, the working days before today count as taken and the rest return. A request that was never approved uses no days. Removed shifts do not come back.
 - FR-6.5 Only approved leave counts. Pending, refused or cancelled leave never makes a person absent.
 - FR-6.6 The requester can print a leave approval letter that shows Bangla text correctly (Q23).
 - FR-6.7 Approving leave removes the person's roster entries on the leave days in the same transaction, and the manager is shown the removed shifts so that they can be filled.
@@ -63,7 +63,7 @@ Numbers in brackets are the brief's requirement numbers. "Q" refers to the answe
 ### FR-8 Weekly roster [8]
 - FR-8.1 A roster entry has a person, a date, a start and end time in 30-minute steps (Dhaka time) and a place: shop or book fair stall (Q20).
 - FR-8.2 The manager and the owner create and remove entries; everyone sees their own roster; the manager sees the whole week.
-- FR-8.3 An entry is refused if it overlaps another entry of the same person or falls on a day of their approved leave.
+- FR-8.3 An entry is refused if it overlaps another entry of the same person or falls on a day of their approved leave, or if the person is not an active employee.
 - FR-8.4 The weekly view runs Sunday to Saturday from the Sunday given; weekend days can be rostered for the book fair.
 
 ### FR-9 Reassignment when leave is approved [9]
