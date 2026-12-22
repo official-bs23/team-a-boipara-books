@@ -227,11 +227,12 @@ export class EnquiriesService {
       return nextWorkingDay(today);
     }
     if (!dto.first_follow_up_on) throw invalid({ field: 'first_follow_up_on', code: 'REQUIRED' });
-    if (dto.first_follow_up_on < today) throw invalid({ field: 'first_follow_up_on', code: 'IN_THE_PAST' });
-    if (!isWorkingDay(dto.first_follow_up_on)) {
+    const day = dto.first_follow_up_on as Day;
+    if (day < today) throw invalid({ field: 'first_follow_up_on', code: 'IN_THE_PAST' });
+    if (!isWorkingDay(day)) {
       throw invalid({ field: 'first_follow_up_on', code: 'NOT_A_WORKING_DAY' });
     }
-    return dto.first_follow_up_on;
+    return day;
   }
 
   private async loadCustomer(tx: Tx, customerId: string) {

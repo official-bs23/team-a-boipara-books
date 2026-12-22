@@ -1,6 +1,5 @@
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 import { IsIn, IsInt, IsNotEmpty, IsOptional, IsString, IsUUID, Max, MaxLength, Min } from 'class-validator';
-import { Day } from '../common/clock';
 import { MAX_TAKA } from '../common/money';
 import { PageQuery } from '../common/paging';
 import { NormalizeText } from '../common/text';
@@ -35,7 +34,7 @@ export class CreateEnquiryDto {
   @ApiPropertyOptional({ description: 'Working date, today or later. Omit for book_fair.', example: '2026-12-27' })
   @MayBeLeftOut()
   @IsDay()
-  first_follow_up_on?: Day;
+  first_follow_up_on?: string;
 
   @ApiPropertyOptional({
     description: 'Required when manager or owner creates a non-book-fair enquiry.',
