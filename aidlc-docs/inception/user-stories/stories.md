@@ -2,7 +2,7 @@
 
 BMAD agent: PM
 
-31 stories in 7 epics with 138 acceptance criteria, each written as Given / When / Then. Every criterion has an ID, the exact name its test will carry, and a QA checkpoint in `qa-checkpoints.md`. Criteria marked (browser) are also checked by Playwright in `e2e/`. Dates in the examples are in Dhaka time; 17 December 2026 is a Thursday.
+31 stories in 7 epics with 139 acceptance criteria, each written as Given / When / Then. Every criterion has an ID, the exact name its test will carry, and a QA checkpoint in `qa-checkpoints.md`. Criteria marked (browser) are also checked by Playwright in `e2e/`. Dates in the examples are in Dhaka time; 17 December 2026 is a Thursday.
 
 Priorities (MoSCoW): Must serves a brief requirement or a common rule; Should is a helper. If time runs short, cut Should stories in this order: C3, E2, D5, G4 (Bangla labels only), never below the common rules. The unit shows who builds it: core (Sazzad), crm (Sefat), hr (Mostafiz), web (Sharif).
 
@@ -304,6 +304,7 @@ Acceptance criteria:
 - **AC-E1.4** Given I am on approved leave today, when I check in, then it is refused with 409 ON_LEAVE. Test: `refuses a check-in on a day of approved leave`
 - **AC-E1.5** Given I checked in today, when I check out, then the time is saved and I no longer count as checked in now. Test: `checks out once a day`
 - **AC-E1.6** Given I checked out today, when I check out again, then it is refused with 409 ALREADY_CHECKED_OUT. Test: `refuses a second check-out on the same day`
+- **AC-E1.7** Given colleagues have leave requests and attendance too, when I open the leave list or the attendance list as staff or a salesperson, then I see only my own. Test: `lists only their own leave and attendance for staff and salespeople`
 
 ### Story E2: Spot a forgotten check-out
 

@@ -22,7 +22,7 @@ Every story has one unit that is responsible for it. The web unit builds the scr
 | D3 Cancel leave | hr | Mostafiz | 7 | Leave |
 | D4 Only approved leave counts | hr | Mostafiz | 3 | None (rule) |
 | D5 Print a leave letter | web | Sharif | 2 | Leave letter |
-| E1 Check in and check out | hr | Mostafiz | 6 | Today |
+| E1 Check in and check out | hr | Mostafiz | 7 | Today |
 | E2 Spot a forgotten check-out | hr | Mostafiz | 2 | Attendance |
 | E3 Build the weekly roster | hr | Mostafiz | 9 | Roster |
 | F1 Move open orders when leave is approved | core | Sazzad | 5 | Leave to approve |

@@ -290,6 +290,7 @@ The chain runs business need → feature → requirement → story → acceptanc
 | E1 Check in and check out | FR-7.1, FR-7.2; SRS-F18 | AC-E1.4 | `refuses a check-in on a day of approved leave` |
 | E1 Check in and check out | FR-7.1, FR-7.2; SRS-F18 | AC-E1.5 | `checks out once a day` |
 | E1 Check in and check out | FR-7.1, FR-7.2; SRS-F18 | AC-E1.6 | `refuses a second check-out on the same day` |
+| E1 Check in and check out | FR-7.1, FR-7.2; SRS-F15, SRS-F18 | AC-E1.7 | `lists only their own leave and attendance for staff and salespeople` |
 | E2 Spot a forgotten check-out | FR-7.3; SRS-F18, D-6 | AC-E2.1 | `lists a day without a check-out` |
 | E2 Spot a forgotten check-out | FR-7.3; SRS-F18, D-6 | AC-E2.2 | `does not count yesterday's open check-in as checked in now` |
 | E3 Build the weekly roster | FR-8.1 to FR-8.4; SRS-F19 | AC-E3.1 | `creates a roster entry at the book fair stall` |

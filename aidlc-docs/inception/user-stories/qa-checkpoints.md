@@ -144,3 +144,4 @@ One checkpoint per acceptance criterion, with a value that passes and a value th
 | QA-136 | E3 (AC-E3.9) | It is refused with 422 naming end_time or start_time | 10:00 to 14:00: 201 | 14:00 to 10:00: 422 naming end_time; 10:15 to 14:00: 422 naming start_time | `refuses a shift that ends before it starts or is not in 30-minute steps` |
 | QA-137 | F5 (AC-F5.5) | Tanvir owns it | owner Tanvir | owner Rahim fails | `gives a book fair enquiry to the person at the stall with the fewest open orders` |
 | QA-138 | F5 (AC-F5.6) | It waits without an owner and the owner gets a notice | waiting, notice | owner Rahim or the manager fails | `keeps a book fair enquiry waiting when the person at the stall is at the cap` |
+| QA-139 | E1 (AC-E1.7) | I see only my own | own rows only | a colleague's row in either list fails | `lists only their own leave and attendance for staff and salespeople` |
