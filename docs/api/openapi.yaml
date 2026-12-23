@@ -3212,6 +3212,357 @@ paths:
       summary: Read a person's leave balance for one year
       tags:
         - Leave
+  /api/v1/attendance/check-in:
+    post:
+      description: Once a day, on any day of the week, with or without a shift. Orders that wait for someone move to a salesperson who may take them; the answer lists those, and counts the orders that still wait.
+      operationId: AttendanceController_checkIn
+      parameters: []
+      responses:
+        "201":
+          description: Success
+          content:
+            application/json:
+              example:
+                attendance:
+                  id: 0194f000-0000-7000-8000-000000000081
+                  employee:
+                    id: 0194f000-0000-7000-8000-000000000003
+                    name: Rahim Mia
+                  date: 2026-12-22
+                  check_in_at: 2026-12-22T09:12:00.000+06:00
+                  check_out_at: null
+                moved:
+                  - enquiry_id: 0194f000-0000-7000-8000-000000000031
+                    title: 300 class-six textbooks
+                    customer_name: Motijheel Ideal School
+                    to_name: Rahim Mia
+                waiting_count: 0
+        "401":
+          description: UNAUTHENTICATED
+          content:
+            application/problem+json:
+              examples:
+                UNAUTHENTICATED:
+                  value:
+                    type: https://boipara.example/problems/unauthenticated
+                    title: Unauthorized
+                    status: 401
+                    code: UNAUTHENTICATED
+                    message: Please sign in again.
+                    errors: []
+                    request_id: 0194f000-0000-7000-8000-000000000999
+        "403":
+          description: FORBIDDEN
+          content:
+            application/problem+json:
+              examples:
+                FORBIDDEN:
+                  value:
+                    type: https://boipara.example/problems/forbidden
+                    title: Forbidden
+                    status: 403
+                    code: FORBIDDEN
+                    message: You are not allowed to do this.
+                    errors: []
+                    request_id: 0194f000-0000-7000-8000-000000000999
+        "409":
+          description: ALREADY_CHECKED_IN or ON_LEAVE
+          content:
+            application/problem+json:
+              examples:
+                ALREADY_CHECKED_IN:
+                  value:
+                    type: https://boipara.example/problems/already-checked-in
+                    title: Conflict
+                    status: 409
+                    code: ALREADY_CHECKED_IN
+                    message: You already checked in today.
+                    errors: []
+                    request_id: 0194f000-0000-7000-8000-000000000999
+                ON_LEAVE:
+                  value:
+                    type: https://boipara.example/problems/on-leave
+                    title: Conflict
+                    status: 409
+                    code: ON_LEAVE
+                    message: This person is on approved leave that day.
+                    errors: []
+                    request_id: 0194f000-0000-7000-8000-000000000999
+      summary: Check in for today
+      tags:
+        - Attendance
+  /api/v1/attendance/check-out:
+    post:
+      description: From then on the person does not count as at work, and gets no more orders today.
+      operationId: AttendanceController_checkOut
+      parameters: []
+      responses:
+        "200":
+          description: Success
+          content:
+            application/json:
+              example:
+                id: 0194f000-0000-7000-8000-000000000081
+                employee:
+                  id: 0194f000-0000-7000-8000-000000000003
+                  name: Rahim Mia
+                date: 2026-12-22
+                check_in_at: 2026-12-22T09:12:00.000+06:00
+                check_out_at: 2026-12-22T18:05:00.000+06:00
+        "401":
+          description: UNAUTHENTICATED
+          content:
+            application/problem+json:
+              examples:
+                UNAUTHENTICATED:
+                  value:
+                    type: https://boipara.example/problems/unauthenticated
+                    title: Unauthorized
+                    status: 401
+                    code: UNAUTHENTICATED
+                    message: Please sign in again.
+                    errors: []
+                    request_id: 0194f000-0000-7000-8000-000000000999
+        "403":
+          description: FORBIDDEN
+          content:
+            application/problem+json:
+              examples:
+                FORBIDDEN:
+                  value:
+                    type: https://boipara.example/problems/forbidden
+                    title: Forbidden
+                    status: 403
+                    code: FORBIDDEN
+                    message: You are not allowed to do this.
+                    errors: []
+                    request_id: 0194f000-0000-7000-8000-000000000999
+        "409":
+          description: NOT_CHECKED_IN or ALREADY_CHECKED_OUT
+          content:
+            application/problem+json:
+              examples:
+                NOT_CHECKED_IN:
+                  value:
+                    type: https://boipara.example/problems/not-checked-in
+                    title: Conflict
+                    status: 409
+                    code: NOT_CHECKED_IN
+                    message: You have not checked in today.
+                    errors: []
+                    request_id: 0194f000-0000-7000-8000-000000000999
+                ALREADY_CHECKED_OUT:
+                  value:
+                    type: https://boipara.example/problems/already-checked-out
+                    title: Conflict
+                    status: 409
+                    code: ALREADY_CHECKED_OUT
+                    message: You already checked out today.
+                    errors: []
+                    request_id: 0194f000-0000-7000-8000-000000000999
+      summary: Check out for today
+      tags:
+        - Attendance
+  /api/v1/attendance:
+    get:
+      description: In the order people arrived. Salespeople and staff see only their own; the manager and the owner see everyone. A person with no check-out today is at work now. Sort by check_in_at.
+      operationId: AttendanceController_list
+      parameters:
+        - name: page
+          required: false
+          in: query
+          schema:
+            minimum: 1
+            default: 1
+            example: 1
+            type: number
+        - name: page_size
+          required: false
+          in: query
+          schema:
+            minimum: 1
+            maximum: 100
+            default: 20
+            example: 20
+            type: number
+        - name: sort
+          required: false
+          in: query
+          description: Field to sort by; put - in front for descending.
+          schema:
+            example: -name
+            type: string
+        - name: date
+          required: false
+          in: query
+          description: Today if left out.
+          schema:
+            format: date
+            example: 2026-12-22
+            type: string
+      responses:
+        "200":
+          description: Success
+          content:
+            application/json:
+              example:
+                data:
+                  - id: 0194f000-0000-7000-8000-000000000081
+                    employee:
+                      id: 0194f000-0000-7000-8000-000000000003
+                      name: Rahim Mia
+                    date: 2026-12-22
+                    check_in_at: 2026-12-22T09:12:00.000+06:00
+                    check_out_at: null
+                meta:
+                  page: 1
+                  page_size: 20
+                  total: 1
+                  total_pages: 1
+        "401":
+          description: UNAUTHENTICATED
+          content:
+            application/problem+json:
+              examples:
+                UNAUTHENTICATED:
+                  value:
+                    type: https://boipara.example/problems/unauthenticated
+                    title: Unauthorized
+                    status: 401
+                    code: UNAUTHENTICATED
+                    message: Please sign in again.
+                    errors: []
+                    request_id: 0194f000-0000-7000-8000-000000000999
+        "403":
+          description: FORBIDDEN
+          content:
+            application/problem+json:
+              examples:
+                FORBIDDEN:
+                  value:
+                    type: https://boipara.example/problems/forbidden
+                    title: Forbidden
+                    status: 403
+                    code: FORBIDDEN
+                    message: You are not allowed to do this.
+                    errors: []
+                    request_id: 0194f000-0000-7000-8000-000000000999
+        "422":
+          description: VALIDATION_FAILED
+          content:
+            application/problem+json:
+              examples:
+                VALIDATION_FAILED:
+                  value:
+                    type: https://boipara.example/problems/validation-failed
+                    title: Unprocessable content
+                    status: 422
+                    code: VALIDATION_FAILED
+                    message: Some fields need fixing.
+                    errors:
+                      - field: date
+                        code: INVALID
+                        message: This value is not valid.
+                    request_id: 0194f000-0000-7000-8000-000000000999
+      summary: List the attendance of one day
+      tags:
+        - Attendance
+  /api/v1/attendance/missing-check-outs:
+    get:
+      description: Today is not listed, because it is still open. Sort by check_in_at.
+      operationId: AttendanceController_missingCheckOuts
+      parameters:
+        - name: page
+          required: false
+          in: query
+          schema:
+            minimum: 1
+            default: 1
+            example: 1
+            type: number
+        - name: page_size
+          required: false
+          in: query
+          schema:
+            minimum: 1
+            maximum: 100
+            default: 20
+            example: 20
+            type: number
+        - name: sort
+          required: false
+          in: query
+          description: Field to sort by; put - in front for descending.
+          schema:
+            example: -name
+            type: string
+      responses:
+        "200":
+          description: Success
+          content:
+            application/json:
+              example:
+                data:
+                  - id: 0194f000-0000-7000-8000-000000000082
+                    employee:
+                      id: 0194f000-0000-7000-8000-000000000006
+                      name: Jamal Hossain
+                    date: 2026-12-21
+                    check_in_at: 2026-12-21T09:10:00.000+06:00
+                    check_out_at: null
+                meta:
+                  page: 1
+                  page_size: 20
+                  total: 1
+                  total_pages: 1
+        "401":
+          description: UNAUTHENTICATED
+          content:
+            application/problem+json:
+              examples:
+                UNAUTHENTICATED:
+                  value:
+                    type: https://boipara.example/problems/unauthenticated
+                    title: Unauthorized
+                    status: 401
+                    code: UNAUTHENTICATED
+                    message: Please sign in again.
+                    errors: []
+                    request_id: 0194f000-0000-7000-8000-000000000999
+        "403":
+          description: FORBIDDEN
+          content:
+            application/problem+json:
+              examples:
+                FORBIDDEN:
+                  value:
+                    type: https://boipara.example/problems/forbidden
+                    title: Forbidden
+                    status: 403
+                    code: FORBIDDEN
+                    message: You are not allowed to do this.
+                    errors: []
+                    request_id: 0194f000-0000-7000-8000-000000000999
+        "422":
+          description: VALIDATION_FAILED
+          content:
+            application/problem+json:
+              examples:
+                VALIDATION_FAILED:
+                  value:
+                    type: https://boipara.example/problems/validation-failed
+                    title: Unprocessable content
+                    status: 422
+                    code: VALIDATION_FAILED
+                    message: Some fields need fixing.
+                    errors:
+                      - field: sort
+                        code: NOT_ALLOWED
+                        message: This value is not allowed.
+                    request_id: 0194f000-0000-7000-8000-000000000999
+      summary: List past days without a check-out, newest first
+      tags:
+        - Attendance
   /api/v1/roster:
     get:
       description: Sunday to Saturday, in the order the shifts start. Salespeople and staff see only their own shifts; the manager and the owner see everyone.
