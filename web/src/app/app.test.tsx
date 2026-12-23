@@ -1,7 +1,7 @@
 import { screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
-import { person, refuse, renderApp } from '../test/render-app';
+import { changeLanguage, person, refuse, renderApp } from '../test/render-app';
 
 const menu = () => screen.findByRole('navigation', { name: 'Main menu' });
 
@@ -58,7 +58,7 @@ describe('the frame', () => {
 
   it('switches the main labels to Bangla and remembers it', async () => {
     renderApp('/', 'owner');
-    await userEvent.click(await screen.findByRole('button', { name: 'বাংলা' }));
+    await changeLanguage();
     const links = within(screen.getByRole('navigation', { name: 'প্রধান মেনু' })).getAllByRole('link');
     expect(links.map((link) => link.textContent)).toEqual([
       'আজ',
@@ -74,7 +74,7 @@ describe('the frame', () => {
     ]);
     expect(document.documentElement.lang).toBe('bn');
     await waitFor(() => expect(localStorage.getItem('boipara.language')).toBe('bn'));
-    await userEvent.click(screen.getByRole('button', { name: 'English' }));
+    await changeLanguage();
     expect(await menu()).toBeVisible();
   });
 });
@@ -144,7 +144,7 @@ describe('the account', () => {
     const phone = Object.assign(new EventTarget(), { matches: true }) as MediaQueryList;
     vi.spyOn(window, 'matchMedia').mockReturnValue(phone);
     renderApp('/', 'manager');
-    const bar = within(await screen.findByRole('region', { name: 'Notices and language' }));
+    const bar = within(await screen.findByRole('region', { name: 'Day and notices' }));
     expect(bar.getByRole('button', { name: 'Kamal Uddin Manager' })).toBe(await button());
   });
 });

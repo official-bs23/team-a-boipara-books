@@ -1,7 +1,7 @@
 import { screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it } from 'vitest';
-import { pageOf, renderApp } from '../test/render-app';
+import { changeLanguage, pageOf, renderApp } from '../test/render-app';
 
 const numbers = { won_count: 2, won_value: 150000, lost_count: 1, lost_by_reason: { price: 1 }, open_count: 3 };
 
@@ -22,7 +22,7 @@ describe('report, leave letter and notices', () => {
     expect(screen.getByText('Team total')).toBeVisible();
     expect(within(table).getByText('Unowned')).toBeVisible();
     expect(screen.getAllByText('Price: 1').length).toBeGreaterThan(0);
-    await userEvent.click(screen.getByRole('button', { name: 'বাংলা' }));
+    await changeLanguage();
     expect(screen.getAllByText('৳ ১,৫০,০০০').length).toBeGreaterThan(0);
     expect(screen.getAllByText('মূল্য: ১').length).toBeGreaterThan(0);
   });
@@ -40,7 +40,7 @@ describe('report, leave letter and notices', () => {
     expect(await screen.findByText(/নুসরাত জাহান/)).toBeVisible();
     expect(screen.getByText('Boipara Books', { selector: 'strong' })).toBeVisible();
     expect(screen.getByText(/Authorised signature/)).toBeVisible();
-    await userEvent.click(screen.getByRole('button', { name: 'বাংলা' }));
+    await changeLanguage();
     expect(screen.getByText(/২ কর্মদিবস/)).toBeVisible();
     expect(screen.getByRole('button', { name: 'প্রিন্ট করুন' })).toBeVisible();
   });
@@ -130,7 +130,7 @@ describe('report, leave letter and notices', () => {
       'GET /leave-balances/id-staff': { entitled: 20, pending_days: 0, approved_days: 1, remaining: 19 },
     });
     await screen.findByText(/09:00–15:00/);
-    await userEvent.click(screen.getByRole('button', { name: 'বাংলা' }));
+    await changeLanguage();
     expect(await screen.findByRole('button', { name: 'বিজ্ঞপ্তি: ০ অপঠিত' })).toBeVisible();
     expect(screen.getByText(/০৯:০০–১৫:০০/)).toBeVisible();
     await userEvent.click(screen.getByRole('button', { name: 'উপস্থিতি জানান' }));

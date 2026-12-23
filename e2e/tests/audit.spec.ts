@@ -1,6 +1,6 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, Page, test } from '@playwright/test';
-import { DemoPerson, signIn } from './support';
+import { DemoPerson, signIn, toBangla } from './support';
 
 const PAGES: Record<string, string[]> = {
   farhana: ['/', '/enquiries', '/reports', '/late', '/leave-approvals', '/employees', '/settings'],
@@ -48,7 +48,7 @@ for (const [person, paths] of Object.entries(PAGES)) {
   test(`the pages of ${person} pass the accessibility audit on a small phone in Bangla`, async ({ page }) => {
     await page.setViewportSize({ width: 320, height: 640 });
     await signIn(page, person as DemoPerson);
-    await page.getByRole('button', { name: 'বাংলা' }).click();
+    await toBangla(page);
     for (const path of paths) await check(page, path);
     await checkPanels(page);
   });

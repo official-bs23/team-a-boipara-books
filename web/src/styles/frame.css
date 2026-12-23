@@ -39,6 +39,11 @@
   outline-color: #fff;
 }
 
+.spine :focus-visible {
+  outline-width: 2px;
+  outline-offset: -2px;
+}
+
 .brand {
   display: flex;
   align-items: center;
@@ -137,12 +142,15 @@
 .bar {
   display: flex;
   align-items: center;
-  justify-content: flex-end;
+  justify-content: space-between;
   gap: 0.25rem;
-  min-height: 4rem;
-  padding: 0.5rem 2rem;
-  border-bottom: 1px solid var(--rule);
-  background: var(--surface);
+  max-width: 80rem;
+  padding: 1rem 2rem 0;
+}
+
+.bar-day {
+  color: var(--ink-soft);
+  font-weight: 500;
 }
 
 .who {
@@ -270,10 +278,10 @@
   place-items: center;
   width: var(--touch);
   height: var(--touch);
-  border: 0;
+  border: 1px solid var(--rule);
   border-radius: 50%;
   color: var(--spine);
-  background: none;
+  background: var(--surface);
   cursor: pointer;
 }
 
@@ -345,7 +353,7 @@ main#page {
   grid-template-columns: minmax(0, 1fr);
   gap: 1.5rem;
   max-width: 80rem;
-  padding: 2.25rem 2rem 4rem;
+  padding: 1rem 2rem 4rem;
 }
 
 /* A page and its cards come in one after the other. */
@@ -645,11 +653,9 @@ main#page > :nth-child(n + 4) {
     position: relative;
     gap: 0;
     min-height: 3.5rem;
-    padding: 0.25rem 0.25rem 0.25rem 0.5rem;
-  }
-
-  .bar .button {
-    padding-inline: 0.625rem;
+    padding: 0.25rem 0.5rem;
+    border-bottom: 1px solid var(--rule);
+    background: var(--surface);
   }
 
   .bar .account {
@@ -669,6 +675,10 @@ main#page > :nth-child(n + 4) {
   .bar .account-menu {
     top: calc(100% + 0.25rem);
     bottom: auto;
+  }
+
+  .bell {
+    border: 0;
   }
 
   /* On a phone the panel is as wide as the screen and ends above the bottom menu. */

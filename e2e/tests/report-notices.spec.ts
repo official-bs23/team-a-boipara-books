@@ -1,5 +1,5 @@
 import { expect, Locator, test } from '@playwright/test';
-import { signIn, signOut } from './support';
+import { signIn, signOut, toBangla } from './support';
 
 const unreadOf = async (bell: Locator) => Number((await bell.getAttribute('aria-label'))?.match(/\d+/)?.[0]);
 
@@ -68,7 +68,7 @@ test('prints a leave letter with a Bangla name', async ({ page }) => {
     });
   });
   await page.goto('/leave/letter-test/letter');
-  await page.getByRole('button', { name: 'বাংলা' }).click();
+  await toBangla(page);
   await expect(page.locator('main').getByText('বইপাড়া বুকস')).toBeVisible();
   await expect(page.getByText(/নুসরাত জাহান/)).toContainText('২ কর্মদিবস');
   await expect(page.locator('main p').filter({ hasText: 'অনুমোদিত স্বাক্ষর' })).toBeVisible();
@@ -105,7 +105,7 @@ test('reads a leave request from the bell with the keyboard', async ({ page }) =
 test('shows the notices on a phone in Bangla', async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 640 });
   await signIn(page, 'kamal');
-  await page.getByRole('button', { name: 'বাংলা' }).click();
+  await toBangla(page);
   await page.getByRole('button', { name: /বিজ্ঞপ্তি/ }).click();
   const panel = page.getByRole('region', { name: 'সর্বশেষ বিজ্ঞপ্তি' });
   await expect(panel.getByRole('link', { name: /Nusrat Jahan ছুটির আবেদন করেছেন/ })).toBeVisible();

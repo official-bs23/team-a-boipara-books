@@ -1,7 +1,7 @@
 import { screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it } from 'vitest';
-import { pageOf, refuse, renderApp } from '../test/render-app';
+import { changeLanguage, pageOf, refuse, renderApp } from '../test/render-app';
 
 describe('CRM pages', () => {
   it('requires an explicit stage choice and confirmation before marking won', async () => {
@@ -83,7 +83,7 @@ describe('CRM pages', () => {
 
   it('translates customer form labels and types into Bangla', async () => {
     renderApp('/customers', 'salesperson', { 'GET /customers': pageOf([]) });
-    await userEvent.click(await screen.findByRole('button', { name: 'বাংলা' }));
+    await changeLanguage();
     await userEvent.click(screen.getByRole('button', { name: 'ক্রেতা যোগ করুন' }));
     expect(screen.getByLabelText('ক্রেতার ধরন')).toBeVisible();
     expect(within(screen.getByRole('dialog')).getByRole('option', { name: 'স্কুল' })).toBeVisible();

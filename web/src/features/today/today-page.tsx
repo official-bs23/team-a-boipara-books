@@ -7,6 +7,7 @@ import { formatClockTime, formatDay, formatTime, todayInDhaka } from '../../lib/
 import { labelValue } from '../../lib/label-value';
 import { useLanguage } from '../../lib/language';
 import { useAction, useLoad } from '../../lib/use-load';
+import { usePhone } from '../../lib/use-phone';
 import { Button } from '../../ui/button';
 import { Icon } from '../../ui/icon';
 import { Loaded } from '../../ui/loaded';
@@ -63,6 +64,7 @@ function thisSunday(): string {
 export function TodayPage() {
   const me = useMe();
   const { language, t } = useLanguage();
+  const phone = usePhone();
   const canSeeEnquiries = me.role !== 'staff';
   const canApprove = me.role === 'manager' || me.role === 'owner';
   const followUps = useLoad(`today-followups-${me.role}`, () =>
@@ -104,7 +106,7 @@ export function TodayPage() {
   const others = screensFor(me.role).filter((screen) => screen.path !== '/');
   return (
     <>
-      <p className="eyebrow">{formatDay(todayInDhaka(), language)}</p>
+      {phone && <p className="eyebrow">{formatDay(todayInDhaka(), language)}</p>}
       <h1>{t('today.hello', { name: me.name })}</h1>
       <div className="board">
         <section className="card check-in">
