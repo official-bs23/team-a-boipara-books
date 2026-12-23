@@ -634,3 +634,11 @@ Md. Mostafizur Rahman After approved, please merge with "Create a merge commit",
 **Context**: CONSTRUCTION - Build and Test.
 
 ---
+
+### More Controls in the 3D Page
+**Timestamp**: 2026-12-23T19:59:57Z
+**User Input**: "'Try it yourself' is quite interactive and interesting addition, is it possible to add more controls there based on our scenario!"
+**AI Response**: "The scene has seven ready cases and controls for leave or the book fair, the customer, the stage, each salesperson, the first check-in, the manager and the limit. It shows how the app decides, step by step, with the same rules as the API."
+**Context**: CONSTRUCTION - Build and Test.
+
+---
