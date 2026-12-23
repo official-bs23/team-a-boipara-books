@@ -20,3 +20,6 @@ The severities are explained in `test-plan.md`. Every fixed bug names the test t
 | BUG-012 | Low | A value that is too high and a follow-up on a Saturday are reported one after the other, not together | Save an enquiry with both mistakes | Fixed with this document | `names a value that is too high and a weekend date in one answer` |
 | BUG-013 | Low | The window to approve or refuse leave shows a question mark between the two dates | Approve Nusrat's leave as the manager | Open | To be added with the fix |
 | BUG-014 | Low | The Today page offers Check in again after a reload; a second try is refused | As Mitu, check in on Today and reload | Open | To be added with the fix |
+| BUG-015 | Medium | The notice about waiting orders does not name the orders, although the API sends their titles (AC-F3.1) | Check out everyone in sales, approve Nusrat's leave, then open the notices as the owner | Open | To be added with the fix |
+| BUG-016 | Low | A very long name without spaces makes the customer list wider than the screen | Save a customer whose name is one word of 110 letters and open the list | Open | To be added with the fix |
+| BUG-017 | Low | Some numbers stay in English digits when the language is Bangla | As Shirin, switch to Bangla and check in; the message, the notice count and the shift times show it | Open | To be added with the fix |
