@@ -82,7 +82,7 @@
   display: grid;
   place-items: center;
   min-width: 5rem;
-  min-height: 2.375rem;
+  min-height: var(--touch);
   padding: 0 1rem;
   border-radius: 999px;
   color: var(--ink-soft);
