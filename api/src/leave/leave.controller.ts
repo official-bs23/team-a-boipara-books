@@ -6,7 +6,13 @@ import { ParseIdPipe } from '../common/validators';
 import { ApiDoc } from '../openapi/api-doc.decorator';
 import { pageExample } from '../openapi/examples';
 import { CreateLeaveDto, DecideLeaveDto, LeaveQuery } from './leave.dto';
-import { APPROVAL_EXAMPLE, CREATE_LEAVE_EXAMPLE, LEAVE_EXAMPLE, REFUSED_LEAVE_EXAMPLE } from './leave.examples';
+import {
+  APPROVAL_EXAMPLE,
+  CANCELLED_LEAVE_EXAMPLE,
+  CREATE_LEAVE_EXAMPLE,
+  LEAVE_EXAMPLE,
+  REFUSED_LEAVE_EXAMPLE,
+} from './leave.examples';
 import { LeaveService } from './leave.service';
 
 const NOTE_EXAMPLE = { note: 'Book fair week' };
@@ -99,5 +105,22 @@ export class LeaveController {
   })
   refuse(@Caller() ctx: Ctx, @Param('id', ParseIdPipe) id: string, @Body() body: DecideLeaveDto) {
     return this.leave.refuse(ctx, id, body);
+  }
+
+  @Post(':id/cancel')
+  @HttpCode(200)
+  @ApiDoc({
+    summary: 'Cancel a leave request',
+    description:
+      'For the person who asked and for whoever may decide it: pending leave, or approved leave up to and including its last day. The working days before today count as taken and the rest return to the balance. Removed shifts and moved orders do not come back. The other side is told.',
+    success: { status: 200, example: CANCELLED_LEAVE_EXAMPLE },
+    errors: [
+      { status: 404, code: 'NOT_FOUND' },
+      { status: 409, code: 'LEAVE_DECIDED' },
+      { status: 409, code: 'LEAVE_ENDED' },
+    ],
+  })
+  cancel(@Caller() ctx: Ctx, @Param('id', ParseIdPipe) id: string) {
+    return this.leave.cancel(ctx, id);
   }
 }

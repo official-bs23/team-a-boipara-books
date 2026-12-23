@@ -41,6 +41,8 @@ export const APPROVAL_EXAMPLE = {
   ],
 };
 
+export const CANCELLED_LEAVE_EXAMPLE = { ...LEAVE_EXAMPLE, ...DECISION, status: 'cancelled', days_taken: 0 };
+
 export const BALANCE_EXAMPLE = {
   employee_id: exampleId(4),
   year: 2026,

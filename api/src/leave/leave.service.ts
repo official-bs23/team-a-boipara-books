@@ -16,6 +16,8 @@ import { CreateLeaveDto, DecideLeaveDto, LeaveQuery } from './leave.dto';
 import {
   approvalProblem,
   approvedDays,
+  cancelProblem,
+  daysTaken,
   firstApproverRole,
   checkRequest,
   LeaveDates,
@@ -28,6 +30,13 @@ import {
 
 type LeaveRow = typeof leaveRequests.$inferSelect;
 type EmployeeRow = typeof employees.$inferSelect;
+
+type StatusChange = Partial<LeaveRow> & Pick<LeaveRow, 'status'>;
+
+interface LockedRequest {
+  leave: LeaveRow;
+  employee: EmployeeRow;
+}
 
 const SORTABLE = { created_at: leaveRequests.createdAt, start_on: leaveRequests.startOn };
 
@@ -72,6 +81,7 @@ const auditValues = (row: LeaveRow) => ({
   start_on: row.startOn,
   end_on: row.endOn,
   days: row.days,
+  ...(row.daysTaken === null ? {} : { days_taken: row.daysTaken }),
 });
 
 const overlap = onViolation('ex_leave_requests_overlap', conflict('LEAVE_OVERLAP'));
@@ -162,7 +172,7 @@ export class LeaveService {
   /** Approves, removes the shifts on those days and moves the open orders: all of it, or nothing. */
   async approve(ctx: Ctx, id: string, dto: DecideLeaveDto): Promise<ApprovalJson> {
     return inTransaction(this.db, async (tx) => {
-      await this.lockPeople(tx, id);
+      await this.presence.lockSalespeople(tx, [await this.requesterOf(tx, id)]);
       const { leave: request, employee } = await this.lockUndecided(tx, ctx, id);
       const requests = await this.requestsOfYear(tx, employee.id, yearOf(request.startOn));
       const problem = approvalProblem(request, this.clock.today(), employee.yearlyLeaveDays - approvedDays(requests));
@@ -183,23 +193,47 @@ export class LeaveService {
 
   async refuse(ctx: Ctx, id: string, dto: DecideLeaveDto): Promise<LeaveJson> {
     return inTransaction(this.db, async (tx) => {
+      await this.lockRequester(tx, id);
       const { leave, employee } = await this.lockUndecided(tx, ctx, id);
       return leaveJson(await this.decide(tx, ctx, leave, 'refused', dto), employee.name);
     });
   }
 
-  /** People before leave requests (rule AD-4): every salesperson who may get an order, and the person who asked. */
-  private async lockPeople(tx: Tx, leaveId: string): Promise<void> {
+  /** Cancels, and gives back the days not taken. Removed shifts and moved orders stay as they are. */
+  async cancel(ctx: Ctx, id: string): Promise<LeaveJson> {
+    return inTransaction(this.db, async (tx) => {
+      await this.lockRequester(tx, id);
+      const { leave: before, employee } = await this.lockRequest(tx, id);
+      const isOwn = employee.id === ctx.employeeId;
+      if (!isOwn && !mayDecide(ctx.role, employee.role)) throw notFound();
+      const today = this.clock.today();
+      const problem = cancelProblem(before, today);
+      if (problem) throw conflict(problem);
+      const leave = await this.change(tx, ctx, before, { status: 'cancelled', daysTaken: daysTaken(before, today) });
+      // Who else needs to know: whoever approved it or, while nobody had, whoever was asked to.
+      const approvers = before.decidedBy ? [before.decidedBy] : await this.approversOf(tx, employee);
+      for (const recipientId of isOwn ? approvers : [employee.id]) await this.tellOutcome(tx, recipientId, leave);
+      return leaveJson(leave, employee.name);
+    });
+  }
+
+  /** Read before any lock, because people are locked before leave requests (rule AD-4). It never changes. */
+  private async requesterOf(tx: Tx, leaveId: string): Promise<string> {
     const [request] = await tx
       .select({ employeeId: leaveRequests.employeeId })
       .from(leaveRequests)
       .where(eq(leaveRequests.id, leaveId));
     if (!request) throw notFound();
-    await this.presence.lockSalespeople(tx, [request.employeeId]);
+    return request.employeeId;
   }
 
-  /** Locks a pending request that the caller may decide. */
-  private async lockUndecided(tx: Tx, ctx: Ctx, id: string): Promise<{ leave: LeaveRow; employee: EmployeeRow }> {
+  /** Locks the person who asked. Comes before the lock on their request, or two decisions at once deadlock. */
+  private async lockRequester(tx: Tx, leaveId: string): Promise<void> {
+    const requesterId = await this.requesterOf(tx, leaveId);
+    await tx.select({ id: employees.id }).from(employees).where(eq(employees.id, requesterId)).for('update');
+  }
+
+  private async lockRequest(tx: Tx, id: string): Promise<LockedRequest> {
     const [row] = await tx
       .select({ leave: leaveRequests, employee: employees })
       .from(leaveRequests)
@@ -207,13 +241,19 @@ export class LeaveService {
       .where(eq(leaveRequests.id, id))
       .for('update', { of: leaveRequests });
     if (!row) throw notFound();
+    return row;
+  }
+
+  /** Locks a pending request that the caller may decide. */
+  private async lockUndecided(tx: Tx, ctx: Ctx, id: string): Promise<LockedRequest> {
+    const row = await this.lockRequest(tx, id);
     if (row.employee.id === ctx.employeeId) throw new AppError(403, 'SELF_APPROVAL');
     if (!mayDecide(ctx.role, row.employee.role)) throw notFound();
     if (row.leave.status !== 'pending') throw conflict('LEAVE_DECIDED');
     return row;
   }
 
-  /** Saves the decision, tells the person who asked and adds it to the history. */
+  /** Saves the decision and tells the person who asked. */
   private async decide(
     tx: Tx,
     ctx: Ctx,
@@ -221,25 +261,38 @@ export class LeaveService {
     status: 'approved' | 'refused',
     { note }: DecideLeaveDto,
   ): Promise<LeaveRow> {
-    const [leave] = await tx
-      .update(leaveRequests)
-      .set({ status, note: note || null, decidedBy: ctx.employeeId, decidedAt: this.clock.now() })
-      .where(eq(leaveRequests.id, request.id))
-      .returning();
-    await this.notices.notify(tx, {
-      recipientId: leave.employeeId,
-      kind: 'leave_decided',
-      payload: { leave_id: leave.id, status, start_on: leave.startOn, end_on: leave.endOn },
-    });
+    const decision = { status, note: note || null, decidedBy: ctx.employeeId, decidedAt: this.clock.now() };
+    const leave = await this.change(tx, ctx, request, decision);
+    await this.tellOutcome(tx, leave.employeeId, leave);
+    return leave;
+  }
+
+  /** Saves a new status and adds it to the history. */
+  private async change(tx: Tx, ctx: Ctx, before: LeaveRow, values: StatusChange): Promise<LeaveRow> {
+    const [leave] = await tx.update(leaveRequests).set(values).where(eq(leaveRequests.id, before.id)).returning();
     await this.audit.record(tx, {
       actorId: ctx.employeeId,
       entity: 'leave_request',
       entityId: leave.id,
-      action: status,
-      before: auditValues(request),
+      action: leave.status,
+      before: auditValues(before),
       after: auditValues(leave),
     });
     return leave;
+  }
+
+  private tellOutcome(tx: Tx, recipientId: string, leave: LeaveRow): Promise<void> {
+    const payload = { leave_id: leave.id, status: leave.status, start_on: leave.startOn, end_on: leave.endOn };
+    return this.notices.notify(tx, { recipientId, kind: 'leave_decided', payload });
+  }
+
+  /** Who approves this person's leave day to day: the owner for the manager, the manager for everyone else. */
+  private async approversOf(tx: Tx, employee: EmployeeRow): Promise<string[]> {
+    const approvers = await tx
+      .select({ id: employees.id })
+      .from(employees)
+      .where(and(eq(employees.role, firstApproverRole(employee.role)), eq(employees.active, true)));
+    return approvers.map(({ id }) => id);
   }
 
   private async checkDates(tx: Tx, employee: EmployeeRow, dates: LeaveDates): Promise<void> {
@@ -251,11 +304,7 @@ export class LeaveService {
   }
 
   private async tellApprover(tx: Tx, employee: EmployeeRow, leave: LeaveRow): Promise<void> {
-    const approvers = await tx
-      .select({ id: employees.id })
-      .from(employees)
-      .where(and(eq(employees.role, firstApproverRole(employee.role)), eq(employees.active, true)));
-    for (const { id: recipientId } of approvers) {
+    for (const recipientId of await this.approversOf(tx, employee)) {
       await this.notices.notify(tx, {
         recipientId,
         kind: 'leave_requested',

@@ -399,6 +399,54 @@ Md. Mostafizur Rahman After approved, please merge with "Create a merge commit",
 
 ---
 
+### Cancel Leave, Plan Step 6
+**Timestamp**: 2026-12-23T01:52:38Z
+**User Input**: "new branch create kore kaj shuro kore daw,,"
+**AI Response**: "On feat/hr-leave-cancel: POST /leave-requests/{id}/cancel for the requester and for whoever may decide the leave. Pending leave can always be cancelled, approved leave up to and including its last day. The working days before today count as taken and the rest return to the balance. The other side gets a leave_decided notice with status cancelled, and the history says who cancelled. Removed shifts and moved orders stay as they are. While leave is still pending, the notice goes to the active manager, or to the owner for the manager's leave, by the same rule that announced the request. Tests carry the names of the 10 criteria of story D3, and the OpenAPI file is exported again. The work was left uncommitted for the member to look at first."
+**Context**: CONSTRUCTION - hr unit, Code Generation, story D3 (AC-D3.1 to AC-D3.10).
+
+---
+
+### Cancel Leave, Approved for Commit
+**Timestamp**: 2026-12-23T02:05:05Z
+**User Input**: "hae koro"
+**AI Response**: "After a dry run that the member asked to see first, committed the work in small commits on feat/hr-leave-cancel and pushed the branch. The pull request comes later, as the member asked. Step 7 starts on its own branch on top of this one."
+**Context**: CONSTRUCTION - hr unit, Code Generation, plan step 6.
+
+---
+
+### Attendance, Plan Step 7
+**Timestamp**: 2026-12-23T02:05:05Z
+**User Input**: "hae koro"
+**AI Response**: "On feat/hr-attendance, on top of feat/hr-leave-cancel: POST /attendance/check-in and /check-out, GET /attendance for one day and GET /attendance/missing-check-outs. A check-in works on any day of the week, with or without a shift, and is refused on a day of approved leave or a second time. ReassignmentService.onCheckIn moves the waiting orders in the same transaction, and the answer lists them. Tests carry the names of the 10 criteria of stories E1 and E2, and the OpenAPI file is exported again. The work was left uncommitted for the member to look at first."
+**Context**: CONSTRUCTION - hr unit, Code Generation, stories E1 (AC-E1.1 to AC-E1.8) and E2 (AC-E2.1, AC-E2.2).
+
+---
+
+### Attendance, Approved for Commit
+**Timestamp**: 2026-12-23T02:14:42Z
+**User Input**: "hae koro"
+**AI Response**: "After a dry run that the member asked to see first, committed the work in small commits on feat/hr-attendance and pushed the branch. The pull requests for steps 6 and 7 come later, step 6 first."
+**Context**: CONSTRUCTION - hr unit, Code Generation, plan step 7.
+
+---
+
+### Approved Leave, the Stall and a Lock Fix, Plan Steps 8 and 9
+**Timestamp**: 2026-12-23T05:15:45Z
+**User Input**: "Reviewed and approved. One small point for your next PR, not blocking: refuse should lock the employee before the leave request, like cancel does (AD-4). When both run at the same moment on PostgreSQL they deadlock, and only the retry saves it. eita pr 13 merge korar somoy dise" and "Reviewed and approved. The criteria of E1 and E2 are covered, and simultaneous check-ins and check-outs are correct on PostgreSQL. Please continue with steps 8 and 9."
+**AI Response**: "On feat/hr-stall, on top of feat/hr-attendance: refusing leave now locks the employee before the request, with the same helper as cancel. Step 8 needed no new rule, only tests that pending, refused and cancelled leave never makes a person absent. Step 9: StallService.pickOwner gives a book fair enquiry to a salesperson on a stall shift now, checked in, eligible and below the cap; otherwise it waits. The work was left uncommitted for the member to look at first."
+**Context**: CONSTRUCTION - hr unit, Code Generation, stories D4 (AC-D4.1 to AC-D4.3) and F5 (AC-F5.1 to AC-F5.6); the two reviews were written by the reviewer and passed on by the member.
+
+---
+
+### Approved Leave, the Stall and a Lock Fix, Approved for Commit
+**Timestamp**: 2026-12-23T05:25:57Z
+**User Input**: "commit ,push then pr khulo"
+**AI Response**: "After a dry run that the member asked to see first, committed the work in small commits on feat/hr-stall, pushed the branch and prepared the pull request into main."
+**Context**: CONSTRUCTION - hr unit, Code Generation, plan steps 8 and 9.
+
+---
+
 ## All units
 
 ### Requirements Gaps, Full Check
