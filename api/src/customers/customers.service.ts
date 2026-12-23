@@ -194,7 +194,7 @@ export class CustomersService {
 
   /** By name, or by phone however either one is written: 01711000103 finds 01711-000103 and the other way round. */
   private matches(q: string) {
-    const digits = /^[+\d\s-]+$/.test(q) ? q.replace(/\D/g, '').replace(/^880/, '0') : '';
+    const digits = /^[+\d\s-]+$/.test(q) ? q.replace(/\D/g, '').replace(/^880(?=\d)/, '0') : '';
     return or(
       ilike(customers.name, searchPattern(q)),
       digits ? sql`regexp_replace(${customers.phone}, '[^0-9]', '', 'g') like ${`%${digits}%`}` : undefined,

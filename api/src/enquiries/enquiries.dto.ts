@@ -3,7 +3,7 @@ import { IsIn, IsInt, IsNotEmpty, IsOptional, IsString, IsUUID, Max, MaxLength, 
 import { MAX_TAKA } from '../common/money';
 import { PageQuery } from '../common/paging';
 import { NormalizeText } from '../common/text';
-import { IsDay, MayBeLeftOut } from '../common/validators';
+import { IsDay, IsWorkingDay, MayBeLeftOut } from '../common/validators';
 import { ENQUIRY_SOURCES, ENQUIRY_STAGES, EnquiryStage, LOST_REASONS, LostReason } from '../database/schema';
 
 type EnquirySource = (typeof ENQUIRY_SOURCES)[number];
@@ -34,6 +34,7 @@ export class CreateEnquiryDto {
   @ApiPropertyOptional({ description: 'Working date, today or later. Omit for book_fair.', example: '2026-12-27' })
   @MayBeLeftOut()
   @IsDay()
+  @IsWorkingDay()
   first_follow_up_on?: string;
 
   @ApiPropertyOptional({
