@@ -594,3 +594,11 @@ Md. Mostafizur Rahman After approved, please merge with "Create a merge commit",
 **Context**: CONSTRUCTION - Build and Test.
 
 ---
+
+### The Account Menu
+**Timestamp**: 2026-12-23T18:02:44Z
+**User Input**: "Please update the presentation like the attached image!" (the image shows an account button at the foot of a side rail, with its menu open above it)
+**AI Response**: "The account is one button now: the mark, the name and the role. It opens a menu with the email, Notices, Language and Sign out. A phone has the same button in the bar. The bottom menu of a 320 px phone stays on one line now."
+**Context**: CONSTRUCTION - Build and Test.
+
+---

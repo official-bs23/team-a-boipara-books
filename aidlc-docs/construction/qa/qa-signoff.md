@@ -13,7 +13,7 @@ This page says what we tested, what we found and whether Boipara Books is ready 
 | Check | Result |
 |---|---|
 | Unit and API tests | 304 of 304 pass; 98.9% of the lines are covered (goal 80%) |
-| Screen tests | 69 of 69 pass; 91.5% of the lines are covered (goal 65%) |
+| Screen tests | 71 of 71 pass; 91.6% of the lines are covered (goal 65%) |
 | Browser tests | 31 of 31 pass, with an accessibility audit of the main pages (WCAG 2.2 AA) |
 | Lint | 0 errors, 0 warnings |
 | Agreed criteria with an automated test | 165 of 165 |
@@ -36,7 +36,7 @@ The critical one (BUG-001) let an order stay with someone who was deactivated at
 
 ## What we did not check
 
-- We did not listen to the pages with a real screen reader. Names, focus and keyboard were checked, and an automatic audit found no problem on 78 page views, with the bell open too.
+- We did not listen to the pages with a real screen reader. Names, focus and keyboard were checked, and an automatic audit found no problem on 83 page views, with the bell and the account menu open too.
 - The manual cases were played in Chromium, on the demo server with its built-in test database. PostgreSQL was used for exploratory session 1, and the pipeline starts the whole app with docker compose. Firefox and Safari were not part of the round.
 - Load beyond a shop with ten employees is outside this version.
 
