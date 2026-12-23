@@ -399,6 +399,22 @@ Md. Mostafizur Rahman After approved, please merge with "Create a merge commit",
 
 ---
 
+### Cancel Leave, Plan Step 6
+**Timestamp**: 2026-12-23T01:52:38Z
+**User Input**: "new branch create kore kaj shuro kore daw,,"
+**AI Response**: "On feat/hr-leave-cancel: POST /leave-requests/{id}/cancel for the requester and for whoever may decide the leave. Pending leave can always be cancelled, approved leave up to and including its last day. The working days before today count as taken and the rest return to the balance. The other side gets a leave_decided notice with status cancelled, and the history says who cancelled. Removed shifts and moved orders stay as they are. While leave is still pending, the notice goes to the active manager, or to the owner for the manager's leave, by the same rule that announced the request. Tests carry the names of the 10 criteria of story D3, and the OpenAPI file is exported again. The work was left uncommitted for the member to look at first."
+**Context**: CONSTRUCTION - hr unit, Code Generation, story D3 (AC-D3.1 to AC-D3.10).
+
+---
+
+### Cancel Leave, Approved for Commit
+**Timestamp**: 2026-12-23T02:05:05Z
+**User Input**: "hae koro"
+**AI Response**: "After a dry run that the member asked to see first, committed the work in small commits on feat/hr-leave-cancel and pushed the branch. The pull request comes later, as the member asked. Step 7 starts on its own branch on top of this one."
+**Context**: CONSTRUCTION - hr unit, Code Generation, plan step 6.
+
+---
+
 ## All units
 
 ### Requirements Gaps, Full Check
