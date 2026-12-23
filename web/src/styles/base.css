@@ -23,17 +23,19 @@ p {
 }
 
 h1 {
+  font-family: var(--display);
   font-size: var(--text-title);
   font-weight: 700;
-  line-height: 1.25;
+  line-height: 1.15;
   text-wrap: balance;
   overflow-wrap: anywhere;
 }
 
 h2 {
+  font-family: var(--display);
   font-size: var(--text-head);
   font-weight: 600;
-  line-height: 1.3;
+  line-height: 1.25;
 }
 
 a {
@@ -72,9 +74,20 @@ main:focus {
   gap: 1rem;
 }
 
+.start {
+  justify-self: start;
+}
+
 .lead {
   margin-top: 0.25rem;
   color: var(--ink-soft);
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {

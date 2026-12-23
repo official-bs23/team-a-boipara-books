@@ -1,3 +1,7 @@
+import '@fontsource/anek-bangla/bengali-600.css';
+import '@fontsource/anek-bangla/bengali-700.css';
+import '@fontsource/anek-latin/latin-600.css';
+import '@fontsource/anek-latin/latin-700.css';
 import '@fontsource/noto-sans/latin-400.css';
 import '@fontsource/noto-sans/latin-600.css';
 import '@fontsource/noto-sans/latin-700.css';

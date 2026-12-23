@@ -1,11 +1,12 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { api } from '../../lib/api';
+import { formatNumber } from '../../lib/format';
 import { useLanguage } from '../../lib/language';
 import { Icon } from '../../ui/icon';
 
 export function NoticeBell() {
-  const { t } = useLanguage();
+  const { language, t } = useLanguage();
   const [count, setCount] = useState<number | null>(null);
   useEffect(() => {
     let active = true;
@@ -29,8 +30,14 @@ export function NoticeBell() {
     };
   }, []);
   return (
-    <Link to="/notices" aria-label={count === null ? t('notices.title') : t('notices.unread', { count })}>
-      <Icon name="bell" /> {count === null ? t('notices.title') : t('notices.unread', { count })}
+    <Link
+      to="/notices"
+      className="bell"
+      title={t('notices.title')}
+      aria-label={count === null ? t('notices.title') : t('notices.unread', { count })}
+    >
+      <Icon name="bell" />
+      {count !== null && count > 0 && <span className="bell-count">{formatNumber(count, language)}</span>}
     </Link>
   );
 }

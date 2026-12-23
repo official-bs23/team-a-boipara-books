@@ -12,6 +12,9 @@ import { Field, Select } from '../../ui/field';
 import { EmptyState, Loaded } from '../../ui/loaded';
 import { ErrorNotice, Notice } from '../../ui/notice';
 import { Pager } from '../../ui/pager';
+import { Person } from '../../ui/person';
+import { Stat } from '../../ui/stat';
+import { LeaveBadge } from '../../ui/status';
 import { Table } from '../../ui/table';
 
 interface Leave {
@@ -108,14 +111,12 @@ export function LeavePage() {
       <h1>{t('nav.leave')}</h1>
       <Loaded from={balance}>
         {(b) => (
-          <p>
-            {t('hr.balance', {
-              remaining: b.remaining,
-              pending: b.pending_days,
-              approved: b.approved_days,
-              entitled: b.entitled,
-            })}
-          </p>
+          <div className="card stat-row">
+            <Stat label={t('hr.remaining')} value={b.remaining} />
+            <Stat label={t('value.pending')} value={b.pending_days} />
+            <Stat label={t('value.approved')} value={b.approved_days} />
+            <Stat label={t('hr.entitled')} value={b.entitled} />
+          </div>
         )}
       </Loaded>
       <form className="card stack narrow" onSubmit={submit}>
@@ -161,10 +162,10 @@ export function LeavePage() {
                 rows={data}
                 rowKey={(r) => r.id}
                 columns={[
-                  { header: t('hr.start'), cell: (r) => formatDay(r.start_on, language) },
-                  { header: t('hr.end'), cell: (r) => formatDay(r.end_on, language) },
+                  { header: t('hr.start'), kind: 'words', cell: (r) => formatDay(r.start_on, language) },
+                  { header: t('hr.end'), kind: 'words', cell: (r) => formatDay(r.end_on, language) },
                   { header: t('hr.days'), cell: (r) => formatNumber(r.days, language) },
-                  { header: t('hr.status'), cell: (r) => labelValue('value', r.status, language) },
+                  { header: t('hr.status'), cell: (r) => <LeaveBadge status={r.status} /> },
                   { header: t('hr.reason'), cell: (r) => r.reason },
                   { header: t('hr.decision'), cell: (r) => r.note ?? '—' },
                   {
@@ -267,15 +268,17 @@ export function LeaveApprovalsPage() {
           ))}
         </Notice>
       )}
-      <Select
-        label={t('hr.status')}
-        value={status}
-        onChange={(e) => {
-          setStatus(e.target.value);
-          setPage(1);
-        }}
-        options={['pending', 'approved'].map((value) => ({ value, label: labelValue('value', value, language) }))}
-      />
+      <div className="filters">
+        <Select
+          label={t('hr.status')}
+          value={status}
+          onChange={(e) => {
+            setStatus(e.target.value);
+            setPage(1);
+          }}
+          options={['pending', 'approved'].map((value) => ({ value, label: labelValue('value', value, language) }))}
+        />
+      </div>
       <ErrorNotice error={roles.error} />
       <Loaded from={requests}>
         {({ data, meta }) =>
@@ -286,9 +289,9 @@ export function LeaveApprovalsPage() {
                 rows={data}
                 rowKey={(r) => r.id}
                 columns={[
-                  { header: t('hr.employee'), cell: (r) => r.employee.name },
-                  { header: t('hr.start'), cell: (r) => formatDay(r.start_on, language) },
-                  { header: t('hr.end'), cell: (r) => formatDay(r.end_on, language) },
+                  { header: t('hr.employee'), cell: (r) => <Person name={r.employee.name} /> },
+                  { header: t('hr.start'), kind: 'words', cell: (r) => formatDay(r.start_on, language) },
+                  { header: t('hr.end'), kind: 'words', cell: (r) => formatDay(r.end_on, language) },
                   { header: t('hr.days'), cell: (r) => formatNumber(r.days, language) },
                   { header: t('hr.reason'), cell: (r) => r.reason },
                   {
@@ -303,6 +306,7 @@ export function LeaveApprovalsPage() {
                       (r.status === 'pending' ? (
                         <>
                           <Button
+                            look="main"
                             disabled={busy}
                             onClick={() => {
                               setNote('');

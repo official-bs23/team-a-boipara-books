@@ -6,12 +6,15 @@ import { formatDateTime, formatDay, formatNumber, formatTaka } from '../../lib/f
 import { labelValue } from '../../lib/label-value';
 import { useLanguage } from '../../lib/language';
 import { useAction, useLoad } from '../../lib/use-load';
+import { Badge } from '../../ui/badge';
 import { Button } from '../../ui/button';
 import { Field, Select } from '../../ui/field';
 import { Dialog } from '../../ui/dialog';
 import { EmptyState, Loaded } from '../../ui/loaded';
 import { ErrorNotice, Notice } from '../../ui/notice';
 import { Pager } from '../../ui/pager';
+import { Person as PersonName } from '../../ui/person';
+import { StageBadge } from '../../ui/status';
 import { Table } from '../../ui/table';
 
 interface Person {
@@ -175,11 +178,15 @@ function EnquiryTable({ rows }: { rows: Enquiry[] }) {
       columns={[
         { header: t('crm.enquiry'), cell: (e) => <Link to={`/enquiries/${e.id}`}>{e.title}</Link> },
         { header: t('crm.customer'), cell: (e) => e.customer_name },
-        { header: t('crm.stage'), cell: (e) => labelValue('stage', e.stage, language) },
-        { header: t('crm.value'), cell: (e) => formatTaka(e.estimated_value, language) },
-        { header: t('crm.owner'), cell: (e) => e.owner?.name ?? t('crm.waiting') },
+        { header: t('crm.stage'), cell: (e) => <StageBadge stage={e.stage} /> },
+        { header: t('crm.value'), kind: 'short', cell: (e) => formatTaka(e.estimated_value, language) },
+        {
+          header: t('crm.owner'),
+          cell: (e) => (e.owner ? <PersonName name={e.owner.name} /> : <Badge tone="act">{t('crm.waiting')}</Badge>),
+        },
         {
           header: t('crm.nextFollowUp'),
+          kind: 'short',
           cell: (e) => (e.next_follow_up_on ? formatDay(e.next_follow_up_on, language) : '—'),
         },
       ]}
@@ -416,137 +423,149 @@ export function EnquiryDetailPage() {
         return (
           <>
             <h1>{e.title}</h1>
-            <p>
-              <Link to={`/customers/${e.customer_id}`}>{e.customer_name}</Link> ·{' '}
-              {labelValue('stage', e.stage, language)} · {formatTaka(e.estimated_value, language)} ·{' '}
-              {e.owner?.name ?? t('crm.waitingOwner')}
-            </p>
+            <ul className="facts">
+              <li>
+                <Link to={`/customers/${e.customer_id}`}>{e.customer_name}</Link>
+              </li>
+              <li>
+                <StageBadge stage={e.stage} />
+              </li>
+              <li>
+                <strong>{formatTaka(e.estimated_value, language)}</strong>
+              </li>
+              <li>{e.owner ? <PersonName name={e.owner.name} /> : t('crm.waitingOwner')}</li>
+            </ul>
             <LostDetails enquiry={e} />
             <ErrorNotice error={error} />
-            {open && (
-              <form className="card stack narrow" onSubmit={changeStage}>
-                <h2>{t('crm.changeStage')}</h2>
-                <Select
-                  label={t('crm.newStage')}
-                  required
-                  value={target}
-                  options={[
-                    { value: '', label: t('stage.select') },
-                    ...stages
-                      .filter(
-                        (s) => s.value === 'lost' || (e.stage === 'new' ? s.value === 'quotation' : s.value === 'won'),
-                      )
-                      .map((s) => ({ ...s, label: labelValue('stage', s.value, language) })),
-                  ]}
-                  onChange={(event) => setStage(event.target.value)}
-                />
-                {target === 'quotation' && (
-                  <Field
-                    label={t('crm.optionalValue')}
-                    type="number"
-                    min={0}
-                    value={value}
-                    error={error?.forField('estimated_value')}
-                    onChange={(event) => setValue(event.target.value)}
-                  />
-                )}
-                {target === 'lost' && (
-                  <LostFields reason={reason} note={note} setReason={setReason} setNote={setNote} />
-                )}
-                <Button type="submit" disabled={busy || !stage}>
-                  {t('crm.updateStage')}
-                </Button>
-              </form>
-            )}
-            {confirmStage && (
-              <Dialog title={t('stage.confirm')} onClose={() => setConfirmStage(false)}>
-                <p>{t('stage.finalWarning')}</p>
-                <ErrorNotice error={error} />
-                <Button onClick={saveStage} disabled={busy} look="danger">
-                  {t('app.confirm')}
-                </Button>{' '}
-                <Button onClick={() => setConfirmStage(false)}>{t('app.cancel')}</Button>
-              </Dialog>
-            )}
-            {open && me.role !== 'salesperson' && (
-              <form className="card stack narrow" onSubmit={changeOwner}>
-                <h2>{t('crm.changeOwner')}</h2>
-                <ErrorNotice error={people.error} />
-                <Select
-                  label={t('crm.newOwner')}
-                  required
-                  value={owner}
-                  options={personOptions(people.data, t('hr.selectOne'))}
-                  onChange={(event) => setOwner(event.target.value)}
-                />
-                <Button type="submit" disabled={busy || !people.data}>
-                  {t('crm.changeOwner')}
-                </Button>
-              </form>
-            )}
-            {open && (
-              <Loaded from={followUps}>
-                {() =>
-                  pending ? (
-                    <form className="card stack narrow" onSubmit={(event) => complete(event, pending.id)}>
-                      <h2>{t('crm.completeFollowup')}</h2>
-                      <p>{t('crm.due', { date: formatDay(pending.due_on, language) })}</p>
+            <div className={open ? 'split' : undefined}>
+              {open && (
+                <div className="stack">
+                  <form className="card stack" onSubmit={changeStage}>
+                    <h2>{t('crm.changeStage')}</h2>
+                    <Select
+                      label={t('crm.newStage')}
+                      required
+                      value={target}
+                      options={[
+                        { value: '', label: t('stage.select') },
+                        ...stages
+                          .filter(
+                            (s) =>
+                              s.value === 'lost' || (e.stage === 'new' ? s.value === 'quotation' : s.value === 'won'),
+                          )
+                          .map((s) => ({ ...s, label: labelValue('stage', s.value, language) })),
+                      ]}
+                      onChange={(event) => setStage(event.target.value)}
+                    />
+                    {target === 'quotation' && (
                       <Field
-                        label={t('crm.outcome')}
-                        required
-                        maxLength={1000}
-                        value={outcome}
-                        error={error?.forField('outcome')}
-                        onChange={(event) => setOutcome(event.target.value)}
+                        label={t('crm.optionalValue')}
+                        type="number"
+                        min={0}
+                        value={value}
+                        error={error?.forField('estimated_value')}
+                        onChange={(event) => setValue(event.target.value)}
                       />
-                      <Field
-                        label={t('crm.nextDate')}
-                        type="date"
+                    )}
+                    {target === 'lost' && (
+                      <LostFields reason={reason} note={note} setReason={setReason} setNote={setNote} />
+                    )}
+                    <Button type="submit" disabled={busy || !stage}>
+                      {t('crm.updateStage')}
+                    </Button>
+                  </form>
+                  {me.role !== 'salesperson' && (
+                    <form className="card stack" onSubmit={changeOwner}>
+                      <h2>{t('crm.changeOwner')}</h2>
+                      <ErrorNotice error={people.error} />
+                      <Select
+                        label={t('crm.newOwner')}
                         required
-                        value={next}
-                        error={error?.forField('next_follow_up_on')}
-                        onChange={(event) => setNext(event.target.value)}
+                        value={owner}
+                        options={personOptions(people.data, t('hr.selectOne'))}
+                        onChange={(event) => setOwner(event.target.value)}
                       />
-                      <Button type="submit" disabled={busy}>
-                        {t('crm.completeFollowup')}
+                      <Button type="submit" disabled={busy || !people.data}>
+                        {t('crm.changeOwner')}
                       </Button>
                     </form>
-                  ) : (
-                    <p>{t('crm.noFollowup')}</p>
-                  )
-                }
-              </Loaded>
-            )}
-            <h2>{t('crm.history')}</h2>
-            <Loaded from={history}>
-              {({ data }) =>
-                data.length ? (
-                  <ul>
-                    {data.map((item, index) => (
-                      <li key={`${item.at}-${index}`}>
-                        {formatDateTime(item.at, language)} —{' '}
-                        {t('crm.historyBy', {
-                          change:
-                            item.kind === 'owner_changed'
-                              ? t('crm.ownerHistory', {
-                                  from: item.from_owner?.name ?? t('crm.none'),
-                                  to: item.to_owner?.name ?? t('crm.none'),
-                                  reason: labelValue('reason', item.reason ?? '', language),
-                                })
-                              : t('crm.stageHistory', {
-                                  from: historyStage(item.before, language),
-                                  to: historyStage(item.after, language),
-                                }),
-                          actor: item.actor?.name ?? t('crm.system'),
-                        })}
-                      </li>
-                    ))}
-                  </ul>
-                ) : (
-                  <EmptyState title={t('crm.noHistory')} />
-                )
-              }
-            </Loaded>
+                  )}
+                  <Loaded from={followUps}>
+                    {() =>
+                      pending ? (
+                        <form className="card stack" onSubmit={(event) => complete(event, pending.id)}>
+                          <h2>{t('crm.completeFollowup')}</h2>
+                          <p>{t('crm.due', { date: formatDay(pending.due_on, language) })}</p>
+                          <Field
+                            label={t('crm.outcome')}
+                            required
+                            maxLength={1000}
+                            value={outcome}
+                            error={error?.forField('outcome')}
+                            onChange={(event) => setOutcome(event.target.value)}
+                          />
+                          <Field
+                            label={t('crm.nextDate')}
+                            type="date"
+                            required
+                            value={next}
+                            error={error?.forField('next_follow_up_on')}
+                            onChange={(event) => setNext(event.target.value)}
+                          />
+                          <Button type="submit" disabled={busy}>
+                            {t('crm.completeFollowup')}
+                          </Button>
+                        </form>
+                      ) : (
+                        <p>{t('crm.noFollowup')}</p>
+                      )
+                    }
+                  </Loaded>
+                </div>
+              )}
+              {confirmStage && (
+                <Dialog title={t('stage.confirm')} onClose={() => setConfirmStage(false)}>
+                  <p>{t('stage.finalWarning')}</p>
+                  <ErrorNotice error={error} />
+                  <Button onClick={saveStage} disabled={busy} look="danger">
+                    {t('app.confirm')}
+                  </Button>{' '}
+                  <Button onClick={() => setConfirmStage(false)}>{t('app.cancel')}</Button>
+                </Dialog>
+              )}
+              <section className="card stack">
+                <h2>{t('crm.history')}</h2>
+                <Loaded from={history}>
+                  {({ data }) =>
+                    data.length ? (
+                      <ul className="timeline">
+                        {data.map((item, index) => (
+                          <li key={`${item.at}-${index}`}>
+                            <span className="timeline-when">{formatDateTime(item.at, language)}</span>
+                            {t('crm.historyBy', {
+                              change:
+                                item.kind === 'owner_changed'
+                                  ? t('crm.ownerHistory', {
+                                      from: item.from_owner?.name ?? t('crm.none'),
+                                      to: item.to_owner?.name ?? t('crm.none'),
+                                      reason: labelValue('reason', item.reason ?? '', language),
+                                    })
+                                  : t('crm.stageHistory', {
+                                      from: historyStage(item.before, language),
+                                      to: historyStage(item.after, language),
+                                    }),
+                              actor: item.actor?.name ?? t('crm.system'),
+                            })}
+                          </li>
+                        ))}
+                      </ul>
+                    ) : (
+                      <EmptyState title={t('crm.noHistory')} />
+                    )
+                  }
+                </Loaded>
+              </section>
+            </div>
           </>
         );
       }}
@@ -616,8 +635,12 @@ export function LatePage() {
                     cell: (f) => <Link to={`/enquiries/${f.enquiry_id}`}>{f.enquiry_title}</Link>,
                   },
                   { header: t('crm.customer'), cell: (f) => f.customer_name },
-                  { header: t('crm.owner'), cell: (f) => f.owner?.name ?? t('crm.waiting') },
-                  { header: t('crm.dueHeader'), cell: (f) => formatDay(f.due_on, language) },
+                  {
+                    header: t('crm.owner'),
+                    cell: (f) =>
+                      f.owner ? <PersonName name={f.owner.name} /> : <Badge tone="act">{t('crm.waiting')}</Badge>,
+                  },
+                  { header: t('crm.dueHeader'), kind: 'short', cell: (f) => formatDay(f.due_on, language) },
                   {
                     header: t('crm.daysLate'),
                     cell: (f) =>
@@ -645,9 +668,10 @@ export function LatePage() {
                 columns={[
                   { header: t('crm.enquiry'), cell: (e) => <Link to={`/enquiries/${e.id}`}>{e.title}</Link> },
                   { header: t('crm.customer'), cell: (e) => e.customer.name },
-                  { header: t('crm.stage'), cell: (e) => labelValue('stage', e.stage, language) },
+                  { header: t('crm.stage'), cell: (e) => <StageBadge stage={e.stage} /> },
                   {
                     header: t('crm.nextFollowUp'),
+                    kind: 'short',
                     cell: (e) => (e.next_follow_up_on ? formatDay(e.next_follow_up_on, language) : '—'),
                   },
                   {

@@ -149,8 +149,8 @@ describe('report, leave letter and notices', () => {
       ]),
     });
     expect(await screen.findByRole('link', { name: /School books/ })).toBeVisible();
-    expect(await screen.findByText('Unowned orders: 1')).toBeVisible();
-    expect(await screen.findByText('Late follow-ups: 1')).toBeVisible();
+    expect(await screen.findByRole('link', { name: /^Unowned orders ?: ?1$/ })).toBeVisible();
+    expect(await screen.findByRole('link', { name: /^Late follow-ups ?: ?1$/ })).toBeVisible();
     expect(await screen.findByText('Rahim')).toBeVisible();
     expect(screen.queryByText('Tanvir')).not.toBeInTheDocument();
   });

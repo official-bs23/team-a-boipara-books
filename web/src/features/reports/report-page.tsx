@@ -8,6 +8,8 @@ import { useLoad } from '../../lib/use-load';
 import { Button } from '../../ui/button';
 import { Field } from '../../ui/field';
 import { Loaded } from '../../ui/loaded';
+import { Person } from '../../ui/person';
+import { Stat } from '../../ui/stat';
 import { Table } from '../../ui/table';
 
 interface Numbers {
@@ -32,7 +34,7 @@ export function ReportPage() {
   return (
     <>
       <h1>{t('nav.report')}</h1>
-      <div className="no-print stack narrow">
+      <div className="no-print toolbar">
         <Field
           label={t('report.month')}
           type="month"
@@ -57,15 +59,25 @@ export function ReportPage() {
             rows.push({ ...data.team, id: 'team', name: t('report.team'), employee: { id: 'team', name: '' } });
           return (
             <>
-              <p>{formatMonth(data.month, language)}</p>
+              <h2>{formatMonth(data.month, language)}</h2>
+              {data.team && (
+                <div className="card stat-row">
+                  <Stat label={t('report.won')} value={data.team.won_count} />
+                  <Stat label={t('report.open')} value={data.team.open_count} />
+                  <Stat label={t('report.lost')} value={data.team.lost_count} />
+                </div>
+              )}
               <Table
                 caption={t('nav.report')}
                 rows={rows}
                 rowKey={(r) => r.id}
                 columns={[
-                  { header: t('hr.employee'), cell: (r) => r.name },
+                  {
+                    header: t('hr.employee'),
+                    cell: (r) => (r.employee.name ? <Person name={r.name} /> : <strong>{r.name}</strong>),
+                  },
                   { header: t('report.won'), cell: (r) => formatNumber(r.won_count, language) },
-                  { header: t('report.value'), cell: (r) => formatTaka(r.won_value, language) },
+                  { header: t('report.value'), kind: 'short', cell: (r) => formatTaka(r.won_value, language) },
                   {
                     header: t('report.lost'),
                     cell: (r) => (

@@ -22,7 +22,7 @@ export function SignInPage() {
 
   return (
     <div className="sign-in">
-      <div className="sign-in-cover">
+      <header className="sign-in-cover">
         <p className="brand">
           <BookMark />
           {t('app.name')}
@@ -33,7 +33,7 @@ export function SignInPage() {
             <span key={index} />
           ))}
         </div>
-      </div>
+      </header>
       <main className="sign-in-form">
         <div className="sign-in-top">
           <LanguageSwitch />

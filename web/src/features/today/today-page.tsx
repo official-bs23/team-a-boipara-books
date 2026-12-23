@@ -11,6 +11,8 @@ import { Button } from '../../ui/button';
 import { Icon } from '../../ui/icon';
 import { Loaded } from '../../ui/loaded';
 import { ErrorNotice, Notice } from '../../ui/notice';
+import { Person } from '../../ui/person';
+import { Stat, StatLink } from '../../ui/stat';
 
 interface FollowUp {
   id: string;
@@ -107,181 +109,196 @@ export function TodayPage() {
     <>
       <p className="eyebrow">{formatDay(todayInDhaka(), language)}</p>
       <h1>{t('today.hello', { name: me.name })}</h1>
-      <section className="card stack">
-        <h2>{t('nav.attendance')}</h2>
-        <ErrorNotice error={error} />
-        <Loaded from={attendance}>
-          {(answer) => {
-            const own = checkInResult?.attendance ?? answer.data.find((record) => record.employee.id === me.id);
-            return own ? (
-              <p>{t('today.checkedInAt', { time: formatTime(own.check_in_at, language) })}</p>
-            ) : (
-              <Button look="main" disabled={busy} onClick={checkIn}>
-                {t('hr.checkIn')}
-              </Button>
-            );
-          }}
-        </Loaded>
-        {checkInResult && (
-          <Notice tone="good">
-            {t('hr.checkedIn', { waiting: checkInResult.waiting_count })}
-            <ul>
-              {checkInResult.moved.map((order) => (
-                <li key={order.enquiry_id}>
-                  {t('hr.movedToYou', { title: order.title, customer: order.customer_name })}
-                </li>
-              ))}
-            </ul>
-          </Notice>
-        )}
-      </section>
-      {canSeeEnquiries && (
-        <section className="card">
-          <h2>{t('today.followUps')}</h2>
-          <Loaded from={followUps}>
-            {(answer) =>
-              answer &&
-              (answer.data.length ? (
-                <ul>
-                  {answer.data.map((item) => (
-                    <li key={item.id}>
-                      <Link to={`/enquiries/${item.enquiry_id}`}>{item.enquiry_title}</Link> —{' '}
-                      {formatDay(item.due_on, language)}
-                    </li>
-                  ))}
-                </ul>
-              ) : (
-                <p>{t('today.noFollowUps')}</p>
-              ))
-            }
-          </Loaded>
-        </section>
-      )}
-      {canApprove && (
-        <section className="card">
-          <Loaded from={approvals}>
-            {(answer) =>
-              answer && <Link to="/leave-approvals">{t('today.pendingLeave', { count: answer.meta.total })}</Link>
-            }
-          </Loaded>
-        </section>
-      )}
-      {canApprove && (
-        <section className="card stack">
-          <Loaded from={unowned}>
-            {(answer) => answer && <Link to="/late">{t('today.unowned', { count: answer.meta.total })}</Link>}
-          </Loaded>
-          {me.role === 'manager' && (
-            <Loaded from={late}>
-              {(answer) => answer && <Link to="/late">{t('today.late', { count: answer.meta.total })}</Link>}
-            </Loaded>
-          )}
-        </section>
-      )}
-      {me.role === 'manager' && (
-        <section className="card">
-          <h2>{t('today.atWork')}</h2>
+      <div className="board">
+        <section className="card check-in">
+          <h2>{t('nav.attendance')}</h2>
+          <ErrorNotice error={error} />
           <Loaded from={attendance}>
             {(answer) => {
-              const active = answer?.data.filter((item) => !item.check_out_at) ?? [];
-              return active.length ? (
-                <ul>
-                  {active.map((item, index) => (
-                    <li key={index}>{item.employee.name}</li>
-                  ))}
-                </ul>
+              const own = checkInResult?.attendance ?? answer.data.find((record) => record.employee.id === me.id);
+              return own ? (
+                <p className="checked-in">
+                  <Icon name="attendance" />
+                  <span>{t('today.checkedInAt', { time: formatTime(own.check_in_at, language) })}</span>
+                </p>
               ) : (
-                <p>{t('today.noOneAtWork')}</p>
+                <Button look="main" disabled={busy} onClick={checkIn}>
+                  {t('hr.checkIn')}
+                </Button>
               );
             }}
           </Loaded>
+          {checkInResult && (
+            <Notice tone="good">
+              {t('hr.checkedIn', { waiting: checkInResult.waiting_count })}
+              <ul>
+                {checkInResult.moved.map((order) => (
+                  <li key={order.enquiry_id}>
+                    {t('hr.movedToYou', { title: order.title, customer: order.customer_name })}
+                  </li>
+                ))}
+              </ul>
+            </Notice>
+          )}
         </section>
-      )}
-      {me.role === 'owner' && (
-        <section className="card">
-          <Loaded from={report}>
-            {(answer) =>
-              answer && (
-                <Link to="/reports">
-                  {t('today.results', {
-                    won: answer.team.won_count,
-                    open: answer.team.open_count,
-                    lost: answer.team.lost_count,
-                  })}
-                </Link>
-              )
-            }
-          </Loaded>
-        </section>
-      )}
-      {me.role === 'staff' && (
-        <>
+        {canApprove && (
+          <div className="tiles">
+            <Loaded from={approvals}>
+              {(answer) =>
+                answer && (
+                  <StatLink to="/leave-approvals">
+                    <Stat label={t('today.pendingLeave')} value={answer.meta.total} tone="act" />
+                  </StatLink>
+                )
+              }
+            </Loaded>
+            <Loaded from={unowned}>
+              {(answer) =>
+                answer && (
+                  <StatLink to="/late">
+                    <Stat label={t('today.unowned')} value={answer.meta.total} tone="act" />
+                  </StatLink>
+                )
+              }
+            </Loaded>
+            {me.role === 'manager' && (
+              <Loaded from={late}>
+                {(answer) =>
+                  answer && (
+                    <StatLink to="/late">
+                      <Stat label={t('today.late')} value={answer.meta.total} tone="act" />
+                    </StatLink>
+                  )
+                }
+              </Loaded>
+            )}
+            {me.role === 'owner' && (
+              <Loaded from={report}>
+                {(answer) =>
+                  answer && (
+                    <StatLink to="/reports">
+                      <Stat label={t('report.won')} value={answer.team.won_count} />
+                      <Stat label={t('report.open')} value={answer.team.open_count} />
+                      <Stat label={t('report.lost')} value={answer.team.lost_count} />
+                    </StatLink>
+                  )
+                }
+              </Loaded>
+            )}
+          </div>
+        )}
+        {canSeeEnquiries && (
           <section className="card">
-            <h2>{t('today.shifts')}</h2>
-            <Loaded from={roster}>
+            <h2>{t('today.followUps')}</h2>
+            <Loaded from={followUps}>
               {(answer) =>
                 answer &&
-                (answer.entries.length ? (
-                  <ul>
-                    {answer.entries.map((shift) => (
-                      <li key={shift.id}>
-                        {formatDay(shift.date, language)}: {formatClockTime(shift.start_time, language)}–
-                        {formatClockTime(shift.end_time, language)} ({labelValue('value', shift.place, language)})
+                (answer.data.length ? (
+                  <ul className="lines">
+                    {answer.data.map((item) => (
+                      <li key={item.id}>
+                        <Link to={`/enquiries/${item.enquiry_id}`}>{item.enquiry_title}</Link>
+                        <span className={item.due_on < todayInDhaka() ? 'line-late' : undefined}>
+                          {formatDay(item.due_on, language)}
+                        </span>
                       </li>
                     ))}
                   </ul>
                 ) : (
-                  <p>{t('today.noShifts')}</p>
+                  <p>{t('today.noFollowUps')}</p>
                 ))
               }
             </Loaded>
           </section>
+        )}
+        {me.role === 'manager' && (
           <section className="card">
+            <h2>{t('today.atWork')}</h2>
+            <Loaded from={attendance}>
+              {(answer) => {
+                const active = answer?.data.filter((item) => !item.check_out_at) ?? [];
+                return active.length ? (
+                  <ul className="people">
+                    {active.map((item, index) => (
+                      <li key={index}>
+                        <Person name={item.employee.name} />
+                      </li>
+                    ))}
+                  </ul>
+                ) : (
+                  <p>{t('today.noOneAtWork')}</p>
+                );
+              }}
+            </Loaded>
+          </section>
+        )}
+        {me.role === 'staff' && (
+          <>
+            <section className="card">
+              <h2>{t('today.shifts')}</h2>
+              <Loaded from={roster}>
+                {(answer) =>
+                  answer &&
+                  (answer.entries.length ? (
+                    <ul className="lines">
+                      {answer.entries.map((shift) => (
+                        <li key={shift.id} className={shift.date === todayInDhaka() ? 'line-today' : undefined}>
+                          <span>{formatDay(shift.date, language)}</span>
+                          <span>
+                            {formatClockTime(shift.start_time, language)}–{formatClockTime(shift.end_time, language)} (
+                            {labelValue('value', shift.place, language)})
+                          </span>
+                        </li>
+                      ))}
+                    </ul>
+                  ) : (
+                    <p>{t('today.noShifts')}</p>
+                  ))
+                }
+              </Loaded>
+            </section>
             <Loaded from={balance}>
               {(answer) =>
                 answer && (
-                  <Link to="/leave">
-                    {t('hr.balance', {
-                      remaining: answer.remaining,
-                      pending: answer.pending_days,
-                      approved: answer.approved_days,
-                      entitled: answer.entitled,
-                    })}
-                  </Link>
+                  <StatLink to="/leave">
+                    <Stat label={t('hr.remaining')} value={answer.remaining} />
+                    <Stat label={t('value.pending')} value={answer.pending_days} />
+                    <Stat label={t('value.approved')} value={answer.approved_days} />
+                  </StatLink>
                 )
               }
             </Loaded>
+          </>
+        )}
+        {me.role === 'salesperson' && (
+          <section className="card">
+            <h2>{t('today.received')}</h2>
+            <Loaded from={received}>
+              {(answer) => {
+                const orders =
+                  answer?.data.filter(
+                    (notice) =>
+                      ['order_moved', 'book_fair_enquiry'].includes(notice.kind) &&
+                      new Date(notice.created_at).toLocaleDateString('en-CA', { timeZone: 'Asia/Dhaka' }) ===
+                        todayInDhaka() &&
+                      notice.payload.enquiry_id,
+                  ) ?? [];
+                return orders.length ? (
+                  <ul className="lines">
+                    {orders.map((notice) => (
+                      <li key={notice.id}>
+                        <Link to={`/enquiries/${notice.payload.enquiry_id}`}>{notice.payload.title}</Link>
+                      </li>
+                    ))}
+                  </ul>
+                ) : (
+                  <p>{t('today.noneReceived')}</p>
+                );
+              }}
+            </Loaded>
           </section>
-        </>
-      )}
-      {me.role === 'salesperson' && (
-        <section className="card">
-          <h2>{t('today.received')}</h2>
-          <Loaded from={received}>
-            {(answer) => {
-              const orders =
-                answer?.data.filter(
-                  (notice) =>
-                    ['order_moved', 'book_fair_enquiry'].includes(notice.kind) &&
-                    new Date(notice.created_at).toLocaleDateString('en-CA', { timeZone: 'Asia/Dhaka' }) ===
-                      todayInDhaka() &&
-                    notice.payload.enquiry_id,
-                ) ?? [];
-              return orders.length ? (
-                <ul>
-                  {orders.map((notice) => (
-                    <li key={notice.id}>
-                      <Link to={`/enquiries/${notice.payload.enquiry_id}`}>{notice.payload.title}</Link>
-                    </li>
-                  ))}
-                </ul>
-              ) : (
-                <p>{t('today.noneReceived')}</p>
-              );
-            }}
-          </Loaded>
-        </section>
-      )}
+        )}
+      </div>
       {others.length > 0 && (
         <nav className="shortcuts" aria-label={t('today.go')}>
           {others.map(

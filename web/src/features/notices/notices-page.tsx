@@ -60,7 +60,7 @@ export function NoticesPage() {
         {({ data, meta }) =>
           data.length ? (
             <>
-              <ul className="stack">
+              <ul className="stack notices">
                 {data.map((n) => {
                   const destination = n.payload.enquiry_id
                     ? `/enquiries/${n.payload.enquiry_id}`
@@ -72,7 +72,7 @@ export function NoticesPage() {
                           : '/leave'
                         : null;
                   return (
-                    <li key={n.id} className="card">
+                    <li key={n.id} className={n.read_at ? 'card' : 'card notice-new'}>
                       <p>{destination ? <Link to={destination}>{description(n)}</Link> : description(n)}</p>
                       {n.kind === 'orders_waiting' && n.payload.enquiries && (
                         <ul>
@@ -81,7 +81,7 @@ export function NoticesPage() {
                           ))}
                         </ul>
                       )}
-                      <p>{formatDateTime(n.created_at, language)}</p>
+                      <p className="timeline-when">{formatDateTime(n.created_at, language)}</p>
                       {!n.read_at && (
                         <Button disabled={busy} onClick={() => read(n.id)}>
                           {t('notices.read')}

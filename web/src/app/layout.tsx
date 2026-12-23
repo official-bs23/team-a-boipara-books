@@ -26,7 +26,7 @@ export function Layout() {
         <Menu screens={screensFor(me.role)} />
       </header>
       <div className="desk">
-        <div className="bar">
+        <div className="bar" role="region" aria-label={t('app.account')}>
           <p className="who">
             <strong>{me.name}</strong> <span>{t(`role.${me.role}`)}</span>
           </p>
