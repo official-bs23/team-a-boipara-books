@@ -4,6 +4,67 @@ import { describe, expect, it } from 'vitest';
 import { pageOf, renderApp } from '../test/render-app';
 
 describe('CRM pages', () => {
+  it('requires an explicit stage choice and confirmation before marking won', async () => {
+    const calls = renderApp('/enquiries/e1', 'salesperson', {
+      'GET /enquiries/e1/history': { data: [] },
+      'GET /enquiries/e1': {
+        id: 'e1',
+        title: 'Books',
+        customer_id: 'c',
+        customer_name: 'School',
+        stage: 'quotation',
+        estimated_value: 200,
+        owner: { name: 'Rahim' },
+      },
+      'GET /follow-ups': pageOf([]),
+      'PATCH /enquiries/e1/stage': {},
+    });
+    const stage = await screen.findByLabelText('New stage');
+    expect(stage).toHaveValue('');
+    expect(screen.getByRole('button', { name: 'Update stage' })).toBeDisabled();
+    await userEvent.selectOptions(stage, 'won');
+    await userEvent.click(screen.getByRole('button', { name: 'Update stage' }));
+    expect(screen.getByRole('dialog')).toBeVisible();
+    expect(calls.some((call) => call.method === 'PATCH')).toBe(false);
+    await userEvent.click(screen.getByRole('button', { name: 'Confirm' }));
+    await waitFor(() => expect(calls.find((call) => call.method === 'PATCH')?.body).toEqual({ stage: 'won' }));
+  });
+
+  it('shows stage changes and owner reasons as readable text', async () => {
+    renderApp('/enquiries/e1', 'salesperson', {
+      'GET /enquiries/e1/history': {
+        data: [
+          {
+            kind: 'stage_changed',
+            before: { stage: 'new' },
+            after: { stage: 'quotation' },
+            actor: { name: 'Rahim' },
+            at: '2026-12-22',
+          },
+          {
+            kind: 'owner_changed',
+            from_owner: null,
+            to_owner: { name: 'Rahim' },
+            reason: 'leave_approved',
+            actor: { name: 'Kamal' },
+            at: '2026-12-22',
+          },
+        ],
+      },
+      'GET /enquiries/e1': {
+        id: 'e1',
+        title: 'Books',
+        customer_id: 'c',
+        customer_name: 'School',
+        stage: 'quotation',
+        estimated_value: 200,
+        owner: { name: 'Rahim' },
+      },
+      'GET /follow-ups': pageOf([]),
+    });
+    expect(await screen.findByText(/New to Quotation/)).toBeVisible();
+    expect(screen.getByText(/Leave approved/)).toBeVisible();
+  });
   it('lets a salesperson find customers', async () => {
     renderApp('/customers', 'salesperson', {
       'GET /customers': pageOf([{ id: '1', name: 'Udayan School', type: 'school', phone: '01711000001' }]),
@@ -182,6 +243,7 @@ describe('CRM pages', () => {
         next_follow_up_on: '2026-12-27',
       }),
     );
+    await userEvent.selectOptions(screen.getByLabelText('New stage'), 'quotation');
     await userEvent.click(screen.getByRole('button', { name: 'Update stage' }));
     await waitFor(() => expect(calls.find((call) => call.method === 'PATCH')?.body).toEqual({ stage: 'quotation' }));
   });
@@ -224,9 +286,11 @@ describe('CRM pages', () => {
       'GET /follow-ups': pageOf([]),
       'PATCH /enquiries/e1/stage': {},
     });
-    await userEvent.type(await screen.findByLabelText('Estimated value (optional)'), '300');
+    await userEvent.selectOptions(await screen.findByLabelText('New stage'), 'quotation');
+    await userEvent.type(screen.getByLabelText('Estimated value (optional)'), '300');
     await userEvent.selectOptions(screen.getByLabelText('New stage'), 'lost');
     await userEvent.click(screen.getByRole('button', { name: 'Update stage' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Confirm' }));
     await waitFor(() =>
       expect(calls.find((call) => call.method === 'PATCH')?.body).toEqual({ stage: 'lost', lost_reason: 'price' }),
     );

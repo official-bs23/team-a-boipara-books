@@ -61,6 +61,24 @@ export const LABELS = {
   'employees.inactive': { en: 'Inactive', bn: 'নিষ্ক্রিয়' },
 
   'settings.cap': { en: 'Open orders one person may hold', bn: 'একজনের কাছে সর্বোচ্চ খোলা অর্ডার' },
+  'stage.new': { en: 'New', bn: 'নতুন' },
+  'stage.quotation': { en: 'Quotation', bn: 'দরপত্র' },
+  'stage.won': { en: 'Won', bn: 'সফল' },
+  'stage.lost': { en: 'Lost', bn: 'ব্যর্থ' },
+  'reason.created': { en: 'Created', bn: 'তৈরি' },
+  'reason.manual': { en: 'Changed by hand', bn: 'হাতে পরিবর্তন' },
+  'reason.leave_approved': { en: 'Leave approved', bn: 'ছুটি অনুমোদিত' },
+  'reason.owner_on_leave': { en: 'Owner on leave', bn: 'দায়িত্বপ্রাপ্ত ব্যক্তি ছুটিতে' },
+  'reason.check_in': { en: 'Check-in', bn: 'উপস্থিতি' },
+  'reason.cap_reached': { en: 'Order limit reached', bn: 'অর্ডারের সীমা পূর্ণ' },
+  'reason.book_fair': { en: 'Book fair', bn: 'বইমেলা' },
+  'stage.select': { en: 'Select a stage', bn: 'একটি ধাপ বেছে নিন' },
+  'stage.confirm': { en: 'Confirm final stage', bn: 'চূড়ান্ত ধাপ নিশ্চিত করুন' },
+  'stage.finalWarning': {
+    en: 'This change is final and cannot be undone.',
+    bn: 'এই পরিবর্তন চূড়ান্ত এবং পূর্বাবস্থায় ফেরানো যাবে না।',
+  },
+  'app.confirm': { en: 'Confirm', bn: 'নিশ্চিত করুন' },
 } satisfies Record<string, Record<Language, string>>;
 
 export type LabelKey = keyof typeof LABELS;

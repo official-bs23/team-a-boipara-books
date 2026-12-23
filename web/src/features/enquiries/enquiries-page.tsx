@@ -3,9 +3,12 @@ import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import { useMe } from '../../app/session';
 import { api, Page, query } from '../../lib/api';
 import { formatDateTime, formatTaka } from '../../lib/format';
+import { LABELS, LabelKey } from '../../lib/labels';
+import { useLanguage } from '../../lib/language';
 import { useAction, useLoad } from '../../lib/use-load';
 import { Button } from '../../ui/button';
 import { Field, Select } from '../../ui/field';
+import { Dialog } from '../../ui/dialog';
 import { EmptyState, Loaded } from '../../ui/loaded';
 import { ErrorNotice } from '../../ui/notice';
 import { Pager } from '../../ui/pager';
@@ -46,6 +49,14 @@ interface History {
   at: string;
   before?: unknown;
   after?: unknown;
+}
+function historyLabel(prefix: string, value: string, language: 'en' | 'bn'): string {
+  const key = `${prefix}.${value}` as LabelKey;
+  return key in LABELS ? LABELS[key][language] : value.replaceAll('_', ' ');
+}
+function historyStage(value: unknown, language: 'en' | 'bn'): string {
+  const stage = (value as { stage?: string } | null)?.stage;
+  return stage ? historyLabel('stage', stage, language) : '—';
 }
 const options = (values: string[]) => values.map((value) => ({ value, label: value.replaceAll('_', ' ') }));
 const stages = options(['new', 'quotation', 'won', 'lost']);
@@ -278,6 +289,7 @@ function LostFields({
 export function EnquiryDetailPage() {
   const { id = '' } = useParams();
   const me = useMe();
+  const { language, t } = useLanguage();
   const enquiry = useLoad(id, () => api.get<Enquiry>(`/enquiries/${id}`));
   const history = useLoad(`${id}-history`, () => api.get<{ data: History[] }>(`/enquiries/${id}/history`));
   const followUps = useLoad(`${id}-followups`, () => allPages<FollowUp>('/follow-ups'));
@@ -292,15 +304,15 @@ export function EnquiryDetailPage() {
   const [owner, setOwner] = useState('');
   const [outcome, setOutcome] = useState('');
   const [next, setNext] = useState('');
+  const [confirmStage, setConfirmStage] = useState(false);
   const refresh = () => {
     enquiry.reload();
     history.reload();
     followUps.reload();
   };
-  const changeStage = (event: FormEvent) => {
-    event.preventDefault();
+  const saveStage = () => {
     void run(async () => {
-      const target = stage || (enquiry.data?.stage === 'new' ? 'quotation' : 'won');
+      const target = stage;
       await api.patch(`/enquiries/${id}/stage`, {
         stage: target,
         ...(target === 'quotation' && value ? { estimated_value: Number(value) } : {}),
@@ -308,8 +320,15 @@ export function EnquiryDetailPage() {
       });
       setStage('');
       setValue('');
+      setConfirmStage(false);
       refresh();
     });
+  };
+  const changeStage = (event: FormEvent) => {
+    event.preventDefault();
+    if (!stage) return;
+    if (stage === 'won' || stage === 'lost') setConfirmStage(true);
+    else saveStage();
   };
   const changeOwner = (event: FormEvent) => {
     event.preventDefault();
@@ -333,7 +352,7 @@ export function EnquiryDetailPage() {
       {(e) => {
         const pending = followUps.data?.find((f) => f.enquiry_id === id && f.status === 'pending');
         const open = e.stage === 'new' || e.stage === 'quotation';
-        const target = stage || (e.stage === 'new' ? 'quotation' : 'won');
+        const target = stage;
         return (
           <>
             <h1>{e.title}</h1>
@@ -347,10 +366,16 @@ export function EnquiryDetailPage() {
                 <h2>Change stage</h2>
                 <Select
                   label="New stage"
+                  required
                   value={target}
-                  options={stages.filter(
-                    (s) => s.value === 'lost' || (e.stage === 'new' ? s.value === 'quotation' : s.value === 'won'),
-                  )}
+                  options={[
+                    { value: '', label: t('stage.select') },
+                    ...stages
+                      .filter(
+                        (s) => s.value === 'lost' || (e.stage === 'new' ? s.value === 'quotation' : s.value === 'won'),
+                      )
+                      .map((s) => ({ ...s, label: historyLabel('stage', s.value, language) })),
+                  ]}
                   onChange={(event) => setStage(event.target.value)}
                 />
                 {target === 'quotation' && (
@@ -366,10 +391,19 @@ export function EnquiryDetailPage() {
                 {target === 'lost' && (
                   <LostFields reason={reason} note={note} setReason={setReason} setNote={setNote} />
                 )}
-                <Button type="submit" disabled={busy}>
+                <Button type="submit" disabled={busy || !stage}>
                   Update stage
                 </Button>
               </form>
+            )}
+            {confirmStage && (
+              <Dialog title={t('stage.confirm')} onClose={() => setConfirmStage(false)}>
+                <p>{t('stage.finalWarning')}</p>
+                <Button onClick={saveStage} disabled={busy} look="danger">
+                  {t('app.confirm')}
+                </Button>{' '}
+                <Button onClick={() => setConfirmStage(false)}>{t('app.cancel')}</Button>
+              </Dialog>
             )}
             {open && me.role !== 'salesperson' && (
               <form className="card stack narrow" onSubmit={changeOwner}>
@@ -429,8 +463,8 @@ export function EnquiryDetailPage() {
                       <li key={`${item.at}-${index}`}>
                         {formatDateTime(item.at)} —{' '}
                         {item.kind === 'owner_changed'
-                          ? `Owner: ${item.from_owner?.name ?? 'None'} → ${item.to_owner?.name ?? 'None'} (${item.reason ?? ''})`
-                          : `Stage changed: ${JSON.stringify(item.before)} → ${JSON.stringify(item.after)}`}{' '}
+                          ? `Owner: ${item.from_owner?.name ?? 'None'} → ${item.to_owner?.name ?? 'None'} (${historyLabel('reason', item.reason ?? '', language)})`
+                          : `Stage changed: ${historyStage(item.before, language)} to ${historyStage(item.after, language)}`}{' '}
                         by {item.actor?.name ?? 'System'}
                       </li>
                     ))}
