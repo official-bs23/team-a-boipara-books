@@ -15,11 +15,12 @@ describe('report, leave letter and notices', () => {
         team: numbers,
       },
     });
-    expect(await screen.findByText('নুসরাত জাহান')).toBeVisible();
-    expect(screen.getByText('December 2026')).toBeVisible();
+    const table = await screen.findByRole('table');
+    expect(within(table).getByText('নুসরাত জাহান')).toBeVisible();
+    expect(screen.getByRole('heading', { name: 'December 2026' })).toBeVisible();
     expect(screen.getAllByText('৳ 1,50,000').length).toBeGreaterThan(0);
     expect(screen.getByText('Team total')).toBeVisible();
-    expect(screen.getByText('Unowned')).toBeVisible();
+    expect(within(table).getByText('Unowned')).toBeVisible();
     expect(screen.getAllByText('Price: 1').length).toBeGreaterThan(0);
     await userEvent.click(screen.getByRole('button', { name: 'বাংলা' }));
     expect(screen.getAllByText('৳ ১,৫০,০০০').length).toBeGreaterThan(0);

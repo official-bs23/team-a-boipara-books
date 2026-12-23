@@ -1,6 +1,5 @@
 import { useState } from 'react';
 import { useMe } from '../../app/session';
-import { api } from '../../lib/api';
 import { formatMonth, formatNumber, formatTaka, todayInDhaka } from '../../lib/format';
 import { labelValue } from '../../lib/label-value';
 import { useLanguage } from '../../lib/language';
@@ -9,28 +8,15 @@ import { Button } from '../../ui/button';
 import { Field } from '../../ui/field';
 import { Loaded } from '../../ui/loaded';
 import { Person } from '../../ui/person';
-import { Stat } from '../../ui/stat';
 import { Table } from '../../ui/table';
-
-interface Numbers {
-  won_count: number;
-  won_value: number;
-  lost_count: number;
-  lost_by_reason: Record<string, number>;
-  open_count: number;
-}
-interface Report {
-  month: string;
-  rows: (Numbers & { employee: { id: string; name: string } })[];
-  unowned: Numbers | null;
-  team: Numbers | null;
-}
+import { readReport } from './report';
+import { SalesCharts } from './sales-charts';
 
 export function ReportPage() {
   const me = useMe();
   const { language, t } = useLanguage();
   const [month, setMonth] = useState(() => todayInDhaka().slice(0, 7));
-  const report = useLoad(`report-${month}`, () => api.get<Report>(`/reports/enquiries?month=${month}`));
+  const report = useLoad(`report-${month}`, () => readReport(month));
   return (
     <>
       <h1>{t('nav.report')}</h1>
@@ -45,6 +31,7 @@ export function ReportPage() {
         />
         <Button onClick={() => window.print()}>{t('report.print')}</Button>
       </div>
+      <SalesCharts month={month} onMonth={setMonth} />
       <Loaded from={report}>
         {(data) => {
           const rows = data.rows.map((r) => ({ ...r, id: r.employee.id, name: r.employee.name }));
@@ -60,13 +47,6 @@ export function ReportPage() {
           return (
             <>
               <h2>{formatMonth(data.month, language)}</h2>
-              {data.team && (
-                <div className="card stat-row">
-                  <Stat label={t('report.won')} value={data.team.won_count} />
-                  <Stat label={t('report.open')} value={data.team.open_count} />
-                  <Stat label={t('report.lost')} value={data.team.lost_count} />
-                </div>
-              )}
               <Table
                 caption={t('nav.report')}
                 rows={rows}

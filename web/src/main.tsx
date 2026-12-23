@@ -18,6 +18,7 @@ import './styles/tokens.css';
 import './styles/base.css';
 import './styles/frame.css';
 import './styles/ui.css';
+import './styles/charts.css';
 
 createRoot(document.getElementById('root') as HTMLElement).render(
   <StrictMode>

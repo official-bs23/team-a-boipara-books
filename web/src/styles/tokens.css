@@ -19,6 +19,11 @@
   --info-tint: #e3edf9;
   --plum: #6b2f5f;
   --plum-tint: #f5e6f1;
+  --chart-won: #0f8060;
+  --chart-won-soft: #559e85;
+  --chart-open: #3f78b8;
+  --chart-lost: #d8573f;
+  --chart-track: #e6efea;
   --line: #7f8c86;
   --rule: #dce3df;
   --display: 'Anek Latin', 'Anek Bangla', 'Noto Sans', 'Noto Sans Bengali', sans-serif;

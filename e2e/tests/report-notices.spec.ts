@@ -25,7 +25,7 @@ test('prints the monthly report with Bangla names', async ({ page }) => {
   });
   await page.goto('/reports');
   await page.getByLabel('Month').fill('2026-12');
-  await expect(page.getByText('December 2026')).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'December 2026' })).toBeVisible();
   await expect(page.getByRole('row', { name: /নুসরাত জাহান/ })).toContainText('৳ 1,50,000');
   await expect(page.getByRole('button', { name: 'Print' })).toBeVisible();
   const month = await page.getByLabel('Month').boundingBox();
@@ -36,6 +36,20 @@ test('prints the monthly report with Bangla names', async ({ page }) => {
   expect(print!.x).toBeGreaterThan(month!.x + month!.width);
   await page.emulateMedia({ media: 'print' });
   await expect(page.getByRole('button', { name: 'Print' })).toBeHidden();
+});
+
+test('chooses a month in the sales chart with the keyboard', async ({ page }) => {
+  await signIn(page, 'farhana');
+  const months = page.getByRole('group', { name: 'Choose a month' });
+  const last = months.getByRole('radio').last();
+  await expect(last).toBeChecked();
+  await last.focus();
+  await page.keyboard.press('ArrowLeft');
+  await expect(months.getByRole('radio').nth(4)).toBeChecked();
+  await expect(page.locator('.headline')).toContainText('৳ 58,500');
+  await expect(months.locator('.column').nth(4).locator('.tip')).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(months.locator('.column').nth(4).locator('.tip')).toBeHidden();
 });
 
 test('prints a leave letter with a Bangla name', async ({ page }) => {

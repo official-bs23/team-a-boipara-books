@@ -13,6 +13,7 @@ import { Loaded } from '../../ui/loaded';
 import { ErrorNotice, Notice } from '../../ui/notice';
 import { Person } from '../../ui/person';
 import { Stat, StatLink } from '../../ui/stat';
+import { SalesCharts } from '../reports/sales-charts';
 
 interface FollowUp {
   id: string;
@@ -77,11 +78,6 @@ export function TodayPage() {
     me.role === 'manager' ? api.get<Page<unknown>>('/follow-ups/late?page_size=1') : Promise.resolve(null),
   );
   const attendance = useLoad(`today-attendance-${me.role}`, () => attendanceToday());
-  const report = useLoad(`today-report-${me.role}`, () =>
-    me.role === 'owner'
-      ? api.get<{ team: { won_count: number; lost_count: number; open_count: number } }>('/reports/enquiries')
-      : Promise.resolve(null),
-  );
   const roster = useLoad(`today-roster-${me.role}`, () =>
     me.role === 'staff' ? api.get<{ entries: Shift[] }>(`/roster?week=${thisSunday()}`) : Promise.resolve(null),
   );
@@ -95,6 +91,7 @@ export function TodayPage() {
   const received = useLoad(`today-received-${me.role}`, () =>
     me.role === 'salesperson' ? api.get<Page<ReceivedNotice>>('/notifications?page_size=100') : Promise.resolve(null),
   );
+  const [month, setMonth] = useState(() => todayInDhaka().slice(0, 7));
   const { error, busy, run } = useAction();
   const [checkInResult, setCheckIn] = useState<CheckIn | null>(null);
   const checkIn = () =>
@@ -172,21 +169,9 @@ export function TodayPage() {
                 }
               </Loaded>
             )}
-            {me.role === 'owner' && (
-              <Loaded from={report}>
-                {(answer) =>
-                  answer && (
-                    <StatLink to="/reports">
-                      <Stat label={t('report.won')} value={answer.team.won_count} />
-                      <Stat label={t('report.open')} value={answer.team.open_count} />
-                      <Stat label={t('report.lost')} value={answer.team.lost_count} />
-                    </StatLink>
-                  )
-                }
-              </Loaded>
-            )}
           </div>
         )}
+        {canSeeEnquiries && <SalesCharts month={month} onMonth={setMonth} />}
         {canSeeEnquiries && (
           <section className="card">
             <h2>{t('today.followUps')}</h2>

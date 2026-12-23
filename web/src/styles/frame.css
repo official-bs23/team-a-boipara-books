@@ -269,7 +269,7 @@ main#page > :nth-child(n + 4) {
   gap: 1rem;
 }
 
-.board > section:last-child:nth-of-type(even) {
+.board > section:last-child:nth-of-type(odd) {
   grid-column: 1 / -1;
 }
 

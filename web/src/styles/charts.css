@@ -1,0 +1,445 @@
+/* The charts of the Today page and the monthly report. */
+
+@keyframes grow-up {
+  from {
+    transform: scaleY(0);
+  }
+}
+
+@keyframes grow-right {
+  from {
+    transform: scaleX(0);
+  }
+}
+
+@keyframes turn {
+  from {
+    opacity: 0;
+    transform: rotate(-150deg);
+  }
+}
+
+.sales {
+  display: grid;
+  grid-column: 1 / -1;
+  container: sales / inline-size;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1.25rem;
+}
+
+.sales-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+.sales-body {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1.75rem 2.5rem;
+}
+
+.sales-part {
+  display: grid;
+  align-content: start;
+  gap: 1rem;
+}
+
+.sales-part + .sales-part,
+.sales-months + .sales-part {
+  padding-top: 1.5rem;
+  border-top: 1px solid var(--rule);
+}
+
+.headline {
+  color: var(--ink-soft);
+}
+
+.headline-number {
+  color: var(--ink);
+  font-family: var(--display);
+  font-size: var(--text-number);
+  font-weight: 700;
+  line-height: 1.1;
+}
+
+/* A few choices in one frame. */
+.choice {
+  display: flex;
+  gap: 2px;
+  margin: 0;
+  padding: 3px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--paper);
+  box-shadow: inset 0 0 0 1px var(--rule);
+}
+
+.choice label {
+  position: relative;
+  display: grid;
+  place-items: center;
+  min-width: 5rem;
+  min-height: 2.375rem;
+  padding: 0 1rem;
+  border-radius: 999px;
+  color: var(--ink-soft);
+  font-size: var(--text-small);
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 160ms;
+}
+
+.choice label:hover {
+  color: var(--ink);
+}
+
+.choice label:has(:checked) {
+  color: #fff;
+  background: var(--spine);
+}
+
+.choice input,
+.column input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.choice label:has(:focus-visible) {
+  outline: 3px solid var(--spine);
+  outline-offset: 2px;
+}
+
+/* Columns over time. */
+.columns-chart {
+  display: grid;
+  grid-auto-columns: minmax(0, 1fr);
+  grid-auto-flow: column;
+  min-width: 0;
+  margin: 1.25rem 0 0;
+  padding: 0;
+  border: 0;
+}
+
+.column {
+  position: relative;
+  display: grid;
+  gap: 0.5rem;
+  border-radius: var(--corner);
+  text-align: center;
+  cursor: pointer;
+}
+
+.column:has(:focus-visible) {
+  outline: 3px solid var(--spine);
+  outline-offset: 2px;
+}
+
+.column-plot {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 0.25rem;
+  height: 12rem;
+  border-bottom: 1px solid var(--line);
+}
+
+.column-value {
+  color: var(--ink-soft);
+  font-size: var(--text-small);
+  white-space: nowrap;
+}
+
+/* The column takes its share of the height that the number above it leaves free. */
+.column-bar {
+  width: 1.5rem;
+  height: calc(var(--share) * (100% - 1.75rem));
+  border-radius: 4px 4px 0 0;
+  background: var(--chart-won-soft);
+  transform-origin: bottom;
+  animation: grow-up 620ms cubic-bezier(0.2, 0.8, 0.2, 1) backwards;
+  transition:
+    height 420ms cubic-bezier(0.2, 0.8, 0.2, 1),
+    background-color 160ms;
+  forced-color-adjust: none;
+}
+
+.column:nth-of-type(n + 3) .column-bar {
+  animation-delay: 80ms;
+}
+
+.column:nth-of-type(n + 5) .column-bar {
+  animation-delay: 160ms;
+}
+
+.column:hover .column-bar,
+.column:has(:checked) .column-bar {
+  background: var(--chart-won);
+}
+
+.column-name {
+  justify-self: center;
+  padding: 0.125rem 0.625rem;
+  border-radius: 999px;
+  color: var(--ink-soft);
+  font-size: var(--text-small);
+}
+
+.column:has(:checked) .column-value {
+  color: var(--ink);
+  font-weight: 700;
+}
+
+.column:has(:checked) .column-name {
+  color: var(--spine-dark);
+  background: var(--spine-tint);
+  font-weight: 700;
+}
+
+.tip {
+  position: absolute;
+  bottom: 100%;
+  left: 50%;
+  z-index: 1;
+  display: grid;
+  visibility: hidden;
+  padding: 0.625rem 0.875rem;
+  border-radius: var(--corner);
+  color: #fff;
+  background: var(--spine-deep);
+  box-shadow: 0 10px 28px #0a332640;
+  font-size: var(--text-small);
+  line-height: 1.4;
+  text-align: left;
+  white-space: nowrap;
+  opacity: 0;
+  transform: translate(-50%, 6px);
+  transition:
+    opacity 140ms,
+    transform 140ms;
+}
+
+.column:first-of-type .tip {
+  left: 0;
+  transform: translate(0, 6px);
+}
+
+.column:last-of-type .tip {
+  right: 0;
+  left: auto;
+  transform: translate(0, 6px);
+}
+
+.tip strong {
+  font-size: 1.125rem;
+}
+
+.tip-name {
+  color: #c4ddd2;
+}
+
+.column:hover .tip,
+.column:has(:focus-visible) .tip {
+  visibility: visible;
+  opacity: 1;
+}
+
+.columns-chart.tip-off .tip {
+  visibility: hidden;
+}
+
+/* The ring and its list. */
+.ring {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 1rem 1.5rem;
+}
+
+.ring svg {
+  flex: none;
+  width: 9.5rem;
+  height: 9.5rem;
+}
+
+.ring circle {
+  fill: none;
+  stroke-width: 11;
+  transform: rotate(-90deg);
+  transform-origin: 50% 50%;
+  transition:
+    opacity 160ms,
+    stroke-dasharray 420ms,
+    stroke-dashoffset 420ms;
+  forced-color-adjust: none;
+}
+
+.ring svg:has(circle) {
+  animation: turn 620ms cubic-bezier(0.2, 0.8, 0.2, 1) backwards;
+}
+
+.ring text {
+  fill: var(--ink);
+  text-anchor: middle;
+}
+
+.ring-total {
+  font-family: var(--display);
+  font-size: 21px;
+  font-weight: 700;
+}
+
+.ring .ring-unit {
+  fill: var(--ink-soft);
+  font-size: 9px;
+}
+
+.part-won {
+  --part: var(--chart-won);
+}
+
+.part-open {
+  --part: var(--chart-open);
+}
+
+.part-lost {
+  --part: var(--chart-lost);
+}
+
+.ring circle[class] {
+  stroke: var(--part);
+}
+
+.ring circle.part-far {
+  opacity: 0.3;
+}
+
+.legend {
+  display: grid;
+  flex: 1 1 9rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.legend li {
+  display: grid;
+  grid-template-columns: auto 1fr auto 3.25rem;
+  align-items: center;
+  gap: 0.625rem;
+  padding: 0.375rem 0;
+}
+
+.legend li + li {
+  border-top: 1px solid var(--rule);
+}
+
+.legend-mark {
+  width: 0.75rem;
+  height: 0.75rem;
+  border-radius: 3px;
+  background: var(--part);
+  forced-color-adjust: none;
+}
+
+.legend-share {
+  color: var(--ink-soft);
+  font-size: var(--text-small);
+  text-align: right;
+}
+
+/* One bar for each person. */
+.bars {
+  display: grid;
+  gap: 1rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.bar-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 0.5rem 1rem;
+}
+
+.bar-value {
+  font-weight: 600;
+}
+
+.bar-track {
+  grid-column: 1 / -1;
+  height: 0.5rem;
+  border-radius: 0 4px 4px 0;
+  background: var(--chart-track);
+}
+
+.bar-fill {
+  display: block;
+  width: calc(var(--share) * 100%);
+  height: 100%;
+  border-radius: 0 4px 4px 0;
+  background: var(--chart-won);
+  transform-origin: left;
+  animation: grow-right 620ms cubic-bezier(0.2, 0.8, 0.2, 1) backwards;
+  transition: width 420ms cubic-bezier(0.2, 0.8, 0.2, 1);
+  forced-color-adjust: none;
+}
+
+@container sales (width < 28rem) {
+  .column-value {
+    font-size: 0.75rem;
+  }
+
+  .column:not(:has(:checked)) .column-value {
+    visibility: hidden;
+  }
+
+  .column-name {
+    padding-inline: 0.25rem;
+    font-size: 0.75rem;
+  }
+
+  .ring {
+    justify-content: center;
+  }
+}
+
+@container sales (width >= 40rem) {
+  .sales-body {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .sales-body:not(.sales-own) .sales-months {
+    grid-column: 1 / -1;
+  }
+
+  .sales-own .sales-part {
+    padding-top: 0;
+    border-top: 0;
+  }
+}
+
+@container sales (width >= 62rem) {
+  .sales-body:not(.sales-own) {
+    grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr) minmax(0, 1fr);
+  }
+
+  .sales-body:not(.sales-own) .sales-months {
+    grid-column: auto;
+  }
+
+  .sales-body .sales-part {
+    padding-top: 0;
+    border-top: 0;
+  }
+}
