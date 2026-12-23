@@ -4,6 +4,7 @@ export type Language = 'en' | 'bn';
 export const LABELS = {
   'app.name': { en: 'Boipara Books', bn: 'বইপাড়া বুকস' },
   'app.skip': { en: 'Skip to the page', bn: 'মূল পাতায় যান' },
+  'app.tools': { en: 'Notices and language', bn: 'বিজ্ঞপ্তি ও ভাষা' },
   'app.account': { en: 'Your account', bn: 'আপনার অ্যাকাউন্ট' },
   'app.pages': { en: 'Pages', bn: 'পাতা' },
   'app.menu': { en: 'Main menu', bn: 'প্রধান মেনু' },

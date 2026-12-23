@@ -1,6 +1,6 @@
 import { screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { person, refuse, renderApp } from '../test/render-app';
 
 const menu = () => screen.findByRole('navigation', { name: 'Main menu' });
@@ -101,5 +101,27 @@ describe('settings', () => {
     await userEvent.click(screen.getByRole('button', { name: 'Save' }));
     expect(await screen.findByText('This value is out of range.')).toBeVisible();
     expect(cap).toHaveAttribute('aria-invalid', 'true');
+  });
+});
+
+describe('the account', () => {
+  it('stands at the foot of the side rail on a computer', async () => {
+    renderApp('/', 'manager');
+    const account = within(await screen.findByRole('group', { name: 'Your account' }));
+    expect(account.getByText('Kamal Uddin')).toBeVisible();
+    expect(account.getByText('Manager')).toBeVisible();
+    expect(screen.getAllByRole('button', { name: 'Sign out' })).toEqual([
+      account.getByRole('button', { name: 'Sign out' }),
+    ]);
+  });
+
+  it('stands in the bar on a phone', async () => {
+    const phone = Object.assign(new EventTarget(), { matches: true }) as MediaQueryList;
+    vi.spyOn(window, 'matchMedia').mockReturnValue(phone);
+    renderApp('/', 'manager');
+    const bar = within(await screen.findByRole('region', { name: 'Notices and language' }));
+    expect(bar.getByText('Kamal Uddin')).toBeVisible();
+    expect(bar.getByRole('button', { name: 'Sign out' })).toBeVisible();
+    expect(screen.queryByRole('group', { name: 'Your account' })).not.toBeInTheDocument();
   });
 });
