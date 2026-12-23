@@ -626,3 +626,11 @@ Md. Mostafizur Rahman After approved, please merge with "Create a merge commit",
 **Context**: CONSTRUCTION - Build and Test.
 
 ---
+
+### The Sliders in the 3D Page
+**Timestamp**: 2026-12-23T19:43:41Z
+**User Input**: "If I update the Rahim/Tanvir slider, don't impact on the result!"
+**AI Response**: "In the scene Try it yourself, both sliders change who gets the order now, with the reason under the name."
+**Context**: CONSTRUCTION - Build and Test.
+
+---
