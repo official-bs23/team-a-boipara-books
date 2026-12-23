@@ -2,7 +2,7 @@
 
 BMAD agent: Architect
 
-Boipara Desk has three parts. Staff open the **web app** (React) in a browser on the shop PC or a phone. The web app calls the **API** (NestJS) under `/api/v1`. The API keeps all data in **PostgreSQL**. There are no queues, scheduled jobs or outside services: the two events that move orders, a leave approval and a check-in, are ordinary requests that finish in one database transaction.
+Boipara Books has three parts. Staff open the **web app** (React) in a browser on the shop PC or a phone. The web app calls the **API** (NestJS) under `/api/v1`. The API keeps all data in **PostgreSQL**. There are no queues, scheduled jobs or outside services: the two events that move orders, a leave approval and a check-in, are ordinary requests that finish in one database transaction.
 
 ## Back end and front end
 

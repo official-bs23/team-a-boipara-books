@@ -1,4 +1,5 @@
-import { render } from '@testing-library/react';
+import { render, screen, within } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
 import { MemoryRouter } from 'react-router-dom';
 import { vi } from 'vitest';
 import { App } from '../app/app';
@@ -86,3 +87,11 @@ export const pageOf = <T,>(data: T[], page = 1, total_pages = 1) => ({
   data,
   meta: { page, page_size: 20, total: data.length, total_pages },
 });
+
+/** Changes the labels to the other language, from the account menu. */
+export async function changeLanguage() {
+  await userEvent.click(
+    within(await screen.findByRole('group', { name: /Your account|আপনার অ্যাকাউন্ট/ })).getByRole('button'),
+  );
+  await userEvent.click(screen.getByRole('button', { name: /^(Language|ভাষা)/ }));
+}

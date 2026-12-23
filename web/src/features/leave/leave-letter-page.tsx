@@ -23,7 +23,7 @@ export function LeaveLetterPage() {
       <Loaded from={leave}>
         {(item) =>
           item.status === 'approved' ? (
-            <>
+            <div className="card letter">
               <p>
                 <strong>{t('letter.shop')}</strong>
               </p>
@@ -44,7 +44,7 @@ export function LeaveLetterPage() {
               <div className="no-print">
                 <Button onClick={() => window.print()}>{t('report.print')}</Button>
               </div>
-            </>
+            </div>
           ) : (
             <p>{t('letter.notApproved')}</p>
           )

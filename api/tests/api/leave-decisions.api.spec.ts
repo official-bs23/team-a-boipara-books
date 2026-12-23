@@ -60,6 +60,13 @@ describe('deciding leave', () => {
       .select({ kind: notifications.kind, payload: notifications.payload })
       .from(notifications)
       .where(eq(notifications.recipientId, person.id));
+  const about = ({ id, name }: Person, leaveId: string) => ({
+    leave_id: leaveId,
+    employee_id: id,
+    employee_name: name,
+    start_on: SUNDAY,
+    end_on: THURSDAY,
+  });
   const historyOf = (id: string, action: string) =>
     t.db
       .select()
@@ -93,7 +100,7 @@ describe('deciding leave', () => {
       expect(await noticesOf(cashier)).toEqual([
         {
           kind: 'leave_decided',
-          payload: { leave_id: id, status: 'approved', start_on: SUNDAY, end_on: THURSDAY },
+          payload: { ...about(cashier, id), status: 'approved' },
         },
       ]);
       expect(await balance(cashier)).toMatchObject({ approved_days: 5, pending_days: 0, remaining: 15 });
@@ -136,7 +143,7 @@ describe('deciding leave', () => {
       expect(res.body).toMatchObject({ id, status: 'refused', note: 'Book fair week', decided_by: manager.id });
       expect(await balance(cashier)).toMatchObject({ approved_days: 0, pending_days: 0, remaining: 20 });
       expect(await noticesOf(cashier)).toEqual([
-        { kind: 'leave_decided', payload: { leave_id: id, status: 'refused', start_on: SUNDAY, end_on: THURSDAY } },
+        { kind: 'leave_decided', payload: { ...about(cashier, id), status: 'refused' } },
       ]);
       expect(await t.db.$count(rosterEntries, eq(rosterEntries.id, shift.id))).toBe(1);
     });

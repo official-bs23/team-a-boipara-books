@@ -2,11 +2,11 @@
 
 BMAD agent: Dev
 
-71 cases on the running app with the demo data, in the order of `test-plan.md`. Each one names the acceptance criteria it covers. Together with the last table, all 161 criteria are covered. The value that passes and the value that fails for each criterion are in `qa-checkpoints.md`.
+74 cases on the running app with the demo data, in the order of `test-plan.md`. Each one names the acceptance criteria it covers. Together with the last table, all 165 criteria are covered. The value that passes and the value that fails for each criterion are in `qa-checkpoints.md`.
 
 A result is Pass, Fail with the bug number, or Not run.
 
-The cases were run on 23 December 2026 in two rounds, by script in Chromium on the demo data. Round 1 covered the pages that were ready. Round 2 covered the Today page, the notice bell, the monthly report, the leave letter, and the cases that need every page. In round 1 the notices were read through the API, because the bell came later. A failed case is run again after its fix.
+The cases were run on 23 December 2026 in four rounds, by script in Chromium on the demo data. Round 1 covered the pages that were ready. Round 2 covered the Today page, the notice bell, the monthly report, the leave letter, and the cases that need every page. In round 1 the notices were read through the API, because the bell came later. Round 3 repeated the cases and the acceptance scenarios on the final look with the sales charts. Round 4 repeated them once more with the new bell, and added TC-707 to TC-709. A failed case is run again after its fix.
 
 ## Part 1: Sign-in and employees
 
@@ -125,8 +125,11 @@ Any demo data.
 | TC-702 | Salesperson | Open every screen on a phone 360 px wide. | Nothing scrolls sideways, and lists show as cards. | AC-G4.2 | Pass |
 | TC-703 | Salesperson | Sign in and complete a follow-up with the keyboard only. | Every control is reached with Tab and shows a clear focus ring. Esc closes dialogs. | AC-G4.3 | Pass |
 | TC-704 | Staff | As Shirin, open the address of the enquiry list directly. | A message says this is not allowed, and the menu has no customer or enquiry links. | AC-G4.4 | Pass |
-| TC-705 | Salesperson | As Rahim, after an order moved to him, open the bell and mark a notice read. | The number on the bell drops by one. | AC-G3.1 | Pass |
+| TC-705 | Salesperson | As Rahim, after an order moved to him, open the bell and open the notice. | The order opens, the bell closes and its number drops by one. The notices page says that a colleague is going on leave. | AC-G3.1, AC-G3.5 | Pass |
 | TC-706 | Salesperson | Send a form with two mistakes. | Both messages show, each beside its field, and the typed values stay. | AC-G1.1 | Pass |
+| TC-707 | Manager | As Kamal, open the bell and choose "Mark all as read". | The number on the bell goes, and every notice on the notices page is read. | AC-G3.3 | Pass |
+| TC-708 | Staff, then Manager | Cancel approved leave as Shirin, then open the bell as Kamal and open the notice. | The notice names Shirin and opens the leave approvals. | AC-G3.4 | Pass |
+| TC-709 | Manager | Open the bell with Enter, press Escape, open it again and open a notice with Enter. | Escape closes the bell and the focus stays on it. The page of the notice opens. | AC-G3.6 | Pass |
 
 ## Checked by automated tests only
 

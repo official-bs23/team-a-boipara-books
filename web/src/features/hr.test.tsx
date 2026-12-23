@@ -82,7 +82,7 @@ describe('leave, attendance and roster', () => {
       },
     });
     await userEvent.click(await screen.findByRole('button', { name: 'Check in' }));
-    expect(await screen.findByText(/Books/)).toBeVisible();
+    expect(await screen.findByText(/School/)).toBeVisible();
     expect(calls.some((c) => c.path === '/attendance/check-in' && c.method === 'POST')).toBe(true);
   });
 

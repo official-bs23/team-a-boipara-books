@@ -2,7 +2,7 @@
 
 BMAD agent: PM
 
-31 stories in 7 epics with 161 acceptance criteria, each written as Given / When / Then. Every criterion has an ID, the exact name its test will carry, and a QA checkpoint in `qa-checkpoints.md`. Criteria marked (browser) are also checked by Playwright in `e2e/`. Dates in the examples are in Dhaka time; 17 December 2026 is a Thursday.
+31 stories in 7 epics with 165 acceptance criteria, each written as Given / When / Then. Every criterion has an ID, the exact name its test will carry, and a QA checkpoint in `qa-checkpoints.md`. Criteria marked (browser) are also checked by Playwright in `e2e/`. Dates in the examples are in Dhaka time; 17 December 2026 is a Thursday.
 
 Priorities (MoSCoW): Must serves a brief requirement or a common rule; Should is a helper. If time runs short, cut Should stories in this order: C3, E2, D5, G4 (Bangla labels only), never below the common rules. The unit shows who builds it: core (Sazzad), crm (Sefat), hr (Mostafiz), web (Sharif).
 
@@ -522,6 +522,10 @@ Acceptance criteria:
 
 - **AC-G3.1** Given 2 unread notices, when I open the bell and mark one read, then the unread count goes from 2 to 1. Test: `marks a notice read and updates the unread count`
 - **AC-G3.2** Given a notice for someone else, when I mark it read by its id, then the answer is 404. Test: `answers 404 for someone else's notice`
+- **AC-G3.3** Given unread notices of mine and of a colleague, when I mark all as read, then mine are read, the ones read before keep their time, and the colleague's stay unread. Test: `marks all my notices read and nobody else's`
+- **AC-G3.4** Given a leave request or a cancelled leave of Nusrat, when Kamal reads the notice, then it names Nusrat and opens the leave approvals, not Kamal's own leave. Test: `says whose leave a notice is about and opens the right page`
+- **AC-G3.5** Given an unread notice, when I open it from the bell, then I am on the page it is about, the panel is closed and the unread count is one lower. Test: `opens the newest notices from the bell and marks the opened one read`
+- **AC-G3.6** Given the keyboard only, when I open the bell, press Escape or open a notice, then the panel opens and closes, and Escape returns me to the bell. Test: `reads a leave request from the bell with the keyboard`
 
 ### Story G4: Use the screens in Bangla, on a phone and with the keyboard
 

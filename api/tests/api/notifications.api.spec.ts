@@ -3,6 +3,11 @@ import { NotificationsService } from '../../src/notifications/notifications.serv
 import { createEmployee, Person } from '../support/builders';
 import { createTestApp, TestApp } from '../support/test-app';
 
+interface Listed {
+  id: string;
+  read_at: string | null;
+}
+
 describe('G3 Read my notices', () => {
   let t: TestApp;
   let rahim: Person;
@@ -69,5 +74,28 @@ describe('G3 Read my notices', () => {
     expect((await markRead(other.id, tanvir)).status).toBe(404);
     expect((await markRead(randomUUID(), rahim)).status).toBe(404);
     expect((await list(rahim)).data[1].read_at).toBeNull();
+  });
+
+  it("marks all my notices read and nobody else's", async () => {
+    const [unreadOne, readBefore] = (await list(rahim)).data.reverse();
+    for (const person of [rahim, tanvir]) {
+      await t.tx((tx) =>
+        t.get(NotificationsService).notify(tx, {
+          recipientId: person.id,
+          kind: 'book_fair_enquiry',
+          payload: { enquiry_id: randomUUID(), title: 'Fair order' },
+        }),
+      );
+    }
+    t.clock.set('2026-12-22T11:30:00+06:00');
+    const readAll = (by: Person) => t.http.post('/api/v1/notifications/read-all').set(by.auth);
+    expect((await readAll(rahim)).status).toBe(204);
+    expect(await unread(rahim)).toEqual({ unread_count: 0 });
+    expect(await unread(tanvir)).toEqual({ unread_count: 1 });
+    const readAt = Object.fromEntries((await list(rahim)).data.map((n: Listed) => [n.id, n.read_at]));
+    expect(readAt[unreadOne.id]).toBe('2026-12-22T11:30:00.000+06:00');
+    expect(readAt[readBefore.id]).toBe('2026-12-22T11:10:00.000+06:00');
+    expect((await readAll(rahim)).status).toBe(204);
+    expect((await t.http.post('/api/v1/notifications/read-all')).status).toBe(401);
   });
 });

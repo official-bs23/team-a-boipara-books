@@ -34,7 +34,7 @@ Every story has one unit that is responsible for it. The web unit builds the scr
 | F7 Change an owner by hand | crm | Sefat | 4 | Enquiry, Late and unowned |
 | G1 Get clear errors | core | Sazzad | 2 | Every form |
 | G2 See Dhaka time and taka everywhere | core | Sazzad | 3 | Every screen |
-| G3 Read my notices | crm | Sefat | 2 | Notices |
+| G3 Read my notices | crm | Sefat | 6 | The bell on every screen, Notices |
 | G4 Use the screens in Bangla, on a phone and with the keyboard | web | Sharif | 4 | Every screen |
 | G5 Keep a history of key changes | core | Sazzad | 2 | Enquiry history |
 

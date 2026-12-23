@@ -2,7 +2,7 @@
 
 | File | For |
 |---|---|
-| `boipara-desk.postman_collection.json` | Every endpoint, with a test on each answer |
+| `boipara-books.postman_collection.json` | Every endpoint, with a test on each answer |
 | `local.postman_environment.json` | `docker compose up` or `make dev`, with the demo people |
 | `staging.postman_environment.json` | Staging, with the demo people; type the password |
 | `production.postman_environment.json` | Production, reading only; type the emails and the password |
@@ -19,7 +19,7 @@ Without Postman, while the API runs on port 3000:
 
 ```bash
 cd docs/api/postman
-npx newman@6 run boipara-desk.postman_collection.json -e local.postman_environment.json
+npx newman@6 run boipara-books.postman_collection.json -e local.postman_environment.json
 ```
 
 ## Good to know

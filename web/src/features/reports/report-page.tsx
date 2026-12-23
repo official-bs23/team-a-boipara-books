@@ -1,6 +1,5 @@
 import { useState } from 'react';
 import { useMe } from '../../app/session';
-import { api } from '../../lib/api';
 import { formatMonth, formatNumber, formatTaka, todayInDhaka } from '../../lib/format';
 import { labelValue } from '../../lib/label-value';
 import { useLanguage } from '../../lib/language';
@@ -8,31 +7,20 @@ import { useLoad } from '../../lib/use-load';
 import { Button } from '../../ui/button';
 import { Field } from '../../ui/field';
 import { Loaded } from '../../ui/loaded';
+import { Person } from '../../ui/person';
 import { Table } from '../../ui/table';
-
-interface Numbers {
-  won_count: number;
-  won_value: number;
-  lost_count: number;
-  lost_by_reason: Record<string, number>;
-  open_count: number;
-}
-interface Report {
-  month: string;
-  rows: (Numbers & { employee: { id: string; name: string } })[];
-  unowned: Numbers | null;
-  team: Numbers | null;
-}
+import { readReport } from './report';
+import { SalesCharts } from './sales-charts';
 
 export function ReportPage() {
   const me = useMe();
   const { language, t } = useLanguage();
   const [month, setMonth] = useState(() => todayInDhaka().slice(0, 7));
-  const report = useLoad(`report-${month}`, () => api.get<Report>(`/reports/enquiries?month=${month}`));
+  const report = useLoad(`report-${month}`, () => readReport(month));
   return (
     <>
       <h1>{t('nav.report')}</h1>
-      <div className="no-print stack narrow">
+      <div className="no-print toolbar">
         <Field
           label={t('report.month')}
           type="month"
@@ -43,6 +31,7 @@ export function ReportPage() {
         />
         <Button onClick={() => window.print()}>{t('report.print')}</Button>
       </div>
+      <SalesCharts month={month} onMonth={setMonth} />
       <Loaded from={report}>
         {(data) => {
           const rows = data.rows.map((r) => ({ ...r, id: r.employee.id, name: r.employee.name }));
@@ -57,15 +46,18 @@ export function ReportPage() {
             rows.push({ ...data.team, id: 'team', name: t('report.team'), employee: { id: 'team', name: '' } });
           return (
             <>
-              <p>{formatMonth(data.month, language)}</p>
+              <h2>{formatMonth(data.month, language)}</h2>
               <Table
                 caption={t('nav.report')}
                 rows={rows}
                 rowKey={(r) => r.id}
                 columns={[
-                  { header: t('hr.employee'), cell: (r) => r.name },
+                  {
+                    header: t('hr.employee'),
+                    cell: (r) => (r.employee.name ? <Person name={r.name} /> : <strong>{r.name}</strong>),
+                  },
                   { header: t('report.won'), cell: (r) => formatNumber(r.won_count, language) },
-                  { header: t('report.value'), cell: (r) => formatTaka(r.won_value, language) },
+                  { header: t('report.value'), kind: 'short', cell: (r) => formatTaka(r.won_value, language) },
                   {
                     header: t('report.lost'),
                     cell: (r) => (

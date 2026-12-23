@@ -554,3 +554,91 @@ Md. Mostafizur Rahman After approved, please merge with "Create a merge commit",
 **Context**: CONSTRUCTION - Build and Test, core unit, plan steps 20 and 21.
 
 ---
+
+### Final Look and Sales Charts
+**Timestamp**: 2026-12-23T12:55:40Z
+**User Input**: "I need a very modern, premium and elegant UI along with very interactive presentation! The responsiveness and accessibility should be perfectly implemented!" and "Can we introduce chart/graph in the dashboard, that will visually more appealing! Please use your expertise to make it more interactive, modern and premium!" and "Looks good in your last update!"
+**AI Response**: "Every screen has a new look with the same steps and rules, a heading font for English and Bangla, and cards instead of wide tables on a phone. The Today page and the monthly report show charts of the numbers the report already gives (SRS-F12), so the API did not change: won orders of six months, the results of the chosen month, and won orders per salesperson. The demo data got 12 closed orders of the five months before, so the charts have something to show; the numbers of the current month are the same. 303 API tests, 61 screen tests and 30 browser tests pass, with an audit against WCAG 2.2 AA. The 71 manual cases and 13 acceptance scenarios were repeated and pass."
+**Context**: CONSTRUCTION - Build and Test, after the team's screens were complete.
+
+---
+
+### The App is Named Boipara Books
+**Timestamp**: 2026-12-23T13:41:52Z
+**User Input**: "One thing, can we rename our title/app to Boipara Books in all places?"
+**AI Response**: "The app, its page title, the API document, the Postman collection, the README and the documents now say Boipara Books (বইপাড়া বুকস in Bangla) instead of Boipara Desk. Earlier entries of this log keep the old name. The slides and the 3D page follow with their final versions."
+**Context**: CONSTRUCTION - Build and Test.
+
+---
+
+### The Notice Bell
+**Timestamp**: 2026-12-23T17:09:54Z
+**User Input**: "One more concern, we have notification icon in the header, but I think we haven't any functional implementation and required API for that. Can you please verify and make a solid plan wisely to make it perfectly functional! Please don't start implementation yet!" and, after the plan, "Can we do the bell work in this same PR, as no one is active to approve my new PR, PR 25 is already approved!"
+**AI Response**: "The bell and its three endpoints worked, but the demo started without notices, the bell only opened a page, opening a notice did not mark it read, and leave notices did not name the person. Now the bell opens the 5 newest notices, opening one marks it read, and `POST /notifications/read-all` marks all of the caller's. Leave notices name the person, moved orders say why they moved, and the manager's notice of a cancelled leave opens the approvals (BUG-018). Added D-29, AC-G3.3 to AC-G3.6 and QA-162 to QA-165, so there are 165 criteria. The work was added after the approval of pull request 25. 304 API tests, 67 screen tests and 31 browser tests pass, and the 74 manual cases and 13 acceptance scenarios pass."
+**Context**: CONSTRUCTION - Build and Test.
+
+---
+
+### Final Slides and 3D Page
+**Timestamp**: 2026-12-23T17:17:06Z
+**User Input**: "One thing, can we rename our title/app to Boipara Books in all places?" and, about the second version of the 3D page, "It 'boipara-desk-3d-v2.html' looks good, but don't do anything now. First I want to lock our UI and development!"
+**AI Response**: "With the screens final, the slides are presentation/boipara-books.pdf, in the six topics of the talk with extra slides for questions, and the 3D page is presentation/boipara-books-3d.html. It tells the story in 11 steps, from the first call to the monthly report, with two what-if scenes and the final screens of the app. It opens in a browser without a connection."
+**Context**: OPERATIONS - hand-in.
+
+---
+
+### The Account in the Side Rail
+**Timestamp**: 2026-12-23T17:50:47Z
+**User Input**: "Can you move, user details along with sign out link in the bottom of left sidebar from header. quite like your IDE!"
+**AI Response**: "The name, the role and Sign out are at the foot of the side rail now, and stay in view when the window is low. The bar keeps the bell and the language. A phone has no rail, so there the account stays in the bar."
+**Context**: CONSTRUCTION - Build and Test.
+
+---
+
+### The Account Menu
+**Timestamp**: 2026-12-23T18:02:44Z
+**User Input**: "Please update the presentation like the attached image!" (the image shows an account button at the foot of a side rail, with its menu open above it)
+**AI Response**: "The account is one button now: the mark, the name and the role. It opens a menu with the email, Notices, Language and Sign out. A phone has the same button in the bar. The bottom menu of a 320 px phone stays on one line now."
+**Context**: CONSTRUCTION - Build and Test.
+
+---
+
+### The Bar Over the Pages
+**Timestamp**: 2026-12-23T18:21:17Z
+**User Input**: "The blank right header part don't look good, also language is repeating now! Do you have any expert idea to look this part more premium and elegant!"
+**AI Response**: "The white bar is gone on a computer. A slim row on the page itself shows the day on the left and the bell on the right, on every page. The language is only in the account menu now, and on the sign-in page. The focus ring in the side rail is thinner."
+**Context**: CONSTRUCTION - Build and Test.
+
+---
+
+### Slides and 3D Page With the Final Screens
+**Timestamp**: 2026-12-23T18:45:59Z
+**User Input**: "Please update the slider and 3D based on the final updates!"
+**AI Response**: "The app screens in `presentation/boipara-books-3d.html` are new and show the final look. `presentation/boipara-books.pdf` was built again and already had the final pictures and test numbers."
+**Context**: CONSTRUCTION - Build and Test.
+
+---
+
+### The 3D Page After Review
+**Timestamp**: 2026-12-23T19:24:19Z
+**User Input**: "In the 3D: Can you update the vehicles look and feel as like Bangladeshi transports! Sometimes vehicles are overlapping each other! If possible make all objects more realistic! In some slides, tooltips or different objects are very close to each other, looks very congested! please recheck the slide sequence very carefully"
+**AI Response**: "The street has rickshaws, CNGs, buses and painted trucks that keep their distance, the town has more detail, and the labels have more room. The result now follows step 11, and the two What if scenes come after it. The slides have the new pictures; their order already follows the six topics."
+**Context**: CONSTRUCTION - Build and Test.
+
+---
+
+### The Sliders in the 3D Page
+**Timestamp**: 2026-12-23T19:43:41Z
+**User Input**: "If I update the Rahim/Tanvir slider, don't impact on the result!"
+**AI Response**: "In the scene Try it yourself, both sliders change who gets the order now, with the reason under the name."
+**Context**: CONSTRUCTION - Build and Test.
+
+---
+
+### More Controls in the 3D Page
+**Timestamp**: 2026-12-23T19:59:57Z
+**User Input**: "'Try it yourself' is quite interactive and interesting addition, is it possible to add more controls there based on our scenario!"
+**AI Response**: "The scene has seven ready cases and controls for leave or the book fair, the customer, the stage, each salesperson, the first check-in, the manager and the limit. It shows how the app decides, step by step, with the same rules as the API."
+**Context**: CONSTRUCTION - Build and Test.
+
+---

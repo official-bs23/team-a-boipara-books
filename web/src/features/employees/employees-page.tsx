@@ -10,6 +10,7 @@ import { Field, Select } from '../../ui/field';
 import { EmptyState, Loaded } from '../../ui/loaded';
 import { Notice } from '../../ui/notice';
 import { Pager } from '../../ui/pager';
+import { Person } from '../../ui/person';
 import { Column, Table } from '../../ui/table';
 import { DeactivateDialog } from './deactivate-dialog';
 import { Employee, roleOptions } from './employee';
@@ -36,8 +37,8 @@ export function EmployeesPage() {
   };
 
   const columns: Column<Employee>[] = [
-    { header: t('employees.name'), cell: (person) => <strong>{person.name}</strong> },
-    { header: t('employees.department'), cell: (person) => person.department },
+    { header: t('employees.name'), cell: (person) => <Person name={person.name} /> },
+    { header: t('employees.department'), kind: 'words', cell: (person) => person.department },
     {
       header: t('employees.role'),
       cell: (person) => (
@@ -61,7 +62,7 @@ export function EmployeesPage() {
       ),
     },
     {
-      header: '',
+      header: t('hr.actions'),
       kind: 'actions',
       cell: (person) =>
         person.active && (

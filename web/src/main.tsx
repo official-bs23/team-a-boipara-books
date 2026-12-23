@@ -1,3 +1,7 @@
+import '@fontsource/anek-bangla/bengali-600.css';
+import '@fontsource/anek-bangla/bengali-700.css';
+import '@fontsource/anek-latin/latin-600.css';
+import '@fontsource/anek-latin/latin-700.css';
 import '@fontsource/noto-sans/latin-400.css';
 import '@fontsource/noto-sans/latin-600.css';
 import '@fontsource/noto-sans/latin-700.css';
@@ -14,6 +18,8 @@ import './styles/tokens.css';
 import './styles/base.css';
 import './styles/frame.css';
 import './styles/ui.css';
+import './styles/charts.css';
+import './styles/notices.css';
 
 createRoot(document.getElementById('root') as HTMLElement).render(
   <StrictMode>

@@ -117,7 +117,14 @@ describe('leave requests', () => {
       expect(notices).toHaveLength(before + 1);
       expect(notices.at(-1)).toMatchObject({
         kind: 'leave_requested',
-        payload: { leave_id: body.id, start_on: '2026-12-27', end_on: '2026-12-31', days: 5 },
+        payload: {
+          leave_id: body.id,
+          employee_id: nusrat.id,
+          employee_name: 'নুসরাত জাহান',
+          start_on: '2026-12-27',
+          end_on: '2026-12-31',
+          days: 5,
+        },
       });
       expect(await noticesFor(owner)).toHaveLength(0);
       const second = await createEmployee(t, 'manager');

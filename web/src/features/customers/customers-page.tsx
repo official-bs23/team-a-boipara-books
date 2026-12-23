@@ -11,6 +11,8 @@ import { Dialog } from '../../ui/dialog';
 import { EmptyState, Loaded } from '../../ui/loaded';
 import { ErrorNotice } from '../../ui/notice';
 import { Pager } from '../../ui/pager';
+import { Person } from '../../ui/person';
+import { StageBadge } from '../../ui/status';
 import { Table } from '../../ui/table';
 
 interface Customer {
@@ -226,22 +228,26 @@ export function CustomerDetailPage() {
               rowKey={(e) => e.id}
               columns={[
                 { header: t('crm.enquiry'), cell: (e) => <Link to={`/enquiries/${e.id}`}>{e.title}</Link> },
-                { header: t('crm.stage'), cell: (e) => labelValue('stage', e.stage, language) },
-                { header: t('crm.value'), cell: (e) => formatTaka(e.estimated_value, language) },
-                { header: t('crm.owner'), cell: (e) => e.owner?.name ?? t('crm.waiting') },
+                { header: t('crm.stage'), cell: (e) => <StageBadge stage={e.stage} /> },
+                { header: t('crm.value'), kind: 'short', cell: (e) => formatTaka(e.estimated_value, language) },
+                { header: t('crm.owner'), cell: (e) => (e.owner ? <Person name={e.owner.name} /> : t('crm.waiting')) },
               ]}
             />
           ) : (
             <EmptyState title={t('crm.noEnquiries')} />
           )}
-          <Button onClick={() => navigate(`/enquiries/new?customer_id=${id}`)}>{t('crm.newEnquiry')}</Button>
+          <Button className="start" onClick={() => navigate(`/enquiries/new?customer_id=${id}`)}>
+            {t('crm.newEnquiry')}
+          </Button>
           <h2>{t('crm.contacts')}</h2>
           {c.contacts.length ? (
-            <ul>
+            <ul className="card timeline">
               {c.contacts.map((contact) => (
                 <li key={contact.id}>
-                  {labelValue('value', contact.kind, language)}: {contact.note} — {contact.by.name},{' '}
-                  {formatDateTime(contact.at, language)}
+                  <span className="timeline-when">
+                    {formatDateTime(contact.at, language)}, {contact.by.name}
+                  </span>
+                  {labelValue('value', contact.kind, language)}: {contact.note}
                 </li>
               ))}
             </ul>

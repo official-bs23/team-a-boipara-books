@@ -8,7 +8,7 @@ export const PUBLIC_OPERATIONS = new Set(['AuthController_login', 'AuthControlle
 
 export function createOpenApiDocument(app: INestApplication): OpenAPIObject {
   const config = new DocumentBuilder()
-    .setTitle('Boipara Desk API')
+    .setTitle('Boipara Books API')
     .setDescription(
       'REST API for Boipara Books: customers, enquiries and follow-ups, employees, leave, attendance and the roster, ' +
         'and the rule that an open order is never left with someone who is away. ' +

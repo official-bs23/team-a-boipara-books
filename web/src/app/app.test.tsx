@@ -1,7 +1,7 @@
 import { screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { describe, expect, it } from 'vitest';
-import { person, refuse, renderApp } from '../test/render-app';
+import { describe, expect, it, vi } from 'vitest';
+import { changeLanguage, person, refuse, renderApp } from '../test/render-app';
 
 const menu = () => screen.findByRole('navigation', { name: 'Main menu' });
 
@@ -37,7 +37,8 @@ describe('signing in', () => {
 
   it('signs out', async () => {
     const calls = renderApp('/', 'staff', { 'POST /auth/logout': undefined });
-    await userEvent.click(await screen.findByRole('button', { name: 'Sign out' }));
+    await userEvent.click(await screen.findByRole('button', { name: /Shirin Akter/ }));
+    await userEvent.click(screen.getByRole('button', { name: 'Sign out' }));
     expect(await screen.findByRole('heading', { name: 'Sign in' })).toBeVisible();
     expect(calls.some((call) => call.method === 'POST' && call.path === '/auth/logout')).toBe(true);
     expect(localStorage.getItem('boipara.signed-in')).toBeNull();
@@ -57,7 +58,7 @@ describe('the frame', () => {
 
   it('switches the main labels to Bangla and remembers it', async () => {
     renderApp('/', 'owner');
-    await userEvent.click(await screen.findByRole('button', { name: 'বাংলা' }));
+    await changeLanguage();
     const links = within(screen.getByRole('navigation', { name: 'প্রধান মেনু' })).getAllByRole('link');
     expect(links.map((link) => link.textContent)).toEqual([
       'আজ',
@@ -73,7 +74,7 @@ describe('the frame', () => {
     ]);
     expect(document.documentElement.lang).toBe('bn');
     await waitFor(() => expect(localStorage.getItem('boipara.language')).toBe('bn'));
-    await userEvent.click(screen.getByRole('button', { name: 'English' }));
+    await changeLanguage();
     expect(await menu()).toBeVisible();
   });
 });
@@ -101,5 +102,49 @@ describe('settings', () => {
     await userEvent.click(screen.getByRole('button', { name: 'Save' }));
     expect(await screen.findByText('This value is out of range.')).toBeVisible();
     expect(cap).toHaveAttribute('aria-invalid', 'true');
+  });
+});
+
+describe('the account', () => {
+  const button = () => screen.findByRole('button', { name: 'Kamal Uddin Manager' });
+
+  it('stands at the foot of the side rail on a computer, and opens a menu', async () => {
+    renderApp('/', 'manager');
+    expect(within(await screen.findByRole('banner')).getByRole('button', { name: 'Kamal Uddin Manager' })).toBe(
+      await button(),
+    );
+    expect(await button()).toHaveAttribute('aria-expanded', 'false');
+    await userEvent.click(await button());
+    const account = within(screen.getByRole('group', { name: 'Your account' }));
+    expect(account.getByText('manager@boipara.test')).toBeVisible();
+    expect(account.getByRole('link', { name: 'Notices' })).toHaveAttribute('href', '/notices');
+    expect(account.getByRole('button', { name: 'Sign out' })).toBeVisible();
+  });
+
+  it('closes the menu with Escape and with a click outside', async () => {
+    renderApp('/', 'manager');
+    await userEvent.click(await button());
+    await userEvent.keyboard('{Escape}');
+    expect(screen.queryByRole('button', { name: 'Sign out' })).not.toBeInTheDocument();
+    expect(await button()).toHaveFocus();
+    await userEvent.click(await button());
+    await userEvent.click(screen.getByRole('main'));
+    expect(screen.queryByRole('button', { name: 'Sign out' })).not.toBeInTheDocument();
+  });
+
+  it('changes the language from the menu', async () => {
+    renderApp('/', 'manager');
+    await userEvent.click(await button());
+    await userEvent.click(screen.getByRole('button', { name: 'Language বাংলা' }));
+    expect(await screen.findByRole('group', { name: 'আপনার অ্যাকাউন্ট' })).toBeVisible();
+    expect(screen.queryByRole('button', { name: 'সাইন আউট' })).not.toBeInTheDocument();
+  });
+
+  it('stands in the bar on a phone', async () => {
+    const phone = Object.assign(new EventTarget(), { matches: true }) as MediaQueryList;
+    vi.spyOn(window, 'matchMedia').mockReturnValue(phone);
+    renderApp('/', 'manager');
+    const bar = within(await screen.findByRole('region', { name: 'Day and notices' }));
+    expect(bar.getByRole('button', { name: 'Kamal Uddin Manager' })).toBe(await button());
   });
 });

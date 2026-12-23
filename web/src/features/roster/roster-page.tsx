@@ -11,6 +11,7 @@ import { Dialog } from '../../ui/dialog';
 import { Field, Select } from '../../ui/field';
 import { EmptyState, Loaded } from '../../ui/loaded';
 import { ErrorNotice } from '../../ui/notice';
+import { Person as PersonName } from '../../ui/person';
 import { Table } from '../../ui/table';
 
 interface Person {
@@ -81,13 +82,17 @@ export function RosterPage() {
   };
   return (
     <>
-      <h1>{t('nav.roster')}</h1>
-      <ErrorNotice error={error} />
-      <p>{t('hr.weekStarting', { date: formatDay(week, language) })}</p>
-      <div>
-        <Button onClick={() => setWeek(moveDay(week, -7))}>{t('hr.previousWeek')}</Button>{' '}
-        <Button onClick={() => setWeek(moveDay(week, 7))}>{t('hr.nextWeek')}</Button>
+      <div className="page-head">
+        <div>
+          <h1>{t('nav.roster')}</h1>
+          <p className="lead">{t('hr.weekStarting', { date: formatDay(week, language) })}</p>
+        </div>
+        <div>
+          <Button onClick={() => setWeek(moveDay(week, -7))}>{t('hr.previousWeek')}</Button>{' '}
+          <Button onClick={() => setWeek(moveDay(week, 7))}>{t('hr.nextWeek')}</Button>
+        </div>
       </div>
+      <ErrorNotice error={error} />
       <Loaded from={roster}>
         {({ entries }) =>
           entries.length ? (
@@ -96,10 +101,10 @@ export function RosterPage() {
               rows={entries}
               rowKey={(r) => r.id}
               columns={[
-                { header: t('hr.date'), cell: (r) => formatDay(r.date, language) },
-                { header: t('hr.employee'), cell: (r) => r.employee.name },
-                { header: t('hr.start'), cell: (r) => formatClockTime(r.start_time, language) },
-                { header: t('hr.end'), cell: (r) => formatClockTime(r.end_time, language) },
+                { header: t('hr.date'), kind: 'short', cell: (r) => formatDay(r.date, language) },
+                { header: t('hr.employee'), cell: (r) => <PersonName name={r.employee.name} /> },
+                { header: t('hr.start'), kind: 'short', cell: (r) => formatClockTime(r.start_time, language) },
+                { header: t('hr.end'), kind: 'short', cell: (r) => formatClockTime(r.end_time, language) },
                 {
                   header: t('hr.place'),
                   cell: (r) =>
@@ -112,7 +117,12 @@ export function RosterPage() {
                 {
                   header: t('hr.actions'),
                   kind: 'actions',
-                  cell: (r) => canManage && <Button onClick={() => setRemove(r)}>{t('hr.remove')}</Button>,
+                  cell: (r) =>
+                    canManage && (
+                      <Button look="quiet" onClick={() => setRemove(r)}>
+                        {t('hr.remove')}
+                      </Button>
+                    ),
                 },
               ]}
             />

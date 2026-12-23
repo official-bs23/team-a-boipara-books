@@ -9,7 +9,7 @@ export function Pager({ meta, onPage }: { meta: Page<unknown>['meta']; onPage(pa
   const { page, total_pages: pages } = meta;
   if (pages <= 1) return null;
   return (
-    <nav className="pager" aria-label="Pages">
+    <nav className="pager" aria-label={t('app.pages')}>
       <Button disabled={page <= 1} onClick={() => onPage(page - 1)}>
         {t('app.previous')}
       </Button>

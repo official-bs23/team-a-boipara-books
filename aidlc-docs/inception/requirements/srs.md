@@ -4,7 +4,7 @@ BMAD agent: Architect
 
 ## Purpose and scope
 
-This SRS specifies Boipara Desk, the CRM and HR system for Boipara Books (HR and CRM module, project-1): a REST API with a PostgreSQL database, web screens for four roles, and browser tests. It refines `requirements.md`, the BRD and the PRD into testable software requirements, records every choice the brief leaves open with its reason, and holds the traceability chain from business need to test. Hiring, performance reviews, payroll, half-day leave, monthly hours reports, point of sale, stock, the online shop and accounting are out of scope.
+This SRS specifies Boipara Books, the CRM and HR system of the bookshop with the same name (HR and CRM module, project-1): a REST API with a PostgreSQL database, web screens for four roles, and browser tests. It refines `requirements.md`, the BRD and the PRD into testable software requirements, records every choice the brief leaves open with its reason, and holds the traceability chain from business need to test. Hiring, performance reviews, payroll, half-day leave, monthly hours reports, point of sale, stock, the online shop and accounting are out of scope.
 
 ## System overview
 
@@ -77,10 +77,10 @@ Base path `/api/v1`. "Now" and "today" always come from the injectable Dhaka clo
 
 | ID | Requirement | Refines |
 |---|---|---|
-| SRS-F26 | `notifications` rows: `kind` (`order_moved`, `book_fair_enquiry`, `orders_waiting`, `leave_decided`, `leave_requested`), `recipient_id`, `payload`, `read_at`. `GET /notifications` (own, paged, newest first), `GET /notifications/unread-count`, `POST /notifications/{id}/read`. Notices are written in the transaction of the event. | FR-13.1 |
+| SRS-F26 | `notifications` rows: `kind` (`order_moved`, `book_fair_enquiry`, `orders_waiting`, `leave_decided`, `leave_requested`), `recipient_id`, `payload`, `read_at`. `GET /notifications` (own, paged, newest first), `GET /notifications/unread-count`, `POST /notifications/{id}/read`, `POST /notifications/read-all` (own unread ones only). Notices are written in the transaction of the event. A notice about leave names the person whose leave it is. The bell in the header shows the unread number and opens the 5 newest notices; opening one marks it read and goes to the order or the leave. The number is asked for again every 30 seconds while the page is in view, and when the person comes back to it. | FR-13.1 |
 | SRS-F27 | `audit_events` (append-only) records stage changes, owner changes, leave decisions and cancels, roster changes, employee changes and settings changes with actor, time, entity and before/after values (no personal data beyond ids). | FR-13.4 |
 | SRS-F28 | `GET /settings` and `PATCH /settings` (owner) hold `open_orders_cap` (1 to 100, default 15). | FR-9.2, Decision D-1 |
-| SRS-F29 | Web screens per role, listed in the application design; print views for the monthly report and the leave approval letter use Noto Sans Bengali; a language switch shows the main labels in Bangla. | FR-4.3, FR-6.6, FR-13.3 |
+| SRS-F29 | Web screens per role, listed in the application design; print views for the monthly report and the leave approval letter use Noto Sans Bengali; a language switch shows the main labels in Bangla. The Today page and the monthly report draw the numbers of SRS-F12 as charts: won orders of six months, the results of the chosen month, and won orders per salesperson. A salesperson sees only their own numbers and staff see none; every chart also gives its numbers as text and works with the keyboard. | FR-4.3, FR-6.6, FR-13.3 |
 
 ## Non-functional requirements
 
@@ -115,7 +115,7 @@ Base path `/api/v1`. "Now" and "today" always come from the injectable Dhaka clo
 | Leave | `POST /leave-requests`, `GET /leave-requests`, `GET /leave-requests/{id}`, `POST /leave-requests/{id}/approve`, `POST /leave-requests/{id}/refuse`, `POST /leave-requests/{id}/cancel`, `GET /leave-balances/{employee_id}` | all (own), manager, owner; the owner does not request leave |
 | Attendance | `POST /attendance/check-in`, `POST /attendance/check-out`, `GET /attendance?date=`, `GET /attendance/missing-check-outs` | all (own), manager, owner |
 | Roster | `GET /roster?week=`, `POST /roster-entries`, `DELETE /roster-entries/{id}` | all (own view), manager, owner (edit) |
-| Notifications | `GET /notifications`, `GET /notifications/unread-count`, `POST /notifications/{id}/read` | all (own) |
+| Notifications | `GET /notifications`, `GET /notifications/unread-count`, `POST /notifications/{id}/read`, `POST /notifications/read-all` | all (own) |
 | Health | `GET /health` (public) | none |
 
 The brief's key endpoints are all kept with the same paths. Added endpoints (refuse, check-out, history, unowned, settings, notices) are needed by the answered questions.
@@ -193,6 +193,7 @@ The brief's main tables are all kept. Added: `refresh_tokens` (sign-in), `settin
 | D-26 | Cancelling leave sends a notice to the other side. | The person who approved it can plan the days again, and nobody finds out by chance that their own leave is gone. |
 | D-27 | A shift cannot be added on a past date; today is allowed. | The roster is a plan. Attendance already shows who was at work. |
 | D-28 | A check-in is accepted on a Friday or Saturday and without a shift. | The book fair runs on weekends and helpers are not always rostered. The person counts as at work and can receive orders; their follow-up is due the next working day. |
+| D-29 | The bell asks for the number of unread notices every 30 seconds; the server does not push. | Half a minute is soon enough for a shop, and it needs no open connection for every person. |
 
 ## Database choice and reason
 
@@ -369,6 +370,10 @@ The chain runs business need → feature → requirement → story → acceptanc
 | G2 See Dhaka time and taka everywhere | NFR-3, NFR-4; SRS-N04, SRS-N05 | AC-G2.3 | `judges dates in Dhaka time` |
 | G3 Read my notices | FR-13.1; SRS-F26 | AC-G3.1 | `marks a notice read and updates the unread count` |
 | G3 Read my notices | FR-13.1; SRS-F26 | AC-G3.2 | `answers 404 for someone else's notice` |
+| G3 Read my notices | FR-13.1; SRS-F26 | AC-G3.3 | `marks all my notices read and nobody else's` |
+| G3 Read my notices | FR-13.1; SRS-F26 | AC-G3.4 | `says whose leave a notice is about and opens the right page` |
+| G3 Read my notices | FR-13.1; SRS-F26 | AC-G3.5 | `opens the newest notices from the bell and marks the opened one read` |
+| G3 Read my notices | FR-13.1; SRS-F26 | AC-G3.6 | `reads a leave request from the bell with the keyboard` |
 | G4 Use the screens in Bangla, on a phone and with the keyboard | FR-13.3, NFR-8; SRS-N09, SRS-F29 | AC-G4.1 | `switches the main labels to Bangla` |
 | G4 Use the screens in Bangla, on a phone and with the keyboard | FR-13.3, NFR-8; SRS-N09, SRS-F29 | AC-G4.2 | `fits the enquiry list on a phone` |
 | G4 Use the screens in Bangla, on a phone and with the keyboard | FR-13.3, NFR-8; SRS-N09, SRS-F29 | AC-G4.3 | `signs in and opens follow-ups with the keyboard only` |

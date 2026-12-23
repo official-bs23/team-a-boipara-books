@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { signIn } from './support';
+import { signIn, toBangla } from './support';
 
 test('hides CRM screens from staff', async ({ page }) => {
   await signIn(page, 'shirin');
@@ -12,7 +12,7 @@ test('hides CRM screens from staff', async ({ page }) => {
 
 test('switches the main labels to Bangla', async ({ page }) => {
   await signIn(page, 'rahim');
-  await page.getByRole('button', { name: 'বাংলা' }).click();
+  await toBangla(page);
   await expect(
     page.getByRole('navigation', { name: 'প্রধান মেনু' }).getByRole('link', { name: 'অনুসন্ধান' }),
   ).toBeVisible();

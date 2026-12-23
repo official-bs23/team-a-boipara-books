@@ -3,8 +3,8 @@ import { ReactNode } from 'react';
 export interface Column<Row> {
   header: string;
   cell(row: Row): ReactNode;
-  /** `number` lines the digits up on the right. */
-  kind?: 'number' | 'actions';
+  /** `number` lines the digits up on the right; `short` keeps a date or an amount on one line; `words` never breaks inside a word. */
+  kind?: 'number' | 'short' | 'words' | 'actions';
 }
 
 interface Props<Row> {

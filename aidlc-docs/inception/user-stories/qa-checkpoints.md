@@ -167,3 +167,7 @@ One checkpoint per acceptance criterion, with a value that passes and a value th
 | QA-159 | E3 (AC-E3.10) | It is refused with 422 naming date | 22 December: 201 | 21 December: 422 naming date | `refuses a shift on a past date` |
 | QA-160 | D3 (AC-D3.9) | The person who approved it gets a notice; the manager while it was pending | approved by the owner: owner 1 notice; pending: manager 1 notice | no notice, or one for the requester, fails | `notifies the approver when the requester cancels leave` |
 | QA-161 | D3 (AC-D3.10) | Nusrat gets a notice that it was cancelled | Nusrat: 1 notice, status cancelled | no notice fails | `notifies the requester when the approver cancels leave` |
+| QA-162 | G3 (AC-G3.3) | Mine are read, the colleague's stay unread | me: 0 unread | colleague: 1 unread; 0 fails | `marks all my notices read and nobody else's` |
+| QA-163 | G3 (AC-G3.4) | The notice names Nusrat and opens the leave approvals | opens /leave-approvals | opening the manager's own leave fails | `says whose leave a notice is about and opens the right page` |
+| QA-164 | G3 (AC-G3.5) | The page opens, the panel closes and the count drops by one | 1 then 0 | still 1, or the panel still open, fails | `opens the newest notices from the bell and marks the opened one read` |
+| QA-165 | G3 (AC-G3.6) | Enter opens the bell and a notice, Escape closes the panel | focus is back on the bell | a panel that stays open, or lost focus, fails | `reads a leave request from the bell with the keyboard` |

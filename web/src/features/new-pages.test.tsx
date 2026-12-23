@@ -1,7 +1,7 @@
 import { screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it } from 'vitest';
-import { pageOf, renderApp } from '../test/render-app';
+import { changeLanguage, pageOf, renderApp } from '../test/render-app';
 
 const numbers = { won_count: 2, won_value: 150000, lost_count: 1, lost_by_reason: { price: 1 }, open_count: 3 };
 
@@ -15,13 +15,14 @@ describe('report, leave letter and notices', () => {
         team: numbers,
       },
     });
-    expect(await screen.findByText('নুসরাত জাহান')).toBeVisible();
-    expect(screen.getByText('December 2026')).toBeVisible();
+    const table = await screen.findByRole('table');
+    expect(within(table).getByText('নুসরাত জাহান')).toBeVisible();
+    expect(screen.getByRole('heading', { name: 'December 2026' })).toBeVisible();
     expect(screen.getAllByText('৳ 1,50,000').length).toBeGreaterThan(0);
     expect(screen.getByText('Team total')).toBeVisible();
-    expect(screen.getByText('Unowned')).toBeVisible();
+    expect(within(table).getByText('Unowned')).toBeVisible();
     expect(screen.getAllByText('Price: 1').length).toBeGreaterThan(0);
-    await userEvent.click(screen.getByRole('button', { name: 'বাংলা' }));
+    await changeLanguage();
     expect(screen.getAllByText('৳ ১,৫০,০০০').length).toBeGreaterThan(0);
     expect(screen.getAllByText('মূল্য: ১').length).toBeGreaterThan(0);
   });
@@ -39,7 +40,7 @@ describe('report, leave letter and notices', () => {
     expect(await screen.findByText(/নুসরাত জাহান/)).toBeVisible();
     expect(screen.getByText('Boipara Books', { selector: 'strong' })).toBeVisible();
     expect(screen.getByText(/Authorised signature/)).toBeVisible();
-    await userEvent.click(screen.getByRole('button', { name: 'বাংলা' }));
+    await changeLanguage();
     expect(screen.getByText(/২ কর্মদিবস/)).toBeVisible();
     expect(screen.getByRole('button', { name: 'প্রিন্ট করুন' })).toBeVisible();
   });
@@ -77,10 +78,10 @@ describe('report, leave letter and notices', () => {
         return undefined;
       },
     });
-    expect(await screen.findByRole('link', { name: 'Notices (1 unread)' })).toBeVisible();
+    expect(await screen.findByRole('button', { name: 'Notices: 1 unread' })).toBeVisible();
     const listItem = (await screen.findByText('Order assigned: Books')).closest('li')!;
     await userEvent.click(within(listItem).getByRole('button', { name: 'Mark read' }));
-    await waitFor(() => expect(screen.getByRole('link', { name: 'Notices (0 unread)' })).toBeVisible());
+    await waitFor(() => expect(screen.getByRole('button', { name: 'Notices: 0 unread' })).toBeVisible());
     expect(calls.some((c) => c.method === 'POST' && c.path === '/notifications/n/read')).toBe(true);
   });
 
@@ -129,8 +130,8 @@ describe('report, leave letter and notices', () => {
       'GET /leave-balances/id-staff': { entitled: 20, pending_days: 0, approved_days: 1, remaining: 19 },
     });
     await screen.findByText(/09:00–15:00/);
-    await userEvent.click(screen.getByRole('button', { name: 'বাংলা' }));
-    expect(await screen.findByRole('link', { name: 'বিজ্ঞপ্তি (০ অপঠিত)' })).toBeVisible();
+    await changeLanguage();
+    expect(await screen.findByRole('button', { name: 'বিজ্ঞপ্তি: ০ অপঠিত' })).toBeVisible();
     expect(screen.getByText(/০৯:০০–১৫:০০/)).toBeVisible();
     await userEvent.click(screen.getByRole('button', { name: 'উপস্থিতি জানান' }));
     expect(await screen.findByText(/০টি অর্ডার এখনও অপেক্ষমাণ/)).toBeVisible();
@@ -149,8 +150,8 @@ describe('report, leave letter and notices', () => {
       ]),
     });
     expect(await screen.findByRole('link', { name: /School books/ })).toBeVisible();
-    expect(await screen.findByText('Unowned orders: 1')).toBeVisible();
-    expect(await screen.findByText('Late follow-ups: 1')).toBeVisible();
+    expect(await screen.findByRole('link', { name: /^Unowned orders ?: ?1$/ })).toBeVisible();
+    expect(await screen.findByRole('link', { name: /^Late follow-ups ?: ?1$/ })).toBeVisible();
     expect(await screen.findByText('Rahim')).toBeVisible();
     expect(screen.queryByText('Tanvir')).not.toBeInTheDocument();
   });

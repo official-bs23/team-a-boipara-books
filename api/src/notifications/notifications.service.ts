@@ -7,13 +7,22 @@ import { orderBy, Page, PageQuery, pageWindow, toPage } from '../common/paging';
 import { DATABASE, Db, Tx } from '../database/database';
 import { notifications } from '../database/schema';
 
+/** Whose leave it is, and when. */
+type AboutLeave = {
+  leave_id: string;
+  employee_id: string;
+  employee_name: string;
+  start_on: string;
+  end_on: string;
+};
+
 /** What each kind of notice carries: enough for one line on the screen and a link. */
 export type Notice = { recipientId: string } & (
   | { kind: 'order_moved'; payload: { enquiry_id: string; title: string; reason: string } }
   | { kind: 'book_fair_enquiry'; payload: { enquiry_id: string; title: string } }
   | { kind: 'orders_waiting'; payload: { enquiries: { enquiry_id: string; title: string }[] } }
-  | { kind: 'leave_requested'; payload: { leave_id: string; start_on: string; end_on: string; days: number } }
-  | { kind: 'leave_decided'; payload: { leave_id: string; status: string; start_on: string; end_on: string } }
+  | { kind: 'leave_requested'; payload: AboutLeave & { days: number } }
+  | { kind: 'leave_decided'; payload: AboutLeave & { status: string } }
 );
 
 const SORTABLE = { created_at: notifications.createdAt };
@@ -68,5 +77,13 @@ export class NotificationsService {
       .where(and(eq(notifications.id, id), eq(notifications.recipientId, ctx.employeeId)))
       .returning({ id: notifications.id });
     if (rows.length === 0) throw notFound();
+  }
+
+  /** Marks every unread notice of the caller. Notices read before keep their time. */
+  async markAllRead(ctx: Ctx): Promise<void> {
+    await this.db
+      .update(notifications)
+      .set({ readAt: this.clock.now() })
+      .where(and(eq(notifications.recipientId, ctx.employeeId), isNull(notifications.readAt)));
   }
 }

@@ -15,7 +15,7 @@ BMAD agent: Architect
 | customers | crm | Customers | Customers, contacts, history view, Bangla search | `/customers` |
 | enquiries | crm | Enquiries and follow-ups | Stages, lost reasons, lists, follow-ups, late list, change of owner by hand, history view | `/enquiries`, `/follow-ups` |
 | reports | crm | Monthly report | Won, lost and open per salesperson | `/reports/enquiries` |
-| notifications | core (sending), crm (reading) | In-app notices | Write a notice in the caller's transaction; list, count, mark read | `NotificationsService.notify(tx, notice)`, `/notifications` |
+| notifications | core (sending), crm (reading) | In-app notices | Write a notice in the caller's transaction; list, count, mark one or all read | `NotificationsService.notify(tx, notice)`, `/notifications` |
 | leave | hr | Leave | Requests, balance, approve, refuse, cancel | `/leave-requests`, `/leave-balances` |
 | attendance | hr | Attendance | Check-in, check-out, missing check-outs | `/attendance` |
 | roster | hr | Roster | Shifts, weekly view, removal on leave, who is at the stall | `/roster`, `/roster-entries`, `RosterService.removeForLeave`, `StallService.pickOwner` |
@@ -27,9 +27,9 @@ BMAD agent: Architect
 | Area | Purpose |
 |---|---|
 | `app/` | Routing, layout, menu per role, sign-in state, language switch |
-| `ui/` | Shared components: Button, Field, Select, Table (cards on a phone), Badge, Dialog, Notice, EmptyState, Pager |
+| `ui/` | Shared components: Button, Field, Select, Table (cards on a phone), Badge, Charts, Dialog, Notice, EmptyState, Pager |
 | `lib/` | Typed API client, Dhaka date and taka formatting, English and Bangla labels |
-| `features/today/` | The first page of each role |
+| `features/today/` | The first page of each role, with the sales charts for those who may read the report |
 | `features/customers/`, `features/enquiries/`, `features/reports/` | CRM screens |
 | `features/leave/`, `features/attendance/`, `features/roster/`, `features/employees/` | HR screens |
 

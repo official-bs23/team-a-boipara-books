@@ -84,6 +84,15 @@ const auditValues = (row: LeaveRow) => ({
   ...(row.daysTaken === null ? {} : { days_taken: row.daysTaken }),
 });
 
+/** What a notice says about leave: whose it is, and when. */
+const aboutLeave = (employee: EmployeeRow, leave: LeaveRow) => ({
+  leave_id: leave.id,
+  employee_id: employee.id,
+  employee_name: employee.name,
+  start_on: leave.startOn,
+  end_on: leave.endOn,
+});
+
 const overlap = onViolation('ex_leave_requests_overlap', conflict('LEAVE_OVERLAP'));
 
 @Injectable()
@@ -178,7 +187,7 @@ export class LeaveService {
       const requests = await this.requestsOfYear(tx, employee.id, yearOf(request.startOn));
       const problem = approvalProblem(request, this.clock.today(), employee.yearlyLeaveDays - approvedDays(requests));
       if (problem) throw new AppError(problem === 'LEAVE_ENDED' ? 409 : 422, problem);
-      const leave = await this.decide(tx, ctx, request, 'approved', dto);
+      const leave = await this.decide(tx, ctx, { leave: request, employee }, 'approved', dto);
       const shifts = await this.roster.removeForLeave(tx, leave, ctx.employeeId);
       const orders: MoveResult =
         employee.role === 'salesperson'
@@ -195,8 +204,8 @@ export class LeaveService {
   async refuse(ctx: Ctx, id: string, dto: DecideLeaveDto): Promise<LeaveJson> {
     return inTransaction(this.db, async (tx) => {
       await this.lockRequester(tx, id);
-      const { leave, employee } = await this.lockUndecided(tx, ctx, id);
-      return leaveJson(await this.decide(tx, ctx, leave, 'refused', dto), employee.name);
+      const request = await this.lockUndecided(tx, ctx, id);
+      return leaveJson(await this.decide(tx, ctx, request, 'refused', dto), request.employee.name);
     });
   }
 
@@ -213,7 +222,8 @@ export class LeaveService {
       const leave = await this.change(tx, ctx, before, { status: 'cancelled', daysTaken: daysTaken(before, today) });
       // Who else needs to know: whoever approved it or, while nobody had, whoever was asked to.
       const approvers = before.decidedBy ? [before.decidedBy] : await this.approversOf(tx, employee);
-      for (const recipientId of isOwn ? approvers : [employee.id]) await this.tellOutcome(tx, recipientId, leave);
+      for (const recipientId of isOwn ? approvers : [employee.id])
+        await this.tellOutcome(tx, recipientId, employee, leave);
       return leaveJson(leave, employee.name);
     });
   }
@@ -269,13 +279,13 @@ export class LeaveService {
   private async decide(
     tx: Tx,
     ctx: Ctx,
-    request: LeaveRow,
+    { leave: request, employee }: { leave: LeaveRow; employee: EmployeeRow },
     status: 'approved' | 'refused',
     { note }: DecideLeaveDto,
   ): Promise<LeaveRow> {
     const decision = { status, note: note || null, decidedBy: ctx.employeeId, decidedAt: this.clock.now() };
     const leave = await this.change(tx, ctx, request, decision);
-    await this.tellOutcome(tx, leave.employeeId, leave);
+    await this.tellOutcome(tx, employee.id, employee, leave);
     return leave;
   }
 
@@ -293,8 +303,8 @@ export class LeaveService {
     return leave;
   }
 
-  private tellOutcome(tx: Tx, recipientId: string, leave: LeaveRow): Promise<void> {
-    const payload = { leave_id: leave.id, status: leave.status, start_on: leave.startOn, end_on: leave.endOn };
+  private tellOutcome(tx: Tx, recipientId: string, employee: EmployeeRow, leave: LeaveRow): Promise<void> {
+    const payload = { ...aboutLeave(employee, leave), status: leave.status };
     return this.notices.notify(tx, { recipientId, kind: 'leave_decided', payload });
   }
 
@@ -320,7 +330,7 @@ export class LeaveService {
       await this.notices.notify(tx, {
         recipientId,
         kind: 'leave_requested',
-        payload: { leave_id: leave.id, start_on: leave.startOn, end_on: leave.endOn, days: leave.days },
+        payload: { ...aboutLeave(employee, leave), days: leave.days },
       });
     }
   }

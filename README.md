@@ -1,6 +1,6 @@
-# Boipara Desk
+# Boipara Books
 
-Boipara Desk is the CRM and HR system of Boipara Books, a bookshop in Dhaka. Salespeople record customers, enquiries and follow-ups. The manager plans the roster and decides leave. The owner sees who is at work and what was won or lost each month.
+Boipara Books is the CRM and HR system of a bookshop in Dhaka with the same name. Salespeople record customers, enquiries and follow-ups. The manager plans the roster and decides leave. The owner sees who is at work and what was won or lost each month.
 
 One rule ties the two halves together: **an open order is never left with someone who is away.** When leave is approved, the person's open orders move at once to a colleague who is in the shop. School orders go only to someone trained for school accounts. If nobody can take an order, it waits, the owner is told, and it moves at the next check-in. An enquiry from the book fair goes to the person at the stall.
 
@@ -11,7 +11,7 @@ One rule ties the two halves together: **an open order is never left with someon
 | `e2e/` | Browser tests: Playwright |
 | `docs/api/` | OpenAPI file, and the Postman files in `postman/` |
 | `aidlc-docs/` | Requirements, stories, design, plans, QA and deployment plan |
-| `presentation/` | Slides, and our workflow in 3D: open `boipara-desk-3d.html` in a browser |
+| `presentation/` | Slides, and our workflow in 3D: open `boipara-books-3d.html` in a browser |
 
 ## Setup
 

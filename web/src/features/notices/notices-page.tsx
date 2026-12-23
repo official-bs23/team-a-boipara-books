@@ -1,95 +1,43 @@
 import { useState } from 'react';
-import { Link } from 'react-router-dom';
-import { useMe } from '../../app/session';
 import { api, Page } from '../../lib/api';
-import { formatDay, formatDateTime } from '../../lib/format';
-import { labelValue } from '../../lib/label-value';
 import { useLanguage } from '../../lib/language';
 import { useAction, useLoad } from '../../lib/use-load';
 import { Button } from '../../ui/button';
 import { EmptyState, Loaded } from '../../ui/loaded';
 import { ErrorNotice } from '../../ui/notice';
 import { Pager } from '../../ui/pager';
+import { markAllRead, markRead, mayHaveUnread, NoticeRow, useNoticesChanged } from './notice';
+import { NoticeItem } from './notice-item';
 
-type Notice = {
-  id: string;
-  kind: string;
-  payload: {
-    title?: string;
-    enquiry_id?: string;
-    leave_id?: string;
-    start_on?: string;
-    end_on?: string;
-    status?: string;
-    enquiries?: { enquiry_id: string; title: string }[];
-  };
-  read_at: string | null;
-  created_at: string;
-};
 export function NoticesPage() {
-  const { language, t } = useLanguage();
-  const me = useMe();
+  const { t } = useLanguage();
   const [page, setPage] = useState(1);
-  const notices = useLoad(`notices-${page}`, () => api.get<Page<Notice>>(`/notifications?page=${page}`));
+  const notices = useLoad(`notices-${page}`, () => api.get<Page<NoticeRow>>(`/notifications?page=${page}`));
   const { error, busy, run } = useAction();
-  const read = (id: string) =>
-    void run(async () => {
-      await api.post(`/notifications/${id}/read`);
-      notices.reload();
-      window.dispatchEvent(new Event('notices-changed'));
-    });
-  function description(n: Notice) {
-    const p = n.payload;
-    if (n.kind === 'order_moved') return t('notices.orderMoved', { title: p.title ?? '' });
-    if (n.kind === 'book_fair_enquiry') return t('notices.bookFair', { title: p.title ?? '' });
-    if (n.kind === 'orders_waiting') return t('notices.waiting');
-    const dates = {
-      start: p.start_on ? formatDay(p.start_on, language) : '',
-      end: p.end_on ? formatDay(p.end_on, language) : '',
-    };
-    if (n.kind === 'leave_requested') return t('notices.leaveRequested', dates);
-    if (n.kind === 'leave_decided')
-      return t('notices.leaveDecided', { ...dates, status: labelValue('value', p.status ?? '', language) });
-    return n.kind;
-  }
+  useNoticesChanged(notices.reload);
   return (
     <>
-      <h1>{t('notices.title')}</h1>
+      <div className="page-head">
+        <h1>{t('notices.title')}</h1>
+        <Button disabled={busy || !mayHaveUnread(notices.data)} onClick={() => void run(markAllRead)}>
+          {t('notices.readAll')}
+        </Button>
+      </div>
       <ErrorNotice error={error} />
       <Loaded from={notices}>
         {({ data, meta }) =>
           data.length ? (
             <>
-              <ul className="stack">
-                {data.map((n) => {
-                  const destination = n.payload.enquiry_id
-                    ? `/enquiries/${n.payload.enquiry_id}`
-                    : n.kind === 'orders_waiting' && (me.role === 'manager' || me.role === 'owner')
-                      ? '/late'
-                      : n.payload.leave_id
-                        ? me.role === 'owner' || n.kind === 'leave_requested'
-                          ? '/leave-approvals'
-                          : '/leave'
-                        : null;
-                  return (
-                    <li key={n.id} className="card">
-                      <p>{destination ? <Link to={destination}>{description(n)}</Link> : description(n)}</p>
-                      {n.kind === 'orders_waiting' && n.payload.enquiries && (
-                        <ul>
-                          {n.payload.enquiries.map((order) => (
-                            <li key={order.enquiry_id}>{order.title}</li>
-                          ))}
-                        </ul>
-                      )}
-                      <p>{formatDateTime(n.created_at, language)}</p>
-                      {!n.read_at && (
-                        <Button disabled={busy} onClick={() => read(n.id)}>
-                          {t('notices.read')}
-                        </Button>
-                      )}
-                    </li>
-                  );
-                })}
+              <ul className="notices card">
+                {data.map((notice) => (
+                  <NoticeItem key={notice.id} notice={notice}>
+                    {!notice.read_at && (
+                      <Button look="quiet" disabled={busy} onClick={() => void run(() => markRead(notice.id))}>
+                        {t('notices.read')}
+                      </Button>
+                    )}
+                  </NoticeItem>
+                ))}
               </ul>
               <Pager meta={meta} onPage={setPage} />
             </>

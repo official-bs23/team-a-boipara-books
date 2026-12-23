@@ -1,18 +1,22 @@
 import { NoticeBell } from '../features/notices/notice-bell';
 import { Outlet } from 'react-router-dom';
+import { formatDay, todayInDhaka } from '../lib/format';
 import { useLanguage } from '../lib/language';
-import { Button } from '../ui/button';
+import { usePhone } from '../lib/use-phone';
+import { Account } from './account';
 import { BookMark } from './book-mark';
-import { LanguageSwitch } from './language-switch';
 import { Menu } from './menu';
 import { screensFor } from './screens';
-import { useMe, useSession } from './session';
+import { useMe } from './session';
 
-/** The frame around every page: brand and menu, who is signed in, and the page itself. */
+/**
+ * The frame around every page: brand and menu, who is signed in, and the page itself. The account is at the foot
+ * of the side rail, and the bar shows the day. A phone has no rail, so there the bar shows the account.
+ */
 export function Layout() {
   const me = useMe();
-  const { signOut } = useSession();
-  const { t } = useLanguage();
+  const { language, t } = useLanguage();
+  const phone = usePhone();
   return (
     <div className="frame">
       <a className="skip" href="#page">
@@ -24,17 +28,12 @@ export function Layout() {
           {t('app.name')}
         </p>
         <Menu screens={screensFor(me.role)} />
+        {!phone && <Account />}
       </header>
       <div className="desk">
-        <div className="bar">
-          <p className="who">
-            <strong>{me.name}</strong> <span>{t(`role.${me.role}`)}</span>
-          </p>
+        <div className="bar" role="region" aria-label={t('app.tools')}>
+          {phone ? <Account /> : <p className="bar-day">{formatDay(todayInDhaka(), language)}</p>}
           <NoticeBell />
-          <LanguageSwitch />
-          <Button look="quiet" onClick={() => void signOut()}>
-            {t('app.signOut')}
-          </Button>
         </div>
         <main id="page" tabIndex={-1}>
           <Outlet />

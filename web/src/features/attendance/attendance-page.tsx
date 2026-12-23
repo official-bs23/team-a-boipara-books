@@ -9,6 +9,7 @@ import { Field } from '../../ui/field';
 import { EmptyState, Loaded } from '../../ui/loaded';
 import { ErrorNotice, Notice } from '../../ui/notice';
 import { Pager } from '../../ui/pager';
+import { Person } from '../../ui/person';
 import { Table } from '../../ui/table';
 
 interface Attendance {
@@ -31,10 +32,14 @@ function Records({ rows }: { rows: Attendance[] }) {
       rows={rows}
       rowKey={(r) => r.id}
       columns={[
-        { header: t('hr.employee'), cell: (r) => r.employee.name },
-        { header: t('hr.date'), cell: (r) => formatDay(r.date, language) },
-        { header: t('hr.checkIn'), cell: (r) => formatTime(r.check_in_at, language) },
-        { header: t('hr.checkOut'), cell: (r) => (r.check_out_at ? formatTime(r.check_out_at, language) : '—') },
+        { header: t('hr.employee'), cell: (r) => <Person name={r.employee.name} /> },
+        { header: t('hr.date'), kind: 'short', cell: (r) => formatDay(r.date, language) },
+        { header: t('hr.checkIn'), kind: 'short', cell: (r) => formatTime(r.check_in_at, language) },
+        {
+          header: t('hr.checkOut'),
+          kind: 'short',
+          cell: (r) => (r.check_out_at ? formatTime(r.check_out_at, language) : '—'),
+        },
       ]}
     />
   );
@@ -90,16 +95,18 @@ export function AttendancePage() {
         </Notice>
       )}
       {checkedOut && <Notice tone="good">{t('hr.checkedOut')}</Notice>}
-      <Field
-        label={t('hr.date')}
-        type="date"
-        required
-        value={date}
-        onChange={(e) => {
-          setDate(e.target.value);
-          setPage(1);
-        }}
-      />
+      <div className="filters">
+        <Field
+          label={t('hr.date')}
+          type="date"
+          required
+          value={date}
+          onChange={(e) => {
+            setDate(e.target.value);
+            setPage(1);
+          }}
+        />
+      </div>
       <Loaded from={records}>
         {({ data, meta }) =>
           data.length ? (

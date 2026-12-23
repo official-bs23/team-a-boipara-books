@@ -1,25 +1,40 @@
-/* The look of Boipara Desk: paper, ink and cloth spines. Use these tokens; do not write colours elsewhere. */
+/* The look of Boipara Books: clean paper, dark ink, a green cloth spine and the marigold of the book fair.
+   Use these tokens; do not write colours elsewhere. */
 :root {
-  --paper: #fbf7f0;
+  --paper: #f4f6f4;
   --surface: #fff;
-  --ink: #23201b;
-  --ink-soft: #655e53;
-  --spine: #1f5c46;
-  --spine-dark: #174534;
-  --spine-tint: #ddebe3;
-  --act: #8a4b08;
-  --act-tint: #fcebd0;
-  --stop: #9f2a1d;
-  --stop-tint: #fbe4e0;
-  --info: #24507a;
-  --info-tint: #e0eaf3;
-  --line: #8c8372;
-  --rule: #e4dccd;
+  --ink: #17211c;
+  --ink-soft: #52605a;
+  --spine: #17614a;
+  --spine-dark: #0e4433;
+  --spine-deep: #0a3326;
+  --spine-tint: #e0f0e8;
+  --marigold: #f5a800;
+  --marigold-tint: #ffe9b8;
+  --act: #864300;
+  --act-tint: #fff0cf;
+  --stop: #a32117;
+  --stop-tint: #fde8e4;
+  --info: #1f4f86;
+  --info-tint: #e3edf9;
+  --plum: #6b2f5f;
+  --plum-tint: #f5e6f1;
+  --chart-won: #0f8060;
+  --chart-won-soft: #559e85;
+  --chart-open: #3f78b8;
+  --chart-lost: #d8573f;
+  --chart-track: #e6efea;
+  --line: #7f8c86;
+  --rule: #dce3df;
+  --display: 'Anek Latin', 'Anek Bangla', 'Noto Sans', 'Noto Sans Bengali', sans-serif;
   --text-small: 0.875rem;
   --text-body: 1rem;
-  --text-head: 1.25rem;
-  --text-title: 1.625rem;
-  --corner: 8px;
+  --text-head: 1.3125rem;
+  --text-title: 2.125rem;
+  --text-number: 2.25rem;
+  --corner: 10px;
+  --corner-large: 16px;
+  --lift: 0 1px 2px #17211c0f, 0 6px 20px #17211c0d;
   --touch: 44px;
   --bottom-bar: 64px;
 }
