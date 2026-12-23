@@ -209,6 +209,7 @@
 .table td {
   padding: 0.5rem 1rem;
   border-bottom: 1px solid var(--rule);
+  overflow-wrap: anywhere;
 }
 
 .table tbody tr:last-child td {
