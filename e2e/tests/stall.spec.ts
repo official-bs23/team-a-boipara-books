@@ -2,7 +2,7 @@ import { expect, test } from '@playwright/test';
 import { signIn, signOut } from './support';
 
 /** In the demo it is Tuesday 22 December 2026, 11:00, and Rahim is checked in for the stall shift. */
-test('AC-F5.1 sends a book fair enquiry to the person at the stall', async ({ page }) => {
+test('sends a book fair enquiry to the person at the stall', async ({ page }) => {
   const title = 'Twenty novels from the fair';
   await signIn(page, 'kamal');
   await page.getByRole('navigation', { name: 'Main menu' }).getByRole('link', { name: 'Enquiries' }).click();
