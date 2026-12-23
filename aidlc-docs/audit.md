@@ -447,6 +447,22 @@ Md. Mostafizur Rahman After approved, please merge with "Create a merge commit",
 
 ---
 
+### API Document, Postman Files and Deployment Plan, Plan Steps 10 to 12
+**Timestamp**: 2026-12-23T05:54:15Z
+**User Input**: "new branch create kore koro"
+**AI Response**: "On feat/hr-api-docs: checked that all 43 operations have examples and that the examples have the same fields as real answers; the API document needed no change. Added the hr code summary, a Postman collection for every endpoint with local, staging and production environments, a test that keeps the collection in step with the API document, and the deployment plan. The collection ran twice against the demo API, and the commands of the deployment plan ran on throwaway containers. The work was left uncommitted for the member to look at first."
+**Context**: CONSTRUCTION - hr unit, Code Generation, plan steps 10 to 12; OPERATIONS placeholder. Nothing is deployed.
+
+---
+
+### API Document, Postman Files and Deployment Plan, Approved for Commit
+**Timestamp**: 2026-12-23T06:28:05Z
+**User Input**: "dry run koro then commit and push koro"
+**AI Response**: "After a clean dry run, committed the work in small commits on feat/hr-api-docs and pushed the branch. No pull request was asked for yet."
+**Context**: CONSTRUCTION - hr unit, Code Generation, plan steps 10 to 12.
+
+---
+
 ## All units
 
 ### Requirements Gaps, Full Check
