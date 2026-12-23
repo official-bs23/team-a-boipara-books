@@ -153,6 +153,7 @@ describe('customers', () => {
       expect(await names('01911-000078')).toEqual(['Plain Books']);
       expect(await names('01911')).toEqual(['Dashed Books', 'Plain Books']);
       expect(await names('-')).toEqual([]);
+      expect(await names('+880')).toEqual(['Plain Books']);
     });
 
     it("shows a customer's enquiries and contacts newest first", async () => {
