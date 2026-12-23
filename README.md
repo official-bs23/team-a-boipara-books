@@ -10,7 +10,8 @@ One rule ties the two halves together: **an open order is never left with someon
 | `web/` | Screens in English and Bangla: React, TypeScript, Vite |
 | `e2e/` | Browser tests: Playwright |
 | `docs/api/` | OpenAPI file, and the Postman files in `postman/` |
-| `aidlc-docs/` | Requirements, stories, design and plans |
+| `aidlc-docs/` | Requirements, stories, design, plans, QA and deployment plan |
+| `presentation/` | Slides, and our workflow in 3D: open `boipara-desk-3d.html` in a browser |
 
 ## Setup
 
