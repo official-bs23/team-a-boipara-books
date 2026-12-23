@@ -25,8 +25,11 @@ async function audit(page: Page, path: string): Promise<void> {
   expect(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth), path).toBe(0);
 }
 
-/** The page again, now with the notices open. */
-async function checkBell(page: Page): Promise<void> {
+/** The page again, now with the account menu and then the notices open. */
+async function checkPanels(page: Page): Promise<void> {
+  await page.locator('.account-button').click();
+  await audit(page, 'the account menu');
+  await page.keyboard.press('Escape');
   await page.locator('.bell').click();
   await page.waitForLoadState('networkidle');
   await expect(page.locator('.notice-panel')).toBeVisible();
@@ -39,7 +42,7 @@ for (const [person, paths] of Object.entries(PAGES)) {
   test(`the pages of ${person} pass the accessibility audit on a computer`, async ({ page }) => {
     await signIn(page, person as DemoPerson);
     for (const path of paths) await check(page, path);
-    await checkBell(page);
+    await checkPanels(page);
   });
 
   test(`the pages of ${person} pass the accessibility audit on a small phone in Bangla`, async ({ page }) => {
@@ -47,6 +50,6 @@ for (const [person, paths] of Object.entries(PAGES)) {
     await signIn(page, person as DemoPerson);
     await page.getByRole('button', { name: 'বাংলা' }).click();
     for (const path of paths) await check(page, path);
-    await checkBell(page);
+    await checkPanels(page);
   });
 }

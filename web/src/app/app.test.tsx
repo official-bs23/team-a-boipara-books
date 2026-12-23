@@ -37,7 +37,8 @@ describe('signing in', () => {
 
   it('signs out', async () => {
     const calls = renderApp('/', 'staff', { 'POST /auth/logout': undefined });
-    await userEvent.click(await screen.findByRole('button', { name: 'Sign out' }));
+    await userEvent.click(await screen.findByRole('button', { name: /Shirin Akter/ }));
+    await userEvent.click(screen.getByRole('button', { name: 'Sign out' }));
     expect(await screen.findByRole('heading', { name: 'Sign in' })).toBeVisible();
     expect(calls.some((call) => call.method === 'POST' && call.path === '/auth/logout')).toBe(true);
     expect(localStorage.getItem('boipara.signed-in')).toBeNull();
@@ -105,14 +106,38 @@ describe('settings', () => {
 });
 
 describe('the account', () => {
-  it('stands at the foot of the side rail on a computer', async () => {
+  const button = () => screen.findByRole('button', { name: 'Kamal Uddin Manager' });
+
+  it('stands at the foot of the side rail on a computer, and opens a menu', async () => {
     renderApp('/', 'manager');
-    const account = within(await screen.findByRole('group', { name: 'Your account' }));
-    expect(account.getByText('Kamal Uddin')).toBeVisible();
-    expect(account.getByText('Manager')).toBeVisible();
-    expect(screen.getAllByRole('button', { name: 'Sign out' })).toEqual([
-      account.getByRole('button', { name: 'Sign out' }),
-    ]);
+    expect(within(await screen.findByRole('banner')).getByRole('button', { name: 'Kamal Uddin Manager' })).toBe(
+      await button(),
+    );
+    expect(await button()).toHaveAttribute('aria-expanded', 'false');
+    await userEvent.click(await button());
+    const account = within(screen.getByRole('group', { name: 'Your account' }));
+    expect(account.getByText('manager@boipara.test')).toBeVisible();
+    expect(account.getByRole('link', { name: 'Notices' })).toHaveAttribute('href', '/notices');
+    expect(account.getByRole('button', { name: 'Sign out' })).toBeVisible();
+  });
+
+  it('closes the menu with Escape and with a click outside', async () => {
+    renderApp('/', 'manager');
+    await userEvent.click(await button());
+    await userEvent.keyboard('{Escape}');
+    expect(screen.queryByRole('button', { name: 'Sign out' })).not.toBeInTheDocument();
+    expect(await button()).toHaveFocus();
+    await userEvent.click(await button());
+    await userEvent.click(screen.getByRole('main'));
+    expect(screen.queryByRole('button', { name: 'Sign out' })).not.toBeInTheDocument();
+  });
+
+  it('changes the language from the menu', async () => {
+    renderApp('/', 'manager');
+    await userEvent.click(await button());
+    await userEvent.click(screen.getByRole('button', { name: 'Language বাংলা' }));
+    expect(await screen.findByRole('group', { name: 'আপনার অ্যাকাউন্ট' })).toBeVisible();
+    expect(screen.queryByRole('button', { name: 'সাইন আউট' })).not.toBeInTheDocument();
   });
 
   it('stands in the bar on a phone', async () => {
@@ -120,8 +145,6 @@ describe('the account', () => {
     vi.spyOn(window, 'matchMedia').mockReturnValue(phone);
     renderApp('/', 'manager');
     const bar = within(await screen.findByRole('region', { name: 'Notices and language' }));
-    expect(bar.getByText('Kamal Uddin')).toBeVisible();
-    expect(bar.getByRole('button', { name: 'Sign out' })).toBeVisible();
-    expect(screen.queryByRole('group', { name: 'Your account' })).not.toBeInTheDocument();
+    expect(bar.getByRole('button', { name: 'Kamal Uddin Manager' })).toBe(await button());
   });
 });

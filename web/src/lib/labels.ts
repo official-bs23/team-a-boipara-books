@@ -9,6 +9,7 @@ export const LABELS = {
   'app.pages': { en: 'Pages', bn: 'পাতা' },
   'app.menu': { en: 'Main menu', bn: 'প্রধান মেনু' },
   'app.more': { en: 'More', bn: 'আরও' },
+  'app.language': { en: 'Language', bn: 'ভাষা' },
   'app.signOut': { en: 'Sign out', bn: 'সাইন আউট' },
   'app.otherLanguage': { en: 'বাংলা', bn: 'English' },
   'app.loading': { en: 'Loading', bn: 'লোড হচ্ছে' },

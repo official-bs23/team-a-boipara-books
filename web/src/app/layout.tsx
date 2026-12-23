@@ -2,13 +2,12 @@ import { NoticeBell } from '../features/notices/notice-bell';
 import { Outlet } from 'react-router-dom';
 import { useLanguage } from '../lib/language';
 import { usePhone } from '../lib/use-phone';
-import { Button } from '../ui/button';
-import { Account, Who } from './account';
+import { Account } from './account';
 import { BookMark } from './book-mark';
 import { LanguageSwitch } from './language-switch';
 import { Menu } from './menu';
 import { screensFor } from './screens';
-import { useMe, useSession } from './session';
+import { useMe } from './session';
 
 /**
  * The frame around every page: brand and menu, who is signed in, and the page itself. The account is at the foot
@@ -16,7 +15,6 @@ import { useMe, useSession } from './session';
  */
 export function Layout() {
   const me = useMe();
-  const { signOut } = useSession();
   const { t } = useLanguage();
   const phone = usePhone();
   return (
@@ -34,14 +32,9 @@ export function Layout() {
       </header>
       <div className="desk">
         <div className="bar" role="region" aria-label={t('app.tools')}>
-          {phone && <Who />}
+          {phone && <Account />}
           <NoticeBell />
           <LanguageSwitch />
-          {phone && (
-            <Button look="quiet" onClick={() => void signOut()}>
-              {t('app.signOut')}
-            </Button>
-          )}
         </div>
         <main id="page" tabIndex={-1}>
           <Outlet />

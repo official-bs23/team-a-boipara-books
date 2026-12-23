@@ -1,7 +1,8 @@
-import { FocusEvent, useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { api } from '../../lib/api';
 import { formatNumber } from '../../lib/format';
 import { useLanguage } from '../../lib/language';
+import { usePopup } from '../../lib/use-popup';
 import { Icon } from '../../ui/icon';
 import { noticesChanged, useNoticesChanged } from './notice';
 import { NoticePanel } from './notice-panel';
@@ -42,32 +43,7 @@ function useUnreadCount() {
 export function NoticeBell() {
   const { language, t } = useLanguage();
   const { count, arrived } = useUnreadCount();
-  const [open, setOpen] = useState(false);
-  const box = useRef<HTMLDivElement>(null);
-  const button = useRef<HTMLButtonElement>(null);
-  const close = useCallback(() => setOpen(false), []);
-
-  useEffect(() => {
-    if (!open) return;
-    const closeOutside = (event: PointerEvent) => {
-      if (!box.current?.contains(event.target as Node)) setOpen(false);
-    };
-    const closeOnEscape = (event: KeyboardEvent) => {
-      if (event.key !== 'Escape') return;
-      setOpen(false);
-      button.current?.focus();
-    };
-    document.addEventListener('pointerdown', closeOutside);
-    document.addEventListener('keydown', closeOnEscape);
-    return () => {
-      document.removeEventListener('pointerdown', closeOutside);
-      document.removeEventListener('keydown', closeOnEscape);
-    };
-  }, [open]);
-
-  const onBlur = (event: FocusEvent) => {
-    if (event.relatedTarget && !box.current?.contains(event.relatedTarget)) setOpen(false);
-  };
+  const { open, toggle, close, box, button, onBlur } = usePopup();
   return (
     <div className="bell-box" ref={box} onBlur={onBlur}>
       <button
@@ -78,7 +54,7 @@ export function NoticeBell() {
         aria-label={count === null ? t('notices.title') : t('notices.unread', { count })}
         aria-expanded={open}
         aria-controls={open ? PANEL : undefined}
-        onClick={() => setOpen(!open)}
+        onClick={toggle}
       >
         <Icon name="bell" />
         {count !== null && count > 0 && <span className="bell-count">{formatNumber(count, language)}</span>}
