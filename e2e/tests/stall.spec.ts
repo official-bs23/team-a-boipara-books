@@ -15,12 +15,12 @@ test('AC-F5.1 sends a book fair enquiry to the person at the stall', async ({ pa
   await page.getByRole('button', { name: 'Save enquiry' }).click();
   await expect(page.getByRole('heading', { name: title })).toBeVisible();
   await expect(page.getByText('· Rahim Mia')).toBeVisible();
-  await expect(page.getByText('Due 2026-12-23')).toBeVisible();
+  await expect(page.getByText('Due Wed, 23 Dec 2026')).toBeVisible();
 
   await signOut(page);
   await signIn(page, 'rahim');
   await page.getByRole('navigation', { name: 'Main menu' }).getByRole('link', { name: 'Enquiries' }).click();
   const row = page.getByRole('row', { name: new RegExp(title) });
   await expect(row).toContainText('Rahim Mia');
-  await expect(row).toContainText('2026-12-23');
+  await expect(row).toContainText('Wed, 23 Dec 2026');
 });

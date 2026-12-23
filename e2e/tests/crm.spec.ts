@@ -26,3 +26,14 @@ test('the manager sees the salesperson field except for book fair enquiries', as
   await expect(page.getByLabel('Salesperson')).toHaveCount(0);
   await expect(page.getByLabel('First follow-up date')).toHaveCount(0);
 });
+
+test('a salesperson sees who received a book fair enquiry', async ({ page }) => {
+  await signIn(page, 'tanvir');
+  await page.goto('/enquiries/new');
+  await page.getByLabel('Customer').selectOption({ label: 'Udayan School (demo)' });
+  await page.getByLabel('Title').fill('Book fair follow-up');
+  await page.getByLabel('Source').selectOption('book_fair');
+  await page.getByRole('button', { name: 'Save enquiry' }).click();
+  await expect(page).toHaveURL(/\/enquiries$/);
+  await expect(page.getByText('Enquiry saved and assigned to Rahim Mia.')).toBeVisible();
+});

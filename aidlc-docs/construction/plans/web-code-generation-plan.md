@@ -18,9 +18,9 @@ This plan is the single source of truth for generating the web unit (Sharif). Ap
 - [x] Step 4: Enquiries, new enquiry, and the enquiry page with stage steps, follow-up, owner history and change of owner (A3, A4, A5, B1, F6, F7)
 - [x] Step 5: Late and unowned page (B2, F3)
 - [ ] Step 6: Monthly report with its print view in Bangla (B3)
-- [ ] Step 7: Leave, working days shown before sending, and Leave to approve with what moved and what waits (D1, D2, D3, F1)
+- [x] Step 7: Leave, working days shown before sending, and Leave to approve with what moved and what waits (D1, D2, D3, F1)
 - [ ] Step 8: Leave letter print view (D5)
-- [ ] Step 9: Attendance and the weekly roster with stall shifts (E1, E2, E3)
+- [x] Step 9: Attendance and the weekly roster with stall shifts (E1, E2, E3)
 - [ ] Step 10: Today page per role, and the notice bell (F4, G3)
 - [ ] Step 11: Bangla labels, phone layout at 360 px, keyboard use, contrast (G4)
 - [ ] Step 12: Component tests for every page; web coverage 65% or more
