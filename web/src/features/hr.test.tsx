@@ -26,7 +26,7 @@ describe('leave, attendance and roster', () => {
 
   it('does not give the owner a leave request page', async () => {
     renderApp('/leave', 'owner');
-    expect(await screen.findByRole('heading', { name: /Hello/ })).toBeVisible();
+    expect(await screen.findByRole('heading', { name: 'You are not allowed to view this page.' })).toBeVisible();
     expect(screen.queryByRole('button', { name: 'Request leave' })).not.toBeInTheDocument();
   });
 
@@ -127,6 +127,7 @@ describe('leave, attendance and roster', () => {
       },
     });
     await userEvent.click(await screen.findByRole('button', { name: 'Approve' }));
+    expect(screen.getByRole('dialog')).toHaveTextContent('Sun, 27 Dec 2026 to Mon, 28 Dec 2026');
     await userEvent.type(screen.getByLabelText('Decision note (optional)'), 'Approved for family');
     await userEvent.click(within(screen.getByRole('dialog')).getByRole('button', { name: 'Approve' }));
     expect(await screen.findByText(/School books/)).toBeVisible();

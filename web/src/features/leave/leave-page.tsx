@@ -339,8 +339,11 @@ export function LeaveApprovalsPage() {
       {decision && (
         <Dialog title={t(decision.action === 'approve' ? 'hr.approve' : 'hr.refuse')} onClose={() => setDecision(null)}>
           <p>
-            {decision.request.employee.name}: {formatDay(decision.request.start_on, language)} ?{' '}
-            {formatDay(decision.request.end_on, language)}
+            {decision.request.employee.name}:{' '}
+            {t('app.dateRange', {
+              start: formatDay(decision.request.start_on, language),
+              end: formatDay(decision.request.end_on, language),
+            })}
           </p>
           <Field label={t('hr.decisionNote')} maxLength={500} value={note} onChange={(e) => setNote(e.target.value)} />
           <ErrorNotice error={error} />
