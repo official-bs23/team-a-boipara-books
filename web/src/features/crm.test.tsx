@@ -1,4 +1,4 @@
-import { screen, waitFor } from '@testing-library/react';
+import { screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it } from 'vitest';
 import { pageOf, renderApp } from '../test/render-app';
@@ -71,6 +71,43 @@ describe('CRM pages', () => {
     });
     expect(await screen.findByRole('link', { name: 'Udayan School' })).toBeVisible();
     expect(screen.getByRole('button', { name: 'Add customer' })).toBeVisible();
+  });
+
+  it('opens the customer form in a dialog', async () => {
+    renderApp('/customers', 'salesperson', { 'GET /customers': pageOf([]) });
+    await userEvent.click(await screen.findByRole('button', { name: 'Add customer' }));
+    expect(screen.getByRole('dialog', { name: 'Add customer' })).toBeVisible();
+    await userEvent.click(screen.getByRole('button', { name: 'Cancel' }));
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+  });
+
+  it('translates customer form labels and types into Bangla', async () => {
+    renderApp('/customers', 'salesperson', { 'GET /customers': pageOf([]) });
+    await userEvent.click(await screen.findByRole('button', { name: 'বাংলা' }));
+    await userEvent.click(screen.getByRole('button', { name: 'ক্রেতা যোগ করুন' }));
+    expect(screen.getByLabelText('ক্রেতার ধরন')).toBeVisible();
+    expect(within(screen.getByRole('dialog')).getByRole('option', { name: 'স্কুল' })).toBeVisible();
+  });
+
+  it('assigns a waiting enquiry from the unowned list', async () => {
+    const calls = renderApp('/late', 'manager', {
+      'GET /follow-ups/late': pageOf([]),
+      'GET /enquiries/unowned': pageOf([
+        {
+          id: 'e',
+          title: 'Waiting books',
+          customer: { id: 'c', name: 'School' },
+          stage: 'new',
+          next_follow_up_on: null,
+        },
+      ]),
+      'GET /employees': pageOf([{ id: 'p', name: 'Rahim' }]),
+      'PATCH /enquiries/e/owner': {},
+    });
+    await screen.findByRole('option', { name: 'Rahim' });
+    await userEvent.selectOptions(screen.getByLabelText('Give Waiting books to'), 'p');
+    await userEvent.click(screen.getByRole('button', { name: 'Give to' }));
+    await waitFor(() => expect(calls.find((call) => call.method === 'PATCH')?.body).toEqual({ owner_id: 'p' }));
   });
 
   it('shows the salesperson field only for manager non-book-fair enquiries', async () => {
