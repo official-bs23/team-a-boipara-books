@@ -2,7 +2,7 @@ import { FormEvent, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useMe } from '../../app/session';
 import { api, Page } from '../../lib/api';
-import { formatDay } from '../../lib/format';
+import { formatClockTime, formatDay, formatNumber } from '../../lib/format';
 import { labelValue } from '../../lib/label-value';
 import { useLanguage } from '../../lib/language';
 import { useAction, useLoad } from '../../lib/use-load';
@@ -110,10 +110,10 @@ export function LeavePage() {
         {(b) => (
           <p>
             {t('hr.balance', {
-              remaining: String(b.remaining),
-              pending: String(b.pending_days),
-              approved: String(b.approved_days),
-              entitled: String(b.entitled),
+              remaining: b.remaining,
+              pending: b.pending_days,
+              approved: b.approved_days,
+              entitled: b.entitled,
             })}
           </p>
         )}
@@ -137,7 +137,7 @@ export function LeavePage() {
           error={error?.forField('end_on')}
           onChange={(e) => setEnd(e.target.value)}
         />
-        {days !== null && <p>{t('hr.workingDays', { days: String(days) })}</p>}
+        {days !== null && <p>{t('hr.workingDays', { days })}</p>}
         {start && end && days === null && <p>{t('hr.invalidDates')}</p>}
         <Field
           label={t('hr.reason')}
@@ -163,7 +163,7 @@ export function LeavePage() {
                 columns={[
                   { header: t('hr.start'), cell: (r) => formatDay(r.start_on, language) },
                   { header: t('hr.end'), cell: (r) => formatDay(r.end_on, language) },
-                  { header: t('hr.days'), cell: (r) => r.days },
+                  { header: t('hr.days'), cell: (r) => formatNumber(r.days, language) },
                   { header: t('hr.status'), cell: (r) => labelValue('value', r.status, language) },
                   { header: t('hr.reason'), cell: (r) => r.reason },
                   { header: t('hr.decision'), cell: (r) => r.note ?? '—' },
@@ -242,9 +242,9 @@ export function LeaveApprovalsPage() {
       {result && (
         <Notice tone="good">
           {t('hr.approvalSummary', {
-            moved: String(result.moved.length),
-            waiting: String(result.waiting.length),
-            shifts: String(result.removed_shifts.length),
+            moved: result.moved.length,
+            waiting: result.waiting.length,
+            shifts: result.removed_shifts.length,
           })}
           <ul>
             {result.moved.map((o) => (
@@ -259,8 +259,8 @@ export function LeaveApprovalsPage() {
               {' '}
               {t('hr.removedShift', {
                 date: formatDay(shift.date, language),
-                start: shift.start_time,
-                end: shift.end_time,
+                start: formatClockTime(shift.start_time, language),
+                end: formatClockTime(shift.end_time, language),
                 place: labelValue('value', shift.place, language),
               })}
             </span>
@@ -289,7 +289,7 @@ export function LeaveApprovalsPage() {
                   { header: t('hr.employee'), cell: (r) => r.employee.name },
                   { header: t('hr.start'), cell: (r) => formatDay(r.start_on, language) },
                   { header: t('hr.end'), cell: (r) => formatDay(r.end_on, language) },
-                  { header: t('hr.days'), cell: (r) => r.days },
+                  { header: t('hr.days'), cell: (r) => formatNumber(r.days, language) },
                   { header: t('hr.reason'), cell: (r) => r.reason },
                   {
                     header: t('hr.actions'),

@@ -1,7 +1,7 @@
 import { FormEvent, useState } from 'react';
 import { useMe } from '../../app/session';
 import { api, Page } from '../../lib/api';
-import { formatDay, todayInDhaka } from '../../lib/format';
+import { formatClockTime, formatDay, todayInDhaka } from '../../lib/format';
 import { labelValue } from '../../lib/label-value';
 import { useLanguage } from '../../lib/language';
 import { useAction, useLoad } from '../../lib/use-load';
@@ -98,8 +98,8 @@ export function RosterPage() {
               columns={[
                 { header: t('hr.date'), cell: (r) => formatDay(r.date, language) },
                 { header: t('hr.employee'), cell: (r) => r.employee.name },
-                { header: t('hr.start'), cell: (r) => r.start_time },
-                { header: t('hr.end'), cell: (r) => r.end_time },
+                { header: t('hr.start'), cell: (r) => formatClockTime(r.start_time, language) },
+                { header: t('hr.end'), cell: (r) => formatClockTime(r.end_time, language) },
                 {
                   header: t('hr.place'),
                   cell: (r) =>

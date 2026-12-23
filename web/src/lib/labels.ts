@@ -112,6 +112,14 @@ export const LABELS = {
   'employees.inactive': { en: 'Inactive', bn: 'নিষ্ক্রিয়' },
 
   'settings.cap': { en: 'Open orders one person may hold', bn: 'একজনের কাছে সর্বোচ্চ খোলা অর্ডার' },
+  'settings.saved': {
+    en: 'Saved. The next order that moves uses {count}.',
+    bn: 'সংরক্ষিত। পরবর্তী অর্ডার হস্তান্তরে {count} সীমা ব্যবহৃত হবে।',
+  },
+  'settings.hint': {
+    en: 'When every colleague who could take an order already holds this many, it goes to the manager.',
+    bn: 'অর্ডার নিতে সক্ষম প্রতিটি সহকর্মীর কাছে এই পরিমাণ অর্ডার থাকলে তা ব্যবস্থাপকের কাছে যাবে।',
+  },
   'stage.new': { en: 'New', bn: 'নতুন' },
   'stage.quotation': { en: 'Quotation', bn: 'কোটেশন' },
   'stage.won': { en: 'Won', bn: 'সফল' },

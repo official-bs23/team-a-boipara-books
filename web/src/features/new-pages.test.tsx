@@ -21,6 +21,9 @@ describe('report, leave letter and notices', () => {
     expect(screen.getByText('Team total')).toBeVisible();
     expect(screen.getByText('Unowned')).toBeVisible();
     expect(screen.getAllByText('Price: 1').length).toBeGreaterThan(0);
+    await userEvent.click(screen.getByRole('button', { name: 'বাংলা' }));
+    expect(screen.getAllByText('৳ ১,৫০,০০০').length).toBeGreaterThan(0);
+    expect(screen.getAllByText('মূল্য: ১').length).toBeGreaterThan(0);
   });
 
   it('prints a leave letter with a Bangla name', async () => {
@@ -79,6 +82,58 @@ describe('report, leave letter and notices', () => {
     await userEvent.click(within(listItem).getByRole('button', { name: 'Mark read' }));
     await waitFor(() => expect(screen.getByRole('link', { name: 'Notices (0 unread)' })).toBeVisible());
     expect(calls.some((c) => c.method === 'POST' && c.path === '/notifications/n/read')).toBe(true);
+  });
+
+  it('lists the titles of all waiting orders in a notice', async () => {
+    renderApp('/notices', 'owner', {
+      'GET /notifications': pageOf([
+        {
+          id: 'waiting',
+          kind: 'orders_waiting',
+          payload: {
+            enquiries: [
+              { enquiry_id: 'a', title: '300 class-six textbooks' },
+              { enquiry_id: 'b', title: 'School dictionaries' },
+            ],
+          },
+          read_at: null,
+          created_at: '2026-12-22T05:00:00Z',
+        },
+      ]),
+    });
+    const notice = (await screen.findByText('Orders are waiting for an owner')).closest('li')!;
+    expect(within(notice).getByText('300 class-six textbooks')).toBeVisible();
+    expect(within(notice).getByText('School dictionaries')).toBeVisible();
+    expect(within(notice).getByRole('link', { name: 'Orders are waiting for an owner' })).toHaveAttribute(
+      'href',
+      '/late',
+    );
+  });
+
+  it('shows Bangla digits for unread counts, check-in results and shift times', async () => {
+    renderApp('/', 'staff', {
+      'GET /notifications/unread-count': { unread_count: 0 },
+      'GET /attendance': pageOf([]),
+      'POST /attendance/check-in': {
+        attendance: {
+          employee: { id: 'id-staff', name: 'Shirin' },
+          check_in_at: '2026-12-22T03:00:00Z',
+          check_out_at: null,
+        },
+        moved: [],
+        waiting_count: 0,
+      },
+      'GET /roster': {
+        entries: [{ id: 's', date: '2026-12-27', start_time: '09:00', end_time: '15:00', place: 'shop' }],
+      },
+      'GET /leave-balances/id-staff': { entitled: 20, pending_days: 0, approved_days: 1, remaining: 19 },
+    });
+    await screen.findByText(/09:00–15:00/);
+    await userEvent.click(screen.getByRole('button', { name: 'বাংলা' }));
+    expect(await screen.findByRole('link', { name: 'বিজ্ঞপ্তি (০ অপঠিত)' })).toBeVisible();
+    expect(screen.getByText(/০৯:০০–১৫:০০/)).toBeVisible();
+    await userEvent.click(screen.getByRole('button', { name: 'উপস্থিতি জানান' }));
+    expect(await screen.findByText(/০টি অর্ডার এখনও অপেক্ষমাণ/)).toBeVisible();
   });
 
   it('shows the manager the work that needs attention today', async () => {

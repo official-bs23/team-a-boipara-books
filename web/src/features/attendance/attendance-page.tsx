@@ -83,7 +83,7 @@ export function AttendancePage() {
       </div>
       {result && (
         <Notice tone="good">
-          {t('hr.checkedIn', { waiting: String(result.waiting_count) })}{' '}
+          {t('hr.checkedIn', { waiting: result.waiting_count })}{' '}
           {result.moved.map((o) => (
             <span key={o.enquiry_id}> {t('hr.movedToYou', { title: o.title, customer: o.customer_name })}</span>
           ))}

@@ -2,7 +2,7 @@ import { FormEvent, useState } from 'react';
 import { Link, useLocation, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { useMe } from '../../app/session';
 import { api, Page, query } from '../../lib/api';
-import { formatDateTime, formatDay, formatTaka } from '../../lib/format';
+import { formatDateTime, formatDay, formatNumber, formatTaka } from '../../lib/format';
 import { labelValue } from '../../lib/label-value';
 import { useLanguage } from '../../lib/language';
 import { useAction, useLoad } from '../../lib/use-load';
@@ -176,7 +176,7 @@ function EnquiryTable({ rows }: { rows: Enquiry[] }) {
         { header: t('crm.enquiry'), cell: (e) => <Link to={`/enquiries/${e.id}`}>{e.title}</Link> },
         { header: t('crm.customer'), cell: (e) => e.customer_name },
         { header: t('crm.stage'), cell: (e) => labelValue('stage', e.stage, language) },
-        { header: t('crm.value'), cell: (e) => formatTaka(e.estimated_value) },
+        { header: t('crm.value'), cell: (e) => formatTaka(e.estimated_value, language) },
         { header: t('crm.owner'), cell: (e) => e.owner?.name ?? t('crm.waiting') },
         {
           header: t('crm.nextFollowUp'),
@@ -418,7 +418,7 @@ export function EnquiryDetailPage() {
             <h1>{e.title}</h1>
             <p>
               <Link to={`/customers/${e.customer_id}`}>{e.customer_name}</Link> ·{' '}
-              {labelValue('stage', e.stage, language)} · {formatTaka(e.estimated_value)} ·{' '}
+              {labelValue('stage', e.stage, language)} · {formatTaka(e.estimated_value, language)} ·{' '}
               {e.owner?.name ?? t('crm.waitingOwner')}
             </p>
             <LostDetails enquiry={e} />
@@ -618,7 +618,11 @@ export function LatePage() {
                   { header: t('crm.customer'), cell: (f) => f.customer_name },
                   { header: t('crm.owner'), cell: (f) => f.owner?.name ?? t('crm.waiting') },
                   { header: t('crm.dueHeader'), cell: (f) => formatDay(f.due_on, language) },
-                  { header: t('crm.daysLate'), cell: (f) => f.working_days_late },
+                  {
+                    header: t('crm.daysLate'),
+                    cell: (f) =>
+                      f.working_days_late === undefined ? '—' : formatNumber(f.working_days_late, language),
+                  },
                 ]}
               />
               <Pager meta={meta} onPage={setLatePage} />

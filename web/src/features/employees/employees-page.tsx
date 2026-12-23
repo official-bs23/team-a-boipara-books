@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { useMe } from '../../app/session';
 import { api, Page, query } from '../../lib/api';
+import { formatNumber } from '../../lib/format';
 import { useLanguage } from '../../lib/language';
 import { useLoad } from '../../lib/use-load';
 import { Badge } from '../../ui/badge';
@@ -19,7 +20,7 @@ type OpenDialog = { kind: 'add' } | { kind: 'edit' | 'deactivate'; employee: Emp
 /** The page to copy: filters, a table that becomes cards, dialogs for changes, and a word on what happened. */
 export function EmployeesPage() {
   const me = useMe();
-  const { t } = useLanguage();
+  const { language, t } = useLanguage();
   const [filters, setFilters] = useState({ q: '', role: '', active: 'true', page: 1 });
   const [dialog, setDialog] = useState<OpenDialog>(null);
   const [result, setResult] = useState('');
@@ -46,7 +47,11 @@ export function EmployeesPage() {
         </span>
       ),
     },
-    { header: t('employees.leaveDays'), kind: 'number', cell: (person) => person.yearly_leave_days },
+    {
+      header: t('employees.leaveDays'),
+      kind: 'number',
+      cell: (person) => formatNumber(person.yearly_leave_days, language),
+    },
     {
       header: t('employees.status'),
       cell: (person) => (

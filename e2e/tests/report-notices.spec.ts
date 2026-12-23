@@ -28,6 +28,12 @@ test('prints the monthly report with Bangla names', async ({ page }) => {
   await expect(page.getByText('December 2026')).toBeVisible();
   await expect(page.getByRole('row', { name: /নুসরাত জাহান/ })).toContainText('৳ 1,50,000');
   await expect(page.getByRole('button', { name: 'Print' })).toBeVisible();
+  const month = await page.getByLabel('Month').boundingBox();
+  const print = await page.getByRole('button', { name: 'Print' }).boundingBox();
+  expect(month).not.toBeNull();
+  expect(print).not.toBeNull();
+  expect(month!.width).toBeLessThan(500);
+  expect(print!.y).toBeGreaterThan(month!.y + month!.height);
   await page.emulateMedia({ media: 'print' });
   await expect(page.getByRole('button', { name: 'Print' })).toBeHidden();
 });

@@ -33,7 +33,7 @@ export function LeaveLetterPage() {
                   name: item.employee.name,
                   start: formatDay(item.start_on, language),
                   end: formatDay(item.end_on, language),
-                  days: new Intl.NumberFormat(language === 'bn' ? 'bn-BD' : 'en-GB').format(item.days),
+                  days: item.days,
                 })}
               </p>
               <p>

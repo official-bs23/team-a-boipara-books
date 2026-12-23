@@ -29,11 +29,8 @@ export function NoticeBell() {
     };
   }, []);
   return (
-    <Link
-      to="/notices"
-      aria-label={count === null ? t('notices.title') : t('notices.unread', { count: String(count) })}
-    >
-      <Icon name="bell" /> {count === null ? t('notices.title') : t('notices.unread', { count: String(count) })}
+    <Link to="/notices" aria-label={count === null ? t('notices.title') : t('notices.unread', { count })}>
+      <Icon name="bell" /> {count === null ? t('notices.title') : t('notices.unread', { count })}
     </Link>
   );
 }

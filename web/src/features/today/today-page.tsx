@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom';
 import { screensFor } from '../../app/screens';
 import { useMe } from '../../app/session';
 import { api, Page } from '../../lib/api';
-import { formatDay, formatTime, todayInDhaka } from '../../lib/format';
+import { formatClockTime, formatDay, formatTime, todayInDhaka } from '../../lib/format';
 import { labelValue } from '../../lib/label-value';
 import { useLanguage } from '../../lib/language';
 import { useAction, useLoad } from '../../lib/use-load';
@@ -124,7 +124,7 @@ export function TodayPage() {
         </Loaded>
         {checkInResult && (
           <Notice tone="good">
-            {t('hr.checkedIn', { waiting: String(checkInResult.waiting_count) })}
+            {t('hr.checkedIn', { waiting: checkInResult.waiting_count })}
             <ul>
               {checkInResult.moved.map((order) => (
                 <li key={order.enquiry_id}>
@@ -161,9 +161,7 @@ export function TodayPage() {
         <section className="card">
           <Loaded from={approvals}>
             {(answer) =>
-              answer && (
-                <Link to="/leave-approvals">{t('today.pendingLeave', { count: String(answer.meta.total) })}</Link>
-              )
+              answer && <Link to="/leave-approvals">{t('today.pendingLeave', { count: answer.meta.total })}</Link>
             }
           </Loaded>
         </section>
@@ -171,11 +169,11 @@ export function TodayPage() {
       {canApprove && (
         <section className="card stack">
           <Loaded from={unowned}>
-            {(answer) => answer && <Link to="/late">{t('today.unowned', { count: String(answer.meta.total) })}</Link>}
+            {(answer) => answer && <Link to="/late">{t('today.unowned', { count: answer.meta.total })}</Link>}
           </Loaded>
           {me.role === 'manager' && (
             <Loaded from={late}>
-              {(answer) => answer && <Link to="/late">{t('today.late', { count: String(answer.meta.total) })}</Link>}
+              {(answer) => answer && <Link to="/late">{t('today.late', { count: answer.meta.total })}</Link>}
             </Loaded>
           )}
         </section>
@@ -206,9 +204,9 @@ export function TodayPage() {
               answer && (
                 <Link to="/reports">
                   {t('today.results', {
-                    won: String(answer.team.won_count),
-                    open: String(answer.team.open_count),
-                    lost: String(answer.team.lost_count),
+                    won: answer.team.won_count,
+                    open: answer.team.open_count,
+                    lost: answer.team.lost_count,
                   })}
                 </Link>
               )
@@ -227,8 +225,8 @@ export function TodayPage() {
                   <ul>
                     {answer.entries.map((shift) => (
                       <li key={shift.id}>
-                        {formatDay(shift.date, language)}: {shift.start_time}–{shift.end_time} (
-                        {labelValue('value', shift.place, language)})
+                        {formatDay(shift.date, language)}: {formatClockTime(shift.start_time, language)}–
+                        {formatClockTime(shift.end_time, language)} ({labelValue('value', shift.place, language)})
                       </li>
                     ))}
                   </ul>
@@ -244,10 +242,10 @@ export function TodayPage() {
                 answer && (
                   <Link to="/leave">
                     {t('hr.balance', {
-                      remaining: String(answer.remaining),
-                      pending: String(answer.pending_days),
-                      approved: String(answer.approved_days),
-                      entitled: String(answer.entitled),
+                      remaining: answer.remaining,
+                      pending: answer.pending_days,
+                      approved: answer.approved_days,
+                      entitled: answer.entitled,
                     })}
                   </Link>
                 )
