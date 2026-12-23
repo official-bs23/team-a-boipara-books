@@ -15,6 +15,7 @@ import {
   followUps,
   leaveRequests,
   LostReason,
+  notifications,
   rosterEntries,
   settings,
 } from './schema';
@@ -237,7 +238,8 @@ export async function seed(db: Db, password: string, clock: Clock): Promise<bool
     const staff = await addStaff(tx, passwordHash, start);
     await tx.insert(settings).values({ key: 'open_orders_cap', value: 15, updatedAt: start });
     await addCustomersAndEnquiries(tx, staff, today, start);
-    await addLeave(tx, staff, today);
+    const leave = await addLeave(tx, staff, today);
+    await addNotices(tx, staff, leave);
     await addAttendance(tx, staff, clock);
     await addRoster(tx, staff, today);
   });
@@ -341,14 +343,14 @@ async function addClosedEnquiries(tx: Tx, staff: StaffIds, customerIds: Record<s
 }
 
 /** Nusrat's leave waits for approval; Selina's was approved last month. Both stay inside one calendar year. */
-async function addLeave(tx: Tx, staff: StaffIds, today: Day): Promise<void> {
+async function addLeave(tx: Tx, staff: StaffIds, today: Day): Promise<DemoLeave[]> {
   const inThreeDays = shiftWorkingDays(today, 2);
   const start = inThreeDays.slice(0, 4) === today.slice(0, 4) ? inThreeDays : today;
   const sameYearEnd = `${start.slice(0, 4)}-12-31`;
   const wanted = shiftWorkingDays(start, 2);
   const end = wanted < sameYearEnd ? wanted : sameYearEnd;
   const past = shiftWorkingDays(today, -25);
-  await tx.insert(leaveRequests).values([
+  const requests: (typeof leaveRequests.$inferInsert)[] = [
     {
       employeeId: staff.nusrat,
       startOn: start,
@@ -367,6 +369,42 @@ async function addLeave(tx: Tx, staff: StaffIds, today: Day): Promise<void> {
       decidedBy: staff.kamal,
       decidedAt: dhakaInstant(addDays(past, -3), '12:00'),
       createdAt: dhakaInstant(addDays(past, -4), '12:00'),
+    },
+  ];
+  return tx.insert(leaveRequests).values(requests).returning();
+}
+
+type DemoLeave = typeof leaveRequests.$inferSelect;
+
+/** The notices these leave requests have caused: Nusrat's still waits for Kamal, the older ones were read. */
+async function addNotices(tx: Tx, staff: StaffIds, [asked, decided]: DemoLeave[]): Promise<void> {
+  const about = (key: StaffKey, leave: DemoLeave) => ({
+    leave_id: leave.id,
+    employee_id: staff[key],
+    employee_name: STAFF[key].name,
+    start_on: leave.startOn,
+    end_on: leave.endOn,
+  });
+  await tx.insert(notifications).values([
+    {
+      recipientId: staff.kamal,
+      kind: 'leave_requested',
+      payload: { ...about('nusrat', asked), days: asked.days },
+      createdAt: asked.createdAt,
+    },
+    {
+      recipientId: staff.kamal,
+      kind: 'leave_requested',
+      payload: { ...about('selina', decided), days: decided.days },
+      readAt: decided.decidedAt,
+      createdAt: decided.createdAt,
+    },
+    {
+      recipientId: staff.selina,
+      kind: 'leave_decided',
+      payload: { ...about('selina', decided), status: decided.status },
+      readAt: decided.decidedAt,
+      createdAt: decided.decidedAt!,
     },
   ]);
 }

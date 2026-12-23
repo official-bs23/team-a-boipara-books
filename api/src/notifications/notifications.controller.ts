@@ -32,6 +32,17 @@ export class NotificationsController {
     return this.notices.unreadCount(ctx);
   }
 
+  @Post('read-all')
+  @HttpCode(204)
+  @ApiDoc({
+    summary: 'Mark all my notices as read',
+    description: 'Changes only the unread notices of the caller. With none unread it changes nothing.',
+    success: { status: 204, description: 'All read' },
+  })
+  markAllRead(@Caller() ctx: Ctx): Promise<void> {
+    return this.notices.markAllRead(ctx);
+  }
+
   @Post(':id/read')
   @HttpCode(204)
   @ApiDoc({
