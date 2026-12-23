@@ -2136,6 +2136,23 @@ paths:
                     message: You are not allowed to do this.
                     errors: []
                     request_id: 0194f000-0000-7000-8000-000000000999
+        "422":
+          description: VALIDATION_FAILED
+          content:
+            application/problem+json:
+              examples:
+                VALIDATION_FAILED:
+                  value:
+                    type: https://boipara.example/problems/validation-failed
+                    title: Unprocessable content
+                    status: 422
+                    code: VALIDATION_FAILED
+                    message: Some fields need fixing.
+                    errors:
+                      - field: sort
+                        code: NOT_ALLOWED
+                        message: This value is not allowed.
+                    request_id: 0194f000-0000-7000-8000-000000000999
       summary: List pending follow-ups, oldest first (own records only for salespeople)
       tags:
         - Follow-ups
@@ -2219,6 +2236,23 @@ paths:
                     code: FORBIDDEN
                     message: You are not allowed to do this.
                     errors: []
+                    request_id: 0194f000-0000-7000-8000-000000000999
+        "422":
+          description: VALIDATION_FAILED
+          content:
+            application/problem+json:
+              examples:
+                VALIDATION_FAILED:
+                  value:
+                    type: https://boipara.example/problems/validation-failed
+                    title: Unprocessable content
+                    status: 422
+                    code: VALIDATION_FAILED
+                    message: Some fields need fixing.
+                    errors:
+                      - field: sort
+                        code: NOT_ALLOWED
+                        message: This value is not allowed.
                     request_id: 0194f000-0000-7000-8000-000000000999
       summary: List pending follow-ups two or more working days late, oldest first
       tags:

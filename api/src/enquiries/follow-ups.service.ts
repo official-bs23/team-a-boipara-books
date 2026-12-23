@@ -4,7 +4,7 @@ import { AuditService } from '../audit/audit.service';
 import { Clock, Day } from '../common/clock';
 import { Ctx } from '../common/context';
 import { conflict, invalid, notFound } from '../common/errors';
-import { Page, PageQuery, pageWindow, toPage } from '../common/paging';
+import { orderBy, Page, PageQuery, pageWindow, toPage } from '../common/paging';
 import { isWorkingDay, lateSince, workingDaysLate } from '../common/working-days';
 import { DATABASE, Db, inTransaction, Tx } from '../database/database';
 import { customers, employees, enquiries, followUps } from '../database/schema';
@@ -37,6 +37,8 @@ const followUpJson = (row: FollowUpJoined) => ({
   created_at: row.createdAt,
 });
 
+const SORTABLE = { due_on: followUps.dueOn, created_at: followUps.createdAt };
+
 /** Working days after the due date before a follow-up counts as late (decision D-5). */
 const LATE_AFTER = 2;
 
@@ -60,7 +62,7 @@ export class FollowUpsService {
     const { limit, offset } = pageWindow(query);
     const rows = await this.baseSelect(this.db)
       .where(where)
-      .orderBy(asc(followUps.dueOn), asc(followUps.id))
+      .orderBy(orderBy(query.sort, SORTABLE, 'due_on'), asc(followUps.id))
       .limit(limit)
       .offset(offset);
     const [{ total }] = await this.db.select({ total: count() }).from(followUps).where(where);
@@ -73,7 +75,7 @@ export class FollowUpsService {
     const { limit, offset } = pageWindow(query);
     const rows = await this.baseSelect(this.db)
       .where(where)
-      .orderBy(asc(followUps.dueOn), asc(followUps.id))
+      .orderBy(orderBy(query.sort, SORTABLE, 'due_on'), asc(followUps.id))
       .limit(limit)
       .offset(offset);
     const [{ total }] = await this.db.select({ total: count() }).from(followUps).where(where);

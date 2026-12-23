@@ -169,6 +169,20 @@ describe('follow-ups, manual owner change and enquiry history', () => {
       }
     });
 
+    it('sorts both lists and refuses a sort they do not know', async () => {
+      for (const dueOn of ['2026-12-14', '2026-12-15']) {
+        await createEnquiry(t, { owner: rahim, createdBy: rahim, dueOn });
+      }
+      for (const list of ['follow-ups', 'follow-ups/late']) {
+        const get = (sort: string) => t.http.get(`/api/v1/${list}?page_size=100&sort=${sort}`).set(manager.auth);
+        const days = (await get('-due_on')).body.data.map((row: { due_on: string }) => row.due_on);
+        expect(new Set(days).size).toBeGreaterThan(1);
+        expect(days).toEqual([...days].sort().reverse());
+        const unknown = await get('customer');
+        expect([unknown.status, unknown.body.errors[0].field]).toEqual([422, 'sort']);
+      }
+    });
+
     it('refuses the late list to a salesperson', async () => {
       expect((await t.http.get('/api/v1/follow-ups/late').set(rahim.auth)).status).toBe(403);
       expect((await t.http.get('/api/v1/follow-ups/late').set(staff.auth)).status).toBe(403);
