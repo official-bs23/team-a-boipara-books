@@ -1,8 +1,9 @@
-import { sql } from 'drizzle-orm';
+import { and, eq, sql } from 'drizzle-orm';
 import { Day, dhakaInstant } from '../../src/common/clock';
-import { attendance } from '../../src/database/schema';
+import { attendance, enquiries, notifications } from '../../src/database/schema';
 import { PresenceService } from '../../src/reassignment/presence.service';
-import { checkIn as savedCheckIn, createEmployee, createLeave, Person } from '../support/builders';
+import { ReassignmentService } from '../../src/reassignment/reassignment.service';
+import { checkIn as savedCheckIn, createEmployee, createEnquiry, createLeave, Person } from '../support/builders';
 import { createTestApp, DEFAULT_NOW, TestApp } from '../support/test-app';
 
 /** The clock stands at Tuesday 22 December 2026, 11:00 in Dhaka. */
@@ -19,6 +20,7 @@ describe('attendance', () => {
     t = await createTestApp();
   });
   afterAll(() => t.close());
+  afterEach(() => jest.restoreAllMocks());
   beforeEach(async () => {
     await t.db.execute(sql`truncate employees, customers cascade`);
     t.clock.set(DEFAULT_NOW);
@@ -41,6 +43,10 @@ describe('attendance', () => {
   const atWork = async () => (await t.tx((tx) => t.get(PresenceService).candidates(tx))).map(({ id }) => id);
   const openDay = (person: Person, workDate: Day, from = '09:00') =>
     t.db.insert(attendance).values({ employeeId: person.id, workDate, checkInAt: dhakaInstant(workDate, from) });
+  const ownerOf = async (id: string) => {
+    const [row] = await t.db.select().from(enquiries).where(eq(enquiries.id, id));
+    return row.ownerId;
+  };
 
   describe('E1 Check in and check out', () => {
     it('checks in once a day', async () => {
@@ -184,6 +190,46 @@ describe('attendance', () => {
 
     it('refuses the missing check-outs to salespeople and staff', async () => {
       for (const person of [rahim, cashier]) expect(refusal(await missing(person))).toEqual([403, 'FORBIDDEN']);
+    });
+
+    it("does not count yesterday's open check-in as checked in now", async () => {
+      await openDay(rahim, '2026-12-21');
+      const order = await createEnquiry(t, { owner: nusrat, createdBy: nusrat });
+      const leave = await createLeave(t, nusrat, '2026-12-27', '2026-12-28', 'pending');
+      const { body } = await post(manager, `leave-requests/${leave.id}/approve`);
+      expect([body.moved, body.waiting.length]).toEqual([[], 1]);
+      expect(await ownerOf(order.id)).toBeNull();
+    });
+  });
+
+  describe('the orders at a check-in', () => {
+    it('shows which waiting orders moved and how many still wait', async () => {
+      const order = await createEnquiry(t, { createdBy: manager, title: 'Story books' });
+      const school = await createEnquiry(t, { createdBy: manager, customerType: 'school' });
+      const { body } = await checkIn(nusrat);
+      expect(body.moved).toEqual([
+        { enquiry_id: order.id, title: 'Story books', customer_name: expect.any(String), to_name: 'Nusrat Jahan' },
+      ]);
+      expect(body.waiting_count).toBe(1);
+      expect([await ownerOf(order.id), await ownerOf(school.id)]).toEqual([nusrat.id, null]);
+      const told = and(eq(notifications.recipientId, nusrat.id), eq(notifications.kind, 'order_moved'));
+      expect(await t.db.$count(notifications, told)).toBe(1);
+    });
+
+    it('takes orders away from someone on leave today, whoever checks in', async () => {
+      const order = await createEnquiry(t, { owner: nusrat, createdBy: nusrat });
+      await createLeave(t, nusrat, '2026-12-22', '2026-12-22');
+      expect((await checkIn(cashier)).body).toMatchObject({ moved: [], waiting_count: 1 });
+      expect(await ownerOf(order.id)).toBeNull();
+      expect((await checkIn(rahim)).body.moved).toHaveLength(1);
+      expect(await ownerOf(order.id)).toBe(rahim.id);
+    });
+
+    it('saves no check-in when moving the orders fails', async () => {
+      jest.spyOn(t.get(ReassignmentService), 'onCheckIn').mockRejectedValueOnce(new Error('no database'));
+      expect(refusal(await checkIn(rahim))).toEqual([500, 'INTERNAL_ERROR']);
+      expect(await t.db.$count(attendance)).toBe(0);
+      expect((await checkIn(rahim)).status).toBe(201);
     });
   });
 });
