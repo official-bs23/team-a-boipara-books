@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom';
 import { screensFor } from '../../app/screens';
 import { useMe } from '../../app/session';
 import { api, Page } from '../../lib/api';
-import { formatDay, todayInDhaka } from '../../lib/format';
+import { formatClockTime, formatDay, formatTime, todayInDhaka } from '../../lib/format';
 import { labelValue } from '../../lib/label-value';
 import { useLanguage } from '../../lib/language';
 import { useAction, useLoad } from '../../lib/use-load';
@@ -19,12 +19,23 @@ interface FollowUp {
   due_on: string;
 }
 interface CheckIn {
+  attendance: Attendance;
   moved: { enquiry_id: string; title: string; customer_name: string }[];
   waiting_count: number;
 }
 interface Attendance {
-  employee: { name: string };
+  employee: { id: string; name: string };
+  check_in_at: string;
   check_out_at: string | null;
+}
+async function attendanceToday(): Promise<Page<Attendance>> {
+  const first = await api.get<Page<Attendance>>('/attendance?page_size=100&page=1');
+  const remaining = await Promise.all(
+    Array.from({ length: Math.max(0, first.meta.total_pages - 1) }, (_, index) =>
+      api.get<Page<Attendance>>(`/attendance?page_size=100&page=${index + 2}`),
+    ),
+  );
+  return { ...first, data: [first, ...remaining].flatMap((page) => page.data) };
 }
 interface Shift {
   id: string;
@@ -63,9 +74,7 @@ export function TodayPage() {
   const late = useLoad(`today-late-${me.role}`, () =>
     me.role === 'manager' ? api.get<Page<unknown>>('/follow-ups/late?page_size=1') : Promise.resolve(null),
   );
-  const attendance = useLoad(`today-attendance-${me.role}`, () =>
-    me.role === 'manager' ? api.get<Page<Attendance>>('/attendance?page_size=100') : Promise.resolve(null),
-  );
+  const attendance = useLoad(`today-attendance-${me.role}`, () => attendanceToday());
   const report = useLoad(`today-report-${me.role}`, () =>
     me.role === 'owner'
       ? api.get<{ team: { won_count: number; lost_count: number; open_count: number } }>('/reports/enquiries')
@@ -90,6 +99,7 @@ export function TodayPage() {
     void run(async () => {
       const answer = await api.post<CheckIn>('/attendance/check-in');
       setCheckIn(answer);
+      attendance.reload();
       followUps.reload();
     });
   const others = screensFor(me.role).filter((screen) => screen.path !== '/');
@@ -100,12 +110,21 @@ export function TodayPage() {
       <section className="card stack">
         <h2>{t('nav.attendance')}</h2>
         <ErrorNotice error={error} />
-        <Button look="main" disabled={busy} onClick={checkIn}>
-          {t('hr.checkIn')}
-        </Button>
+        <Loaded from={attendance}>
+          {(answer) => {
+            const own = checkInResult?.attendance ?? answer.data.find((record) => record.employee.id === me.id);
+            return own ? (
+              <p>{t('today.checkedInAt', { time: formatTime(own.check_in_at, language) })}</p>
+            ) : (
+              <Button look="main" disabled={busy} onClick={checkIn}>
+                {t('hr.checkIn')}
+              </Button>
+            );
+          }}
+        </Loaded>
         {checkInResult && (
           <Notice tone="good">
-            {t('hr.checkedIn', { waiting: String(checkInResult.waiting_count) })}
+            {t('hr.checkedIn', { waiting: checkInResult.waiting_count })}
             <ul>
               {checkInResult.moved.map((order) => (
                 <li key={order.enquiry_id}>
@@ -142,9 +161,7 @@ export function TodayPage() {
         <section className="card">
           <Loaded from={approvals}>
             {(answer) =>
-              answer && (
-                <Link to="/leave-approvals">{t('today.pendingLeave', { count: String(answer.meta.total) })}</Link>
-              )
+              answer && <Link to="/leave-approvals">{t('today.pendingLeave', { count: answer.meta.total })}</Link>
             }
           </Loaded>
         </section>
@@ -152,11 +169,11 @@ export function TodayPage() {
       {canApprove && (
         <section className="card stack">
           <Loaded from={unowned}>
-            {(answer) => answer && <Link to="/late">{t('today.unowned', { count: String(answer.meta.total) })}</Link>}
+            {(answer) => answer && <Link to="/late">{t('today.unowned', { count: answer.meta.total })}</Link>}
           </Loaded>
           {me.role === 'manager' && (
             <Loaded from={late}>
-              {(answer) => answer && <Link to="/late">{t('today.late', { count: String(answer.meta.total) })}</Link>}
+              {(answer) => answer && <Link to="/late">{t('today.late', { count: answer.meta.total })}</Link>}
             </Loaded>
           )}
         </section>
@@ -187,9 +204,9 @@ export function TodayPage() {
               answer && (
                 <Link to="/reports">
                   {t('today.results', {
-                    won: String(answer.team.won_count),
-                    open: String(answer.team.open_count),
-                    lost: String(answer.team.lost_count),
+                    won: answer.team.won_count,
+                    open: answer.team.open_count,
+                    lost: answer.team.lost_count,
                   })}
                 </Link>
               )
@@ -208,8 +225,8 @@ export function TodayPage() {
                   <ul>
                     {answer.entries.map((shift) => (
                       <li key={shift.id}>
-                        {formatDay(shift.date, language)}: {shift.start_time}–{shift.end_time} (
-                        {labelValue('value', shift.place, language)})
+                        {formatDay(shift.date, language)}: {formatClockTime(shift.start_time, language)}–
+                        {formatClockTime(shift.end_time, language)} ({labelValue('value', shift.place, language)})
                       </li>
                     ))}
                   </ul>
@@ -225,10 +242,10 @@ export function TodayPage() {
                 answer && (
                   <Link to="/leave">
                     {t('hr.balance', {
-                      remaining: String(answer.remaining),
-                      pending: String(answer.pending_days),
-                      approved: String(answer.approved_days),
-                      entitled: String(answer.entitled),
+                      remaining: answer.remaining,
+                      pending: answer.pending_days,
+                      approved: answer.approved_days,
+                      entitled: answer.entitled,
                     })}
                   </Link>
                 )

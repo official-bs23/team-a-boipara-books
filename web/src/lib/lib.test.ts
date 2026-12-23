@@ -1,11 +1,14 @@
 import { describe, expect, it } from 'vitest';
 import { fakeApi, refuse } from '../test/render-app';
 import { api, ApiError, query, session } from './api';
-import { formatDay, formatTaka, formatTime, todayInDhaka } from './format';
+import { formatClockTime, formatDay, formatNumber, formatTaka, formatTime, todayInDhaka } from './format';
 
 describe('format', () => {
   it('shows taka, days and times the Bangladeshi way', () => {
     expect(formatTaka(120_000)).toBe('৳ 1,20,000');
+    expect(formatTaka(120_000, 'bn')).toBe('৳ ১,২০,০০০');
+    expect(formatNumber(0, 'bn')).toBe('০');
+    expect(formatClockTime('09:00', 'bn')).toBe('০৯:০০');
     expect(formatDay('2026-12-22')).toBe('Tue, 22 Dec 2026');
     expect(formatDay('2026-12-22', 'bn')).toContain('২২');
     expect(formatTime('2026-12-22T03:30:00Z')).toBe('09:30');

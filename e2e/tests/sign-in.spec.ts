@@ -1,6 +1,16 @@
 import { expect, test } from '@playwright/test';
 import { signIn, signOut } from './support';
 
+test('signs in with email and password', async ({ page, context }) => {
+  const login = page.waitForResponse(
+    (response) => response.url().endsWith('/api/v1/auth/login') && response.status() === 200,
+  );
+  await signIn(page, 'farhana');
+  const response = await login;
+  expect((await response.json()).access_token).toBeTruthy();
+  expect((await context.cookies()).some((cookie) => cookie.httpOnly)).toBe(true);
+});
+
 test('the owner signs in, stays signed in after a reload and signs out', async ({ page }) => {
   await signIn(page, 'farhana');
   await expect(page.getByRole('heading', { name: 'Hello, Farhana Kabir' })).toBeVisible();

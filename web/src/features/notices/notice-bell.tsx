@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { api } from '../../lib/api';
 import { useLanguage } from '../../lib/language';
+import { Icon } from '../../ui/icon';
 
 export function NoticeBell() {
   const { t } = useLanguage();
@@ -28,12 +29,8 @@ export function NoticeBell() {
     };
   }, []);
   return (
-    <Link
-      to="/notices"
-      aria-label={count === null ? t('notices.title') : t('notices.unread', { count: String(count) })}
-    >
-      <span aria-hidden="true">🔔</span>{' '}
-      {count === null ? t('notices.title') : t('notices.unread', { count: String(count) })}
+    <Link to="/notices" aria-label={count === null ? t('notices.title') : t('notices.unread', { count })}>
+      <Icon name="bell" /> {count === null ? t('notices.title') : t('notices.unread', { count })}
     </Link>
   );
 }

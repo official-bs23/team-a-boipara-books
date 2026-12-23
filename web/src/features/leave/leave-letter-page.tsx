@@ -1,6 +1,6 @@
 import { useParams } from 'react-router-dom';
 import { api } from '../../lib/api';
-import { formatDay } from '../../lib/format';
+import { formatDay, todayInDhaka } from '../../lib/format';
 import { useLanguage } from '../../lib/language';
 import { useLoad } from '../../lib/use-load';
 import { Button } from '../../ui/button';
@@ -25,12 +25,21 @@ export function LeaveLetterPage() {
           item.status === 'approved' ? (
             <>
               <p>
+                <strong>{t('letter.shop')}</strong>
+              </p>
+              <p>{t('letter.date', { date: formatDay(todayInDhaka(), language) })}</p>
+              <p>
                 {t('letter.message', {
                   name: item.employee.name,
                   start: formatDay(item.start_on, language),
                   end: formatDay(item.end_on, language),
-                  days: String(item.days),
+                  days: item.days,
                 })}
+              </p>
+              <p>
+                ________________________
+                <br />
+                {t('letter.signature')}
               </p>
               <div className="no-print">
                 <Button onClick={() => window.print()}>{t('report.print')}</Button>
