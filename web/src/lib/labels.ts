@@ -203,6 +203,15 @@ export const LABELS = {
   'crm.firstDate': { en: 'First follow-up date', bn: 'প্রথম যোগাযোগের তারিখ' },
   'crm.salesperson': { en: 'Salesperson', bn: 'বিক্রয়কর্মী' },
   'crm.saveEnquiry': { en: 'Save enquiry', bn: 'অনুসন্ধান সংরক্ষণ' },
+  'crm.savedAssigned': {
+    en: 'Enquiry saved and assigned to {name}.',
+    bn: 'অনুসন্ধান সংরক্ষিত হয়েছে এবং {name}-এর কাছে দেওয়া হয়েছে।',
+  },
+  'crm.savedWaiting': {
+    en: 'Enquiry saved and waiting for an owner.',
+    bn: 'অনুসন্ধান সংরক্ষিত হয়েছে এবং দায়িত্বপ্রাপ্ত ব্যক্তির অপেক্ষায় আছে।',
+  },
+  'crm.saved': { en: 'Enquiry saved.', bn: 'অনুসন্ধান সংরক্ষিত হয়েছে।' },
   'crm.lostReason': { en: 'Lost reason', bn: 'ব্যর্থতার কারণ' },
   'crm.lostNote': { en: 'Lost note', bn: 'ব্যর্থতার নোট' },
   'crm.changeStage': { en: 'Change stage', bn: 'ধাপ পরিবর্তন' },

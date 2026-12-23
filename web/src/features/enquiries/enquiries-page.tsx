@@ -1,5 +1,5 @@
 import { FormEvent, useState } from 'react';
-import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom';
+import { Link, useLocation, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { useMe } from '../../app/session';
 import { api, Page, query } from '../../lib/api';
 import { formatDateTime, formatDay, formatTaka } from '../../lib/format';
@@ -10,13 +10,17 @@ import { Button } from '../../ui/button';
 import { Field, Select } from '../../ui/field';
 import { Dialog } from '../../ui/dialog';
 import { EmptyState, Loaded } from '../../ui/loaded';
-import { ErrorNotice } from '../../ui/notice';
+import { ErrorNotice, Notice } from '../../ui/notice';
 import { Pager } from '../../ui/pager';
 import { Table } from '../../ui/table';
 
 interface Person {
   id: string;
   name: string;
+}
+interface CreatedAssignment {
+  ownerName?: string;
+  waiting: boolean;
 }
 interface Enquiry {
   id: string;
@@ -74,6 +78,8 @@ async function allPages<T>(path: string): Promise<T[]> {
 
 export function EnquiriesPage() {
   const { language, t } = useLanguage();
+  const { state } = useLocation();
+  const assignment = (state as { createdAssignment?: CreatedAssignment } | null)?.createdAssignment;
   const me = useMe();
   const [filters, setFilters] = useState({ stage: '', source: '', customer_id: '', owner_id: '', page: 1 });
   const path = `/enquiries${query(filters)}`;
@@ -91,6 +97,15 @@ export function EnquiriesPage() {
           {t('crm.newEnquiry')}
         </Link>
       </div>
+      {assignment && (
+        <Notice tone="good">
+          {assignment.waiting
+            ? t('crm.savedWaiting')
+            : assignment.ownerName
+              ? t('crm.savedAssigned', { name: assignment.ownerName })
+              : t('crm.saved')}
+        </Notice>
+      )}
       <div className="filters">
         <Select
           label={t('crm.stage')}
@@ -202,7 +217,14 @@ export function NewEnquiryPage() {
         ...(chooseOwner ? { owner_id: form.owner_id } : {}),
       };
       const created = await api.post<Enquiry>('/enquiries', body);
-      navigate(`/enquiries/${created.id}`);
+      if (form.source === 'book_fair' && me.role === 'salesperson' && created.owner?.id !== me.id) {
+        navigate('/enquiries', {
+          replace: true,
+          state: { createdAssignment: { ownerName: created.owner?.name, waiting: created.waiting } },
+        });
+      } else {
+        navigate(`/enquiries/${created.id}`);
+      }
     });
   };
   return (

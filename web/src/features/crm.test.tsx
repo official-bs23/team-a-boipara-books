@@ -1,7 +1,7 @@
 import { screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it } from 'vitest';
-import { pageOf, renderApp } from '../test/render-app';
+import { pageOf, refuse, renderApp } from '../test/render-app';
 
 describe('CRM pages', () => {
   it('requires an explicit stage choice and confirmation before marking won', async () => {
@@ -124,6 +124,53 @@ describe('CRM pages', () => {
     renderApp('/enquiries/new', 'salesperson', { 'GET /customers': pageOf([]) });
     expect(await screen.findByRole('heading', { name: 'New enquiry' })).toBeVisible();
     expect(screen.queryByLabelText('Salesperson')).not.toBeInTheDocument();
+  });
+
+  it.each([
+    [{ id: 'e1', owner: { id: 'other', name: 'Nusrat' }, waiting: false }, 'Enquiry saved and assigned to Nusrat.'],
+    [{ id: 'e1', owner: null, waiting: true }, 'Enquiry saved and waiting for an owner.'],
+  ])('returns to the list with the book fair assignment when it is not mine', async (created, message) => {
+    const calls = renderApp('/enquiries/new', 'salesperson', {
+      'GET /customers': pageOf([{ id: 'c', name: 'School' }]),
+      'POST /enquiries': created,
+      'GET /enquiries': pageOf([]),
+      'GET /enquiries/e1': refuse(404, 'NOT_FOUND', 'We could not find that.'),
+    });
+    await screen.findByRole('option', { name: 'School' });
+    await userEvent.selectOptions(screen.getByLabelText('Customer'), 'c');
+    await userEvent.type(screen.getByLabelText('Title'), 'Books');
+    await userEvent.selectOptions(screen.getByLabelText('Source'), 'book_fair');
+    await userEvent.click(screen.getByRole('button', { name: 'Save enquiry' }));
+    expect(await screen.findByRole('heading', { name: 'Enquiries' })).toBeVisible();
+    expect(await screen.findByText(message)).toBeVisible();
+    expect(calls.some((call) => call.method === 'GET' && call.path === '/enquiries/e1')).toBe(false);
+  });
+
+  it('opens a book fair enquiry when it is assigned to the signed-in salesperson', async () => {
+    const enquiry = {
+      id: 'e1',
+      title: 'Books',
+      customer_id: 'c',
+      customer_name: 'School',
+      stage: 'new',
+      estimated_value: 0,
+      owner: { id: 'id-salesperson', name: 'Rahim Mia' },
+      waiting: false,
+    };
+    const calls = renderApp('/enquiries/new', 'salesperson', {
+      'GET /customers': pageOf([{ id: 'c', name: 'School' }]),
+      'POST /enquiries': enquiry,
+      'GET /enquiries/e1/history': { data: [] },
+      'GET /enquiries/e1': enquiry,
+      'GET /follow-ups': pageOf([]),
+    });
+    await screen.findByRole('option', { name: 'School' });
+    await userEvent.selectOptions(screen.getByLabelText('Customer'), 'c');
+    await userEvent.type(screen.getByLabelText('Title'), 'Books');
+    await userEvent.selectOptions(screen.getByLabelText('Source'), 'book_fair');
+    await userEvent.click(screen.getByRole('button', { name: 'Save enquiry' }));
+    expect(await screen.findByRole('heading', { name: 'Books' })).toBeVisible();
+    expect(calls.some((call) => call.method === 'GET' && call.path === '/enquiries/e1')).toBe(true);
   });
 
   it('omits the owner and date when a manager creates a book fair enquiry', async () => {
