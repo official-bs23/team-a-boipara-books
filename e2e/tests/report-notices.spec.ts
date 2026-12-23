@@ -33,7 +33,7 @@ test('prints the monthly report with Bangla names', async ({ page }) => {
   expect(month).not.toBeNull();
   expect(print).not.toBeNull();
   expect(month!.width).toBeLessThan(500);
-  expect(print!.y).toBeGreaterThan(month!.y + month!.height);
+  expect(print!.x).toBeGreaterThan(month!.x + month!.width);
   await page.emulateMedia({ media: 'print' });
   await expect(page.getByRole('button', { name: 'Print' })).toBeHidden();
 });

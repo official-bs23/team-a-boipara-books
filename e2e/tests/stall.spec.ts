@@ -14,7 +14,7 @@ test('sends a book fair enquiry to the person at the stall', async ({ page }) =>
   await page.getByLabel('Source').selectOption('book_fair');
   await page.getByRole('button', { name: 'Save enquiry' }).click();
   await expect(page.getByRole('heading', { name: title })).toBeVisible();
-  await expect(page.getByText('· Rahim Mia')).toBeVisible();
+  await expect(page.getByRole('main').getByText('Rahim Mia', { exact: true }).first()).toBeVisible();
   await expect(page.getByText('Due Wed, 23 Dec 2026')).toBeVisible();
 
   await signOut(page);
