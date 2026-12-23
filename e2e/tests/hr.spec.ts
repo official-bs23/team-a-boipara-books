@@ -27,5 +27,6 @@ test('a manager approves leave and sees the reassignment result', async ({ page 
   const request = page.getByRole('row', { name: /Nusrat Jahan/ });
   await expect(request).toBeVisible();
   await request.getByRole('button', { name: 'Approve' }).click();
+  await page.getByRole('dialog').getByRole('button', { name: 'Approve' }).click();
   await expect(page.getByRole('status')).toContainText('orders moved');
 });
