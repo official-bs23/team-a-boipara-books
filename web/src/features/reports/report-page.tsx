@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { useMe } from '../../app/session';
 import { api } from '../../lib/api';
-import { formatTaka, todayInDhaka } from '../../lib/format';
+import { formatMonth, formatTaka, todayInDhaka } from '../../lib/format';
 import { labelValue } from '../../lib/label-value';
 import { useLanguage } from '../../lib/language';
 import { useLoad } from '../../lib/use-load';
@@ -57,7 +57,7 @@ export function ReportPage() {
             rows.push({ ...data.team, id: 'team', name: t('report.team'), employee: { id: 'team', name: '' } });
           return (
             <>
-              <p>{data.month}</p>
+              <p>{formatMonth(data.month, language)}</p>
               <Table
                 caption={t('nav.report')}
                 rows={rows}

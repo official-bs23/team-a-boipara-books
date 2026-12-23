@@ -20,6 +20,12 @@ export function formatDay(day: string, language: Language = 'en'): string {
   });
 }
 
+export function formatMonth(month: string, language: Language = 'en'): string {
+  return new Intl.DateTimeFormat(LOCALES[language], { timeZone: 'UTC', month: 'long', year: 'numeric' }).format(
+    new Date(`${month}-01T00:00:00Z`),
+  );
+}
+
 /** An instant becomes its time in Dhaka, such as "09:30", wherever the browser is. */
 export function formatTime(iso: string, language: Language = 'en'): string {
   return new Date(iso).toLocaleTimeString(LOCALES[language], {
