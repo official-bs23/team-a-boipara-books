@@ -39,7 +39,7 @@ describe('signing in', () => {
     const calls = renderApp('/', 'staff', { 'POST /auth/logout': undefined });
     await userEvent.click(await screen.findByRole('button', { name: 'Sign out' }));
     expect(await screen.findByRole('heading', { name: 'Sign in' })).toBeVisible();
-    expect(calls.at(-1)?.path).toBe('/auth/logout');
+    expect(calls.some((call) => call.method === 'POST' && call.path === '/auth/logout')).toBe(true);
     expect(localStorage.getItem('boipara.signed-in')).toBeNull();
   });
 });
@@ -63,6 +63,7 @@ describe('the frame', () => {
       'আজ',
       'ক্রেতা',
       'অনুসন্ধান',
+      'মাসিক প্রতিবেদন',
       'বিলম্বিত ও মালিকহীন',
       'অনুমোদনের ছুটি',
       'হাজিরা',
@@ -93,7 +94,9 @@ describe('settings', () => {
     await userEvent.type(cap, '10');
     await userEvent.click(screen.getByRole('button', { name: 'Save' }));
     expect(await screen.findByRole('status')).toHaveTextContent('Saved');
-    expect(calls.at(-1)?.body).toEqual({ open_orders_cap: 10 });
+    expect(calls.find((call) => call.method === 'PATCH' && call.path === '/settings')?.body).toEqual({
+      open_orders_cap: 10,
+    });
     await userEvent.type(cap, '0');
     await userEvent.click(screen.getByRole('button', { name: 'Save' }));
     expect(await screen.findByText('This value is out of range.')).toBeVisible();

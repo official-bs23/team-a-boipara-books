@@ -6,6 +6,9 @@ import { LeaveApprovalsPage, LeavePage } from '../features/leave/leave-page';
 import { RosterPage } from '../features/roster/roster-page';
 import { EnquiriesPage, EnquiryDetailPage, LatePage, NewEnquiryPage } from '../features/enquiries/enquiries-page';
 import { SettingsPage } from '../features/settings/settings-page';
+import { NoticesPage } from '../features/notices/notices-page';
+import { ReportPage } from '../features/reports/report-page';
+import { LeaveLetterPage } from '../features/leave/leave-letter-page';
 import { TodayPage } from '../features/today/today-page';
 import { LabelKey } from '../lib/labels';
 import { IconName } from '../ui/icon';
@@ -33,6 +36,9 @@ export const SCREENS: Screen[] = [
   { path: '/enquiries', roles: CRM, page: <EnquiriesPage />, menu: { label: 'nav.enquiries', icon: 'enquiries' } },
   { path: '/enquiries/new', roles: CRM, page: <NewEnquiryPage /> },
   { path: '/enquiries/:id', roles: CRM, page: <EnquiryDetailPage /> },
+  { path: '/notices', roles: EVERYONE, page: <NoticesPage /> },
+  { path: '/reports', roles: CRM, page: <ReportPage />, menu: { label: 'nav.report', icon: 'report' } },
+  { path: '/leave/:id/letter', roles: EVERYONE, page: <LeaveLetterPage /> },
   { path: '/late', roles: ['owner', 'manager'], page: <LatePage />, menu: { label: 'nav.late', icon: 'late' } },
   {
     path: '/leave',
