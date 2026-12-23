@@ -42,7 +42,7 @@ Fresh demo data. "Next Sunday" means the next Sunday after today.
 | TC-204 | Manager | Record an enquiry without choosing a salesperson, then choose Rahim. | The first is refused beside the salesperson. The second belongs to Rahim, who gets a notice. | AC-A3.5, AC-A3.6 | Pass |
 | TC-205 | Manager | Record an enquiry for a school and choose Tanvir, who is not trained. | It is refused because Tanvir cannot take it. | AC-A3.7 | Pass |
 | TC-206 | Salesperson | As Nusrat, move "Story books for the reading corner" to quotation, then to won. | Won is not offered while it is new. After won, the follow-up is closed and no stage can be chosen any more. | AC-A4.1, AC-A4.2, AC-A4.5, AC-A4.6 | Pass |
-| TC-207 | Salesperson | As Rahim, move "150 drawing books and crayons" to lost without a reason, then with reason other and no note, then with a note in Bangla. | The first two are refused beside the field. The third is saved, and the note is exactly as typed. | AC-A4.3, AC-A4.4 | Fail, BUG-010 and BUG-011 |
+| TC-207 | Salesperson | As Rahim, move "150 drawing books and crayons" to lost without a reason, then with reason other and no note, then with a note in Bangla. | The first two are refused beside the field. The third is saved, and the note is exactly as typed. | AC-A4.3, AC-A4.4 | Pass |
 | TC-208 | Salesperson | Open the enquiry list, choose stage quotation and sort by next follow-up. Compare with a colleague's list. | Only her own quotations show, earliest follow-up first. | AC-A5.1, AC-A5.2 | Pass |
 
 ## Part 3: Follow-ups and the monthly report
@@ -124,7 +124,7 @@ Any demo data.
 | TC-701 | Everyone | Switch the labels to Bangla and reload. | The main labels show in Bangla and stay after the reload. | AC-G4.1 | Pass |
 | TC-702 | Salesperson | Open every screen on a phone 360 px wide. | Nothing scrolls sideways, and lists show as cards. | AC-G4.2 | Pass |
 | TC-703 | Salesperson | Sign in and complete a follow-up with the keyboard only. | Every control is reached with Tab and shows a clear focus ring. Esc closes dialogs. | AC-G4.3 | Pass |
-| TC-704 | Staff | As Shirin, open the address of the enquiry list directly. | A message says this is not allowed, and the menu has no customer or enquiry links. | AC-G4.4 | Fail, BUG-009 |
+| TC-704 | Staff | As Shirin, open the address of the enquiry list directly. | A message says this is not allowed, and the menu has no customer or enquiry links. | AC-G4.4 | Pass |
 | TC-705 | Salesperson | As Rahim, after an order moved to him, open the bell and mark a notice read. | The number on the bell drops by one. | AC-G3.1 | Pass |
 | TC-706 | Salesperson | Send a form with two mistakes. | Both messages show, each beside its field, and the typed values stay. | AC-G1.1 | Pass |
 
