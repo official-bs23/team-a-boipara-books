@@ -122,8 +122,8 @@ export function EmployeesPage() {
       <Loaded from={employees}>
         {({ data, meta }) =>
           data.length === 0 ? (
-            <EmptyState title="Nobody matches these filters.">
-              <Button onClick={() => filter({ q: '', role: '', active: '' })}>Show everyone</Button>
+            <EmptyState title={t('employees.noMatches')}>
+              <Button onClick={() => filter({ q: '', role: '', active: '' })}>{t('employees.showEveryone')}</Button>
             </EmptyState>
           ) : (
             <>

@@ -16,6 +16,9 @@ export const LABELS = {
   'app.all': { en: 'All', bn: 'সব' },
   'app.previous': { en: 'Previous', bn: 'আগের' },
   'app.next': { en: 'Next', bn: 'পরের' },
+  'app.notAllowed': { en: 'You are not allowed to view this page.', bn: 'এই পৃষ্ঠাটি দেখার অনুমতি আপনার নেই।' },
+  'app.notFound': { en: 'We could not find that page.', bn: 'পৃষ্ঠাটি পাওয়া যায়নি।' },
+  'app.dateRange': { en: '{start} to {end}', bn: '{start} থেকে {end}' },
 
   'report.month': { en: 'Month', bn: 'মাস' },
   'report.won': { en: 'Won', bn: 'জিতেছে' },
@@ -26,12 +29,15 @@ export const LABELS = {
   'report.team': { en: 'Team total', bn: 'দলের মোট' },
   'report.print': { en: 'Print', bn: 'প্রিন্ট করুন' },
   'letter.title': { en: 'Leave approval letter', bn: 'ছুটি অনুমোদনের চিঠি' },
+  'letter.shop': { en: 'Boipara Books', bn: 'বইপাড়া বুকস' },
   'letter.notApproved': { en: 'This leave is not approved.', bn: 'এই ছুটি অনুমোদিত নয়।' },
   'letter.message': {
     en: '{name} has been approved leave from {start} to {end}, for {days} working days.',
     bn: '{name}-এর {start} থেকে {end} পর্যন্ত {days} কর্মদিবস ছুটি অনুমোদিত হয়েছে।',
   },
   'letter.open': { en: 'Leave letter', bn: 'ছুটির চিঠি' },
+  'letter.date': { en: 'Date: {date}', bn: 'তারিখ: {date}' },
+  'letter.signature': { en: 'Authorised signature', bn: 'অনুমোদিত স্বাক্ষর' },
 
   'notices.title': { en: 'Notices', bn: 'বিজ্ঞপ্তি' },
   'notices.unread': { en: 'Notices ({count} unread)', bn: 'বিজ্ঞপ্তি ({count} অপঠিত)' },
@@ -57,6 +63,7 @@ export const LABELS = {
   'today.noShifts': { en: 'No shifts this week', bn: 'এই সপ্তাহে কোনো শিফট নেই' },
   'today.received': { en: 'Orders received today', bn: 'আজ পাওয়া অর্ডার' },
   'today.noneReceived': { en: 'No orders received today', bn: 'আজ কোনো অর্ডার পাওয়া যায়নি' },
+  'today.checkedInAt': { en: 'Checked in at {time}', bn: '{time}-এ চেক ইন করেছেন' },
 
   'signIn.title': { en: 'Sign in', bn: 'সাইন ইন' },
   'signIn.lead': {
@@ -100,6 +107,8 @@ export const LABELS = {
   'employees.leaveDays': { en: 'Leave days a year', bn: 'বছরে ছুটির দিন' },
   'employees.status': { en: 'Status', bn: 'অবস্থা' },
   'employees.active': { en: 'Active', bn: 'সক্রিয়' },
+  'employees.noMatches': { en: 'Nobody matches these filters.', bn: 'এই বাছাইয়ে কোনো কর্মী পাওয়া যায়নি।' },
+  'employees.showEveryone': { en: 'Show everyone', bn: 'সবাইকে দেখান' },
   'employees.inactive': { en: 'Inactive', bn: 'নিষ্ক্রিয়' },
 
   'settings.cap': { en: 'Open orders one person may hold', bn: 'একজনের কাছে সর্বোচ্চ খোলা অর্ডার' },
