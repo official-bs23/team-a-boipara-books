@@ -586,3 +586,11 @@ Md. Mostafizur Rahman After approved, please merge with "Create a merge commit",
 **Context**: OPERATIONS - hand-in.
 
 ---
+
+### The Account in the Side Rail
+**Timestamp**: 2026-12-23T17:50:47Z
+**User Input**: "Can you move, user details along with sign out link in the bottom of left sidebar from header. quite like your IDE!"
+**AI Response**: "The name, the role and Sign out are at the foot of the side rail now, and stay in view when the window is low. The bar keeps the bell and the language. A phone has no rail, so there the account stays in the bar."
+**Context**: CONSTRUCTION - Build and Test.
+
+---

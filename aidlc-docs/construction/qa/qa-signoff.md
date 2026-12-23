@@ -13,7 +13,7 @@ This page says what we tested, what we found and whether Boipara Books is ready 
 | Check | Result |
 |---|---|
 | Unit and API tests | 304 of 304 pass; 98.9% of the lines are covered (goal 80%) |
-| Screen tests | 67 of 67 pass; 91.5% of the lines are covered (goal 65%) |
+| Screen tests | 69 of 69 pass; 91.5% of the lines are covered (goal 65%) |
 | Browser tests | 31 of 31 pass, with an accessibility audit of the main pages (WCAG 2.2 AA) |
 | Lint | 0 errors, 0 warnings |
 | Agreed criteria with an automated test | 165 of 165 |
