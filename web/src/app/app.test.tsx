@@ -39,27 +39,38 @@ describe('signing in', () => {
     const calls = renderApp('/', 'staff', { 'POST /auth/logout': undefined });
     await userEvent.click(await screen.findByRole('button', { name: 'Sign out' }));
     expect(await screen.findByRole('heading', { name: 'Sign in' })).toBeVisible();
-    expect(calls.at(-1)?.path).toBe('/auth/logout');
+    expect(calls.some((call) => call.method === 'POST' && call.path === '/auth/logout')).toBe(true);
     expect(localStorage.getItem('boipara.signed-in')).toBeNull();
   });
 });
 
 describe('the frame', () => {
-  it('shows the menu of the role and sends other pages to Today', async () => {
-    renderApp('/employees', 'staff');
-    expect(await screen.findByRole('heading', { name: 'Hello, Shirin Akter' })).toBeVisible();
+  it('hides CRM screens from staff', async () => {
+    renderApp('/enquiries', 'staff');
+    expect(await screen.findByRole('heading', { name: 'You are not allowed to view this page.' })).toBeVisible();
     expect(
       within(await menu())
         .getAllByRole('link')
         .map((link) => link.textContent),
-    ).toEqual(['Today']);
+    ).toEqual(['Today', 'Leave', 'Attendance', 'Roster']);
   });
 
   it('switches the main labels to Bangla and remembers it', async () => {
     renderApp('/', 'owner');
     await userEvent.click(await screen.findByRole('button', { name: 'বাংলা' }));
     const links = within(screen.getByRole('navigation', { name: 'প্রধান মেনু' })).getAllByRole('link');
-    expect(links.map((link) => link.textContent)).toEqual(['আজ', 'কর্মী তালিকা', 'সেটিংস']);
+    expect(links.map((link) => link.textContent)).toEqual([
+      'আজ',
+      'ক্রেতা',
+      'অনুসন্ধান',
+      'মাসিক প্রতিবেদন',
+      'বিলম্বিত ও মালিকহীন',
+      'অনুমোদনের ছুটি',
+      'হাজিরা',
+      'রোস্টার',
+      'কর্মী তালিকা',
+      'সেটিংস',
+    ]);
     expect(document.documentElement.lang).toBe('bn');
     await waitFor(() => expect(localStorage.getItem('boipara.language')).toBe('bn'));
     await userEvent.click(screen.getByRole('button', { name: 'English' }));
@@ -83,7 +94,9 @@ describe('settings', () => {
     await userEvent.type(cap, '10');
     await userEvent.click(screen.getByRole('button', { name: 'Save' }));
     expect(await screen.findByRole('status')).toHaveTextContent('Saved');
-    expect(calls.at(-1)?.body).toEqual({ open_orders_cap: 10 });
+    expect(calls.find((call) => call.method === 'PATCH' && call.path === '/settings')?.body).toEqual({
+      open_orders_cap: 10,
+    });
     await userEvent.type(cap, '0');
     await userEvent.click(screen.getByRole('button', { name: 'Save' }));
     expect(await screen.findByText('This value is out of range.')).toBeVisible();
