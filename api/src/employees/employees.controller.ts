@@ -65,6 +65,8 @@ export class EmployeesController {
   @HttpCode(200)
   @ApiDoc({
     summary: 'Deactivate an employee: they can no longer sign in',
+    description:
+      'Their shifts from today on are removed and their pending leave is cancelled. Past shifts and approved leave stay.',
     success: { status: 200, example: { ...EMPLOYEE_EXAMPLE, active: false } },
     errors: [
       { status: 404, code: 'NOT_FOUND' },

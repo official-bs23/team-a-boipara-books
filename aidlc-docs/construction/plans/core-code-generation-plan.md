@@ -34,7 +34,7 @@ This plan is the single source of truth for generating the core unit (Sazzad). A
 - [x] Step 16: `onLeaveApproved` with locks, follow-ups, notices and history; rollback test (F1, F2)
 - [x] Step 17: Waiting orders and `GET /enquiries/unowned`, with `ReassignmentModule` registered before the enquiries module so the path is not read as an id (F3)
 - [x] Step 18: `onCheckIn`: orders held by someone on leave today, then waiting orders up to the cap (F4)
-- [ ] Step 19a: Deactivating an employee removes their coming shifts and cancels their pending leave, once hr is merged (C2, D-25)
+- [x] Step 19a: Deactivating an employee removes their coming shifts and cancels their pending leave, once hr is merged (C2, D-25)
 - [ ] Step 19: Joined tests over HTTP with the real leave, attendance, roster and enquiries modules, including two approvals at once (F1 to F4, F6)
 
 ## Part 3: hand-in

@@ -8,7 +8,9 @@ import { conflict, invalid, notFound, onViolation } from '../common/errors';
 import { orderBy, Page, pageWindow, searchPattern, toPage } from '../common/paging';
 import { DATABASE, Db, inTransaction, Tx } from '../database/database';
 import { employees, refreshTokens } from '../database/schema';
+import { LeaveService } from '../leave/leave.service';
 import { OwnershipService } from '../reassignment/ownership.service';
+import { RosterService } from '../roster/roster.service';
 import { CreateEmployeeDto, EmployeeQuery, UpdateEmployeeDto } from './employees.dto';
 
 type EmployeeRow = typeof employees.$inferSelect;
@@ -51,6 +53,8 @@ export class EmployeesService {
     private readonly audit: AuditService,
     private readonly passwords: PasswordService,
     private readonly ownership: OwnershipService,
+    private readonly leave: LeaveService,
+    private readonly roster: RosterService,
   ) {}
 
   async list(query: EmployeeQuery): Promise<Page<EmployeeJson>> {
@@ -131,7 +135,7 @@ export class EmployeesService {
     });
   }
 
-  /** The person can no longer sign in; what they did stays in the records. */
+  /** The person can no longer sign in, and leaves the roster and the approval list. What they did stays in the records. */
   async deactivate(ctx: Ctx, id: string): Promise<EmployeeJson> {
     return inTransaction(this.db, async (tx) => {
       const before = await this.lock(tx, id);
@@ -142,6 +146,8 @@ export class EmployeesService {
         .update(refreshTokens)
         .set({ revokedAt: this.clock.now() })
         .where(and(eq(refreshTokens.employeeId, id), isNull(refreshTokens.revokedAt)));
+      await this.roster.removeComing(tx, id, ctx.employeeId);
+      await this.leave.cancelPending(tx, ctx, id);
       await this.audit.record(tx, {
         actorId: ctx.employeeId,
         entity: 'employee',

@@ -1,5 +1,5 @@
 import { Inject, Injectable } from '@nestjs/common';
-import { and, asc, between, eq } from 'drizzle-orm';
+import { and, asc, between, eq, gte, SQL } from 'drizzle-orm';
 import { AuditService } from '../audit/audit.service';
 import { addDays, Clock, Day, dhakaInstant, dhakaIso } from '../common/clock';
 import { Ctx, seesEveryone } from '../common/context';
@@ -117,17 +117,27 @@ export class RosterService {
 
   /** Removes the person's shifts on the days of leave, in the approval's transaction, and answers what was removed. */
   async removeForLeave(tx: Tx, leave: LeaveDays, actorId: string): Promise<RosterRow[]> {
+    const rows = await this.removeShifts(
+      tx,
+      leave.employeeId,
+      between(rosterEntries.workDate, leave.startOn, leave.endOn),
+      actorId,
+    );
+    return rows.sort((a, b) => a.startsAt.getTime() - b.startsAt.getTime());
+  }
+
+  /** Removes the shifts of someone who leaves the shop, from today on. Past shifts stay in the records. */
+  async removeComing(tx: Tx, employeeId: string, actorId: string): Promise<void> {
+    await this.removeShifts(tx, employeeId, gte(rosterEntries.workDate, this.clock.today()), actorId);
+  }
+
+  private async removeShifts(tx: Tx, employeeId: string, days: SQL, actorId: string): Promise<RosterRow[]> {
     const rows = await tx
       .delete(rosterEntries)
-      .where(
-        and(
-          eq(rosterEntries.employeeId, leave.employeeId),
-          between(rosterEntries.workDate, leave.startOn, leave.endOn),
-        ),
-      )
+      .where(and(eq(rosterEntries.employeeId, employeeId), days))
       .returning();
     for (const row of rows) await this.recordRemoval(tx, row, actorId);
-    return rows.sort((a, b) => a.startsAt.getTime() - b.startsAt.getTime());
+    return rows;
   }
 
   private async recordRemoval(tx: Tx, row: RosterRow, actorId: string): Promise<void> {
