@@ -25,4 +25,4 @@ This plan is the single source of truth for generating the web unit (Sharif). Ap
 - [x] Step 11: Bangla labels, phone layout at 360 px, keyboard use, contrast (G4)
 - [x] Step 12: Component tests for every page; web coverage 65% or more
 - [x] Step 13: Browser tests: January story, waiting order at check-in, book fair story, a salesperson's day, access, phone and keyboard (every criterion marked browser)
-- [ ] Step 14: `make lint` and `make test`; code summary in `aidlc-docs/construction/web/code/code-summary.md`; pull request; screenshots for the slides
+- [x] Step 14: `make lint` and `make test`; code summary in `aidlc-docs/construction/web/code/code-summary.md`; pull request; screenshots for the slides

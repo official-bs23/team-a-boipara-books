@@ -41,7 +41,7 @@ describe('report, leave letter and notices', () => {
     expect(screen.getByRole('button', { name: 'প্রিন্ট করুন' })).toBeVisible();
   });
 
-  it('does not print pending leave', async () => {
+  it('prints a letter only for approved leave', async () => {
     renderApp('/leave/l/letter', 'staff', {
       'GET /leave-requests/l': {
         employee: { name: 'Name' },
