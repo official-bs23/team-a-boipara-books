@@ -45,9 +45,9 @@ describe('signing in', () => {
 });
 
 describe('the frame', () => {
-  it('shows the menu of the role and sends other pages to Today', async () => {
-    renderApp('/employees', 'staff');
-    expect(await screen.findByRole('heading', { name: 'Hello, Shirin Akter' })).toBeVisible();
+  it('hides CRM screens from staff', async () => {
+    renderApp('/enquiries', 'staff');
+    expect(await screen.findByRole('heading', { name: 'You are not allowed to view this page.' })).toBeVisible();
     expect(
       within(await menu())
         .getAllByRole('link')
