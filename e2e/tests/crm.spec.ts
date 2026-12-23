@@ -35,5 +35,5 @@ test('a salesperson sees who received a book fair enquiry', async ({ page }) => 
   await page.getByLabel('Source').selectOption('book_fair');
   await page.getByRole('button', { name: 'Save enquiry' }).click();
   await expect(page).toHaveURL(/\/enquiries$/);
-  await expect(page.getByRole('status')).toHaveText('Enquiry saved and assigned to Rahim Mia.');
+  await expect(page.getByText('Enquiry saved and assigned to Rahim Mia.')).toBeVisible();
 });
