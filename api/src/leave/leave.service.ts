@@ -193,6 +193,7 @@ export class LeaveService {
 
   async refuse(ctx: Ctx, id: string, dto: DecideLeaveDto): Promise<LeaveJson> {
     return inTransaction(this.db, async (tx) => {
+      await this.lockRequester(tx, id);
       const { leave, employee } = await this.lockUndecided(tx, ctx, id);
       return leaveJson(await this.decide(tx, ctx, leave, 'refused', dto), employee.name);
     });
@@ -201,8 +202,7 @@ export class LeaveService {
   /** Cancels, and gives back the days not taken. Removed shifts and moved orders stay as they are. */
   async cancel(ctx: Ctx, id: string): Promise<LeaveJson> {
     return inTransaction(this.db, async (tx) => {
-      const requesterId = await this.requesterOf(tx, id);
-      await tx.select({ id: employees.id }).from(employees).where(eq(employees.id, requesterId)).for('update');
+      await this.lockRequester(tx, id);
       const { leave: before, employee } = await this.lockRequest(tx, id);
       const isOwn = employee.id === ctx.employeeId;
       if (!isOwn && !mayDecide(ctx.role, employee.role)) throw notFound();
@@ -225,6 +225,12 @@ export class LeaveService {
       .where(eq(leaveRequests.id, leaveId));
     if (!request) throw notFound();
     return request.employeeId;
+  }
+
+  /** Locks the person who asked. Comes before the lock on their request, or two decisions at once deadlock. */
+  private async lockRequester(tx: Tx, leaveId: string): Promise<void> {
+    const requesterId = await this.requesterOf(tx, leaveId);
+    await tx.select({ id: employees.id }).from(employees).where(eq(employees.id, requesterId)).for('update');
   }
 
   private async lockRequest(tx: Tx, id: string): Promise<LockedRequest> {
