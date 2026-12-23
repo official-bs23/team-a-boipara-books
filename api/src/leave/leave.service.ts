@@ -3,7 +3,7 @@ import { and, count, eq, sql } from 'drizzle-orm';
 import { AuditService } from '../audit/audit.service';
 import { Clock } from '../common/clock';
 import { Ctx, seesEveryone } from '../common/context';
-import { AppError, conflict, invalid, notFound, onViolation } from '../common/errors';
+import { AppError, conflict, invalid, notFound, onViolation, unauthenticated } from '../common/errors';
 import { orderBy, Page, pageWindow, toPage } from '../common/paging';
 import { countWorkingDays } from '../common/working-days';
 import { DATABASE, Db, inTransaction, Tx } from '../database/database';
@@ -145,6 +145,7 @@ export class LeaveService {
     const dates = { startOn: dto.start_on, endOn: dto.end_on };
     return inTransaction(this.db, async (tx) => {
       const [employee] = await tx.select().from(employees).where(eq(employees.id, ctx.employeeId)).for('update');
+      if (!employee.active) throw unauthenticated();
       await this.checkDates(tx, employee, dates);
       const [row] = await tx
         .insert(leaveRequests)
@@ -215,6 +216,17 @@ export class LeaveService {
       for (const recipientId of isOwn ? approvers : [employee.id]) await this.tellOutcome(tx, recipientId, leave);
       return leaveJson(leave, employee.name);
     });
+  }
+
+  /** Cancels what is still pending for someone who leaves the shop. The caller has locked the person. */
+  async cancelPending(tx: Tx, ctx: Ctx, employeeId: string): Promise<void> {
+    const pending = await tx
+      .select()
+      .from(leaveRequests)
+      .where(and(eq(leaveRequests.employeeId, employeeId), eq(leaveRequests.status, 'pending')))
+      .orderBy(leaveRequests.id)
+      .for('update');
+    for (const request of pending) await this.change(tx, ctx, request, { status: 'cancelled', daysTaken: 0 });
   }
 
   /** Read before any lock, because people are locked before leave requests (rule AD-4). It never changes. */

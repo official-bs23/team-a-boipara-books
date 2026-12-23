@@ -52,14 +52,24 @@ describe('the frame', () => {
       within(await menu())
         .getAllByRole('link')
         .map((link) => link.textContent),
-    ).toEqual(['Today']);
+    ).toEqual(['Today', 'Leave', 'Attendance', 'Roster']);
   });
 
   it('switches the main labels to Bangla and remembers it', async () => {
     renderApp('/', 'owner');
     await userEvent.click(await screen.findByRole('button', { name: 'বাংলা' }));
     const links = within(screen.getByRole('navigation', { name: 'প্রধান মেনু' })).getAllByRole('link');
-    expect(links.map((link) => link.textContent)).toEqual(['আজ', 'কর্মী তালিকা', 'সেটিংস']);
+    expect(links.map((link) => link.textContent)).toEqual([
+      'আজ',
+      'ক্রেতা',
+      'অনুসন্ধান',
+      'বিলম্বিত ও মালিকহীন',
+      'অনুমোদনের ছুটি',
+      'হাজিরা',
+      'রোস্টার',
+      'কর্মী তালিকা',
+      'সেটিংস',
+    ]);
     expect(document.documentElement.lang).toBe('bn');
     await waitFor(() => expect(localStorage.getItem('boipara.language')).toBe('bn'));
     await userEvent.click(screen.getByRole('button', { name: 'English' }));

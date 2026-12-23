@@ -447,6 +447,22 @@ Md. Mostafizur Rahman After approved, please merge with "Create a merge commit",
 
 ---
 
+### API Document, Postman Files and Deployment Plan, Plan Steps 10 to 12
+**Timestamp**: 2026-12-23T05:54:15Z
+**User Input**: "new branch create kore koro"
+**AI Response**: "On feat/hr-api-docs: checked that all 43 operations have examples and that the examples have the same fields as real answers; the API document needed no change. Added the hr code summary, a Postman collection for every endpoint with local, staging and production environments, a test that keeps the collection in step with the API document, and the deployment plan. The collection ran twice against the demo API, and the commands of the deployment plan ran on throwaway containers. The work was left uncommitted for the member to look at first."
+**Context**: CONSTRUCTION - hr unit, Code Generation, plan steps 10 to 12; OPERATIONS placeholder. Nothing is deployed.
+
+---
+
+### API Document, Postman Files and Deployment Plan, Approved for Commit
+**Timestamp**: 2026-12-23T06:28:05Z
+**User Input**: "dry run koro then commit and push koro"
+**AI Response**: "After a clean dry run, committed the work in small commits on feat/hr-api-docs and pushed the branch. No pull request was asked for yet."
+**Context**: CONSTRUCTION - hr unit, Code Generation, plan steps 10 to 12.
+
+---
+
 ## All units
 
 ### Requirements Gaps, Full Check
@@ -512,5 +528,13 @@ Md. Mostafizur Rahman After approved, please merge with "Create a merge commit",
 **User Input**: "Both are merged!"
 **AI Response**: "From the approved crm plan, steps 10 to 13: GET /reports/enquiries with one row per salesperson, the manager and people who have left only when they have numbers, an unowned part and a team total; own notices with the unread count and mark read; examples for every operation in docs/api/openapi.yaml; and the code summary of the unit. 240 API tests pass and make lint shows 0 errors. The report was also read on PostgreSQL 16 with the demo data for every role."
 **Context**: CONSTRUCTION - Code Generation, crm unit, plan steps 10 to 13. Step 14 (QA documents) is left.
+
+---
+
+### Deactivation Clean-up and Joined Tests, Core Steps 19a and 19
+**Timestamp**: 2026-12-23T05:45:20Z
+**User Input**: "Please review the new PR"
+**AI Response**: "Cancel leave and attendance are on main, so the waiting core steps could be done along with the review of pull request 15. Step 19a: deactivating someone removes their shifts from today on and cancels their pending leave, in the same transaction and with its history (D-25). A leave request sent at that moment now checks again that the person is still active. Step 19: tests over HTTP follow the orders through leave, attendance, roster, enquiries and the report, with two approvals at once. They also add three agreed tests that were missing: AC-F6.1, AC-F6.2 and AC-G5.1. 281 API tests pass. On PostgreSQL 16, 30 people were deactivated while they asked for leave and got a shift: nothing was left behind."
+**Context**: CONSTRUCTION - Code Generation, core unit, plan steps 19a and 19.
 
 ---

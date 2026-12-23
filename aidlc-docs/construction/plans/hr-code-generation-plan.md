@@ -22,6 +22,6 @@ This plan is the single source of truth for generating the hr unit (Mostafiz). A
 - [x] Step 7: Attendance: check in with the call to `onCheckIn`, check out, list by date, missing check-outs; weekends and days without a shift are accepted (E1, E2)
 - [x] Step 8: Only approved leave counts, across attendance and roster; the case with orders is tested with core (D4)
 - [x] Step 9: `stall.rules.ts` and `StallService.pickOwner`: shift covers now, checked in, eligible, below the cap (F5)
-- [ ] Step 10: OpenAPI examples for every operation; export; Redocly clean
-- [ ] Step 11: `make lint` and `make test`; code summary in `aidlc-docs/construction/hr/code/code-summary.md`; pull request
-- [ ] Step 12: Postman collection and local, staging and production environments in `docs/api/postman/`, without secrets; `aidlc-docs/operations/deployment-plan.md`
+- [x] Step 10: OpenAPI examples for every operation; export; Redocly clean
+- [x] Step 11: `make lint` and `make test`; code summary in `aidlc-docs/construction/hr/code/code-summary.md`; pull request
+- [x] Step 12: Postman collection and local, staging and production environments in `docs/api/postman/`, without secrets; `aidlc-docs/operations/deployment-plan.md`

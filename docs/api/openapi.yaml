@@ -739,6 +739,7 @@ paths:
         - Employees
   /api/v1/employees/{id}/deactivate:
     post:
+      description: Their shifts from today on are removed and their pending leave is cancelled. Past shifts and approved leave stay.
       operationId: EmployeesController_deactivate
       parameters:
         - name: id
