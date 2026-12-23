@@ -85,6 +85,7 @@ async function request<T>(method: string, path: string, body?: unknown): Promise
     else whenSignedOut();
   }
   if (!response.ok) throw await toError(response);
+  if (method !== 'GET') window.dispatchEvent(new Event('notices-changed'));
   return (response.status === 204 ? undefined : await response.json()) as T;
 }
 

@@ -1,4 +1,5 @@
 import { FormEvent, useState } from 'react';
+import { Link } from 'react-router-dom';
 import { useMe } from '../../app/session';
 import { api, Page } from '../../lib/api';
 import { formatDay } from '../../lib/format';
@@ -6,6 +7,7 @@ import { labelValue } from '../../lib/label-value';
 import { useLanguage } from '../../lib/language';
 import { useAction, useLoad } from '../../lib/use-load';
 import { Button } from '../../ui/button';
+import { Dialog } from '../../ui/dialog';
 import { Field, Select } from '../../ui/field';
 import { EmptyState, Loaded } from '../../ui/loaded';
 import { ErrorNotice, Notice } from '../../ui/notice';
@@ -71,6 +73,7 @@ export function LeavePage() {
   const [start, setStart] = useState('');
   const [end, setEnd] = useState('');
   const [reason, setReason] = useState('');
+  const [cancelId, setCancelId] = useState<string | null>(null);
   const requests = useLoad(`own-leave-${page}`, () =>
     api.get<Page<Leave>>(`/leave-requests?employee_id=${me.id}&page=${page}`),
   );
@@ -97,6 +100,7 @@ export function LeavePage() {
   const cancel = (id: string) =>
     void run(async () => {
       await api.post(`/leave-requests/${id}/cancel`);
+      setCancelId(null);
       refresh();
     });
   return (
@@ -164,11 +168,16 @@ export function LeavePage() {
                   { header: t('hr.reason'), cell: (r) => r.reason },
                   { header: t('hr.decision'), cell: (r) => r.note ?? '—' },
                   {
+                    header: t('letter.title'),
+                    cell: (r) =>
+                      r.status === 'approved' ? <Link to={`/leave/${r.id}/letter`}>{t('letter.open')}</Link> : '—',
+                  },
+                  {
                     header: t('hr.actions'),
                     kind: 'actions',
                     cell: (r) =>
                       (r.status === 'pending' || r.status === 'approved') && (
-                        <Button disabled={busy} onClick={() => cancel(r.id)}>
+                        <Button disabled={busy} onClick={() => setCancelId(r.id)}>
                           {t('hr.cancelLeave')}
                         </Button>
                       ),
@@ -182,6 +191,16 @@ export function LeavePage() {
           )
         }
       </Loaded>
+      {cancelId && (
+        <Dialog title={t('hr.cancelLeave')} onClose={() => setCancelId(null)}>
+          <p>{t('hr.cancelConfirm')}</p>
+          <ErrorNotice error={error} />
+          <Button look="danger" disabled={busy} onClick={() => cancel(cancelId)}>
+            {t('hr.cancelLeave')}
+          </Button>{' '}
+          <Button onClick={() => setCancelId(null)}>{t('app.cancel')}</Button>
+        </Dialog>
+      )}
     </>
   );
 }
@@ -191,6 +210,8 @@ export function LeaveApprovalsPage() {
   const { language, t } = useLanguage();
   const [page, setPage] = useState(1);
   const [note, setNote] = useState('');
+  const [decision, setDecision] = useState<{ request: Leave; action: 'approve' | 'refuse' } | null>(null);
+  const [cancelId, setCancelId] = useState<string | null>(null);
   const [status, setStatus] = useState('pending');
   const [result, setResult] = useState<Approval | null>(null);
   const roles = useLoad(`approval-roles-${me.role}`, () =>
@@ -205,11 +226,13 @@ export function LeaveApprovalsPage() {
       const answer = await api.post<Approval>(`/leave-requests/${id}/${decision}`, note ? { note } : {});
       setResult(decision === 'approve' ? answer : null);
       setNote('');
+      setDecision(null);
       requests.reload();
     });
   const cancel = (id: string) =>
     void run(async () => {
       await api.post(`/leave-requests/${id}/cancel`);
+      setCancelId(null);
       requests.reload();
     });
   return (
@@ -223,12 +246,14 @@ export function LeaveApprovalsPage() {
             waiting: String(result.waiting.length),
             shifts: String(result.removed_shifts.length),
           })}
-          {result.moved.map((o) => (
-            <span key={o.enquiry_id}> {t('hr.orderMoved', { title: o.title, name: o.to_name ?? '' })}</span>
-          ))}
-          {result.waiting.map((o) => (
-            <span key={o.enquiry_id}> {t('hr.orderWaiting', { title: o.title })}</span>
-          ))}
+          <ul>
+            {result.moved.map((o) => (
+              <li key={o.enquiry_id}>{t('hr.orderMoved', { title: o.title, name: o.to_name ?? '' })}</li>
+            ))}
+            {result.waiting.map((o) => (
+              <li key={o.enquiry_id}>{t('hr.orderWaiting', { title: o.title })}</li>
+            ))}
+          </ul>
           {result.removed_shifts.map((shift) => (
             <span key={shift.id}>
               {' '}
@@ -242,7 +267,6 @@ export function LeaveApprovalsPage() {
           ))}
         </Notice>
       )}
-      <Field label={t('hr.decisionNote')} maxLength={500} value={note} onChange={(e) => setNote(e.target.value)} />
       <Select
         label={t('hr.status')}
         value={status}
@@ -278,15 +302,27 @@ export function LeaveApprovalsPage() {
                         )) &&
                       (r.status === 'pending' ? (
                         <>
-                          <Button disabled={busy} onClick={() => decide(r.id, 'approve')}>
+                          <Button
+                            disabled={busy}
+                            onClick={() => {
+                              setNote('');
+                              setDecision({ request: r, action: 'approve' });
+                            }}
+                          >
                             {t('hr.approve')}
                           </Button>{' '}
-                          <Button disabled={busy} onClick={() => decide(r.id, 'refuse')}>
+                          <Button
+                            disabled={busy}
+                            onClick={() => {
+                              setNote('');
+                              setDecision({ request: r, action: 'refuse' });
+                            }}
+                          >
                             {t('hr.refuse')}
                           </Button>
                         </>
                       ) : (
-                        <Button disabled={busy} onClick={() => cancel(r.id)}>
+                        <Button disabled={busy} onClick={() => setCancelId(r.id)}>
                           {t('hr.cancelLeave')}
                         </Button>
                       )),
@@ -300,6 +336,30 @@ export function LeaveApprovalsPage() {
           )
         }
       </Loaded>
+      {decision && (
+        <Dialog title={t(decision.action === 'approve' ? 'hr.approve' : 'hr.refuse')} onClose={() => setDecision(null)}>
+          <p>
+            {decision.request.employee.name}: {formatDay(decision.request.start_on, language)} ?{' '}
+            {formatDay(decision.request.end_on, language)}
+          </p>
+          <Field label={t('hr.decisionNote')} maxLength={500} value={note} onChange={(e) => setNote(e.target.value)} />
+          <ErrorNotice error={error} />
+          <Button look="main" disabled={busy} onClick={() => decide(decision.request.id, decision.action)}>
+            {t(decision.action === 'approve' ? 'hr.approve' : 'hr.refuse')}
+          </Button>{' '}
+          <Button onClick={() => setDecision(null)}>{t('app.cancel')}</Button>
+        </Dialog>
+      )}
+      {cancelId && (
+        <Dialog title={t('hr.cancelLeave')} onClose={() => setCancelId(null)}>
+          <p>{t('hr.cancelConfirm')}</p>
+          <ErrorNotice error={error} />
+          <Button look="danger" disabled={busy} onClick={() => cancel(cancelId)}>
+            {t('hr.cancelLeave')}
+          </Button>{' '}
+          <Button onClick={() => setCancelId(null)}>{t('app.cancel')}</Button>
+        </Dialog>
+      )}
     </>
   );
 }
