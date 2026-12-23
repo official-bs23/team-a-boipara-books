@@ -40,10 +40,10 @@ function CapForm({ current }: { current: number }) {
   return (
     <form onSubmit={submit} className="card stack narrow">
       <ErrorNotice error={error} />
-      {saved !== null && <Notice tone="good">Saved. The next order that moves uses {saved}.</Notice>}
+      {saved !== null && <Notice tone="good">{t('settings.saved', { count: saved })}</Notice>}
       <Field
         label={t('settings.cap')}
-        hint="When every colleague who could take an order already holds this many, it goes to the manager."
+        hint={t('settings.hint')}
         type="number"
         min={1}
         max={100}

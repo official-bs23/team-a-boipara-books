@@ -373,10 +373,31 @@ describe('CRM pages', () => {
     await userEvent.selectOptions(await screen.findByLabelText('New stage'), 'quotation');
     await userEvent.type(screen.getByLabelText('Estimated value (optional)'), '300');
     await userEvent.selectOptions(screen.getByLabelText('New stage'), 'lost');
+    expect(screen.getByLabelText('Lost reason')).toHaveValue('');
+    await userEvent.selectOptions(screen.getByLabelText('Lost reason'), 'price');
     await userEvent.click(screen.getByRole('button', { name: 'Update stage' }));
     await userEvent.click(screen.getByRole('button', { name: 'Confirm' }));
     await waitFor(() =>
       expect(calls.find((call) => call.method === 'PATCH')?.body).toEqual({ stage: 'lost', lost_reason: 'price' }),
     );
+  });
+
+  it('shows the reason and note on a lost enquiry', async () => {
+    renderApp('/enquiries/e1', 'salesperson', {
+      'GET /enquiries/e1/history': { data: [] },
+      'GET /enquiries/e1': {
+        id: 'e1',
+        title: 'Books',
+        customer_id: 'c',
+        customer_name: 'School',
+        stage: 'lost',
+        estimated_value: 200,
+        owner: { name: 'Rahim' },
+        lost_reason: 'other',
+        lost_note: 'Delivery was too slow',
+      },
+      'GET /follow-ups': pageOf([]),
+    });
+    expect(await screen.findByText(/Lost reason: Other/)).toHaveTextContent('Lost note: Delivery was too slow');
   });
 });

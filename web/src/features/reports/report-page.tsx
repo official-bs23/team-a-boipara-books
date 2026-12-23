@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { useMe } from '../../app/session';
 import { api } from '../../lib/api';
-import { formatTaka, todayInDhaka } from '../../lib/format';
+import { formatMonth, formatNumber, formatTaka, todayInDhaka } from '../../lib/format';
 import { labelValue } from '../../lib/label-value';
 import { useLanguage } from '../../lib/language';
 import { useLoad } from '../../lib/use-load';
@@ -32,7 +32,7 @@ export function ReportPage() {
   return (
     <>
       <h1>{t('nav.report')}</h1>
-      <div className="no-print">
+      <div className="no-print stack narrow">
         <Field
           label={t('report.month')}
           type="month"
@@ -57,29 +57,29 @@ export function ReportPage() {
             rows.push({ ...data.team, id: 'team', name: t('report.team'), employee: { id: 'team', name: '' } });
           return (
             <>
-              <p>{data.month}</p>
+              <p>{formatMonth(data.month, language)}</p>
               <Table
                 caption={t('nav.report')}
                 rows={rows}
                 rowKey={(r) => r.id}
                 columns={[
                   { header: t('hr.employee'), cell: (r) => r.name },
-                  { header: t('report.won'), cell: (r) => r.won_count },
-                  { header: t('report.value'), cell: (r) => formatTaka(r.won_value) },
+                  { header: t('report.won'), cell: (r) => formatNumber(r.won_count, language) },
+                  { header: t('report.value'), cell: (r) => formatTaka(r.won_value, language) },
                   {
                     header: t('report.lost'),
                     cell: (r) => (
                       <>
-                        {r.lost_count}
+                        {formatNumber(r.lost_count, language)}
                         {Object.entries(r.lost_by_reason).map(([reason, count]) => (
                           <div key={reason}>
-                            {labelValue('value', reason, language)}: {count}
+                            {labelValue('value', reason, language)}: {formatNumber(count, language)}
                           </div>
                         ))}
                       </>
                     ),
                   },
-                  { header: t('report.open'), cell: (r) => r.open_count },
+                  { header: t('report.open'), cell: (r) => formatNumber(r.open_count, language) },
                 ]}
               />
             </>

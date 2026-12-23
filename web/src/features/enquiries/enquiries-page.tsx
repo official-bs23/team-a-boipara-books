@@ -2,7 +2,7 @@ import { FormEvent, useState } from 'react';
 import { Link, useLocation, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { useMe } from '../../app/session';
 import { api, Page, query } from '../../lib/api';
-import { formatDateTime, formatDay, formatTaka } from '../../lib/format';
+import { formatDateTime, formatDay, formatNumber, formatTaka } from '../../lib/format';
 import { labelValue } from '../../lib/label-value';
 import { useLanguage } from '../../lib/language';
 import { useAction, useLoad } from '../../lib/use-load';
@@ -33,6 +33,8 @@ interface Enquiry {
   owner: Person | null;
   next_follow_up_on: string | null;
   waiting: boolean;
+  lost_reason?: string | null;
+  lost_note?: string | null;
 }
 interface FollowUp {
   id: string;
@@ -174,7 +176,7 @@ function EnquiryTable({ rows }: { rows: Enquiry[] }) {
         { header: t('crm.enquiry'), cell: (e) => <Link to={`/enquiries/${e.id}`}>{e.title}</Link> },
         { header: t('crm.customer'), cell: (e) => e.customer_name },
         { header: t('crm.stage'), cell: (e) => labelValue('stage', e.stage, language) },
-        { header: t('crm.value'), cell: (e) => formatTaka(e.estimated_value) },
+        { header: t('crm.value'), cell: (e) => formatTaka(e.estimated_value, language) },
         { header: t('crm.owner'), cell: (e) => e.owner?.name ?? t('crm.waiting') },
         {
           header: t('crm.nextFollowUp'),
@@ -308,17 +310,37 @@ function LostFields({
     <>
       <Select
         label={t('crm.lostReason')}
+        required
         value={reason}
-        options={options(['price', 'bought_elsewhere', 'no_response', 'not_available', 'other']).map((o) => ({
-          ...o,
-          label: labelValue('value', o.value, language),
-        }))}
+        options={[
+          { value: '', label: t('hr.selectOne') },
+          ...options(['price', 'bought_elsewhere', 'no_response', 'not_available', 'other']).map((o) => ({
+            ...o,
+            label: labelValue('value', o.value, language),
+          })),
+        ]}
         onChange={(event) => setReason(event.target.value)}
       />
       {reason === 'other' && (
         <Field label={t('crm.lostNote')} required value={note} onChange={(event) => setNote(event.target.value)} />
       )}
     </>
+  );
+}
+
+function LostDetails({ enquiry }: { enquiry: Enquiry }) {
+  const { language, t } = useLanguage();
+  if (enquiry.stage !== 'lost') return null;
+  return (
+    <p>
+      {t('crm.lostReason')}: {enquiry.lost_reason ? labelValue('value', enquiry.lost_reason, language) : '—'}
+      {enquiry.lost_note && (
+        <>
+          {' '}
+          · {t('crm.lostNote')}: {enquiry.lost_note}
+        </>
+      )}
+    </p>
   );
 }
 
@@ -335,7 +357,7 @@ export function EnquiryDetailPage() {
   const { error, busy, run } = useAction();
   const [stage, setStage] = useState('');
   const [value, setValue] = useState('');
-  const [reason, setReason] = useState('price');
+  const [reason, setReason] = useState('');
   const [note, setNote] = useState('');
   const [owner, setOwner] = useState('');
   const [outcome, setOutcome] = useState('');
@@ -356,6 +378,8 @@ export function EnquiryDetailPage() {
       });
       setStage('');
       setValue('');
+      setReason('');
+      setNote('');
       setConfirmStage(false);
       refresh();
     });
@@ -394,9 +418,10 @@ export function EnquiryDetailPage() {
             <h1>{e.title}</h1>
             <p>
               <Link to={`/customers/${e.customer_id}`}>{e.customer_name}</Link> ·{' '}
-              {labelValue('stage', e.stage, language)} · {formatTaka(e.estimated_value)} ·{' '}
+              {labelValue('stage', e.stage, language)} · {formatTaka(e.estimated_value, language)} ·{' '}
               {e.owner?.name ?? t('crm.waitingOwner')}
             </p>
+            <LostDetails enquiry={e} />
             <ErrorNotice error={error} />
             {open && (
               <form className="card stack narrow" onSubmit={changeStage}>
@@ -593,7 +618,11 @@ export function LatePage() {
                   { header: t('crm.customer'), cell: (f) => f.customer_name },
                   { header: t('crm.owner'), cell: (f) => f.owner?.name ?? t('crm.waiting') },
                   { header: t('crm.dueHeader'), cell: (f) => formatDay(f.due_on, language) },
-                  { header: t('crm.daysLate'), cell: (f) => f.working_days_late },
+                  {
+                    header: t('crm.daysLate'),
+                    cell: (f) =>
+                      f.working_days_late === undefined ? '—' : formatNumber(f.working_days_late, language),
+                  },
                 ]}
               />
               <Pager meta={meta} onPage={setLatePage} />

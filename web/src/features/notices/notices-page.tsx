@@ -21,6 +21,7 @@ type Notice = {
     start_on?: string;
     end_on?: string;
     status?: string;
+    enquiries?: { enquiry_id: string; title: string }[];
   };
   read_at: string | null;
   created_at: string;
@@ -73,6 +74,13 @@ export function NoticesPage() {
                   return (
                     <li key={n.id} className="card">
                       <p>{destination ? <Link to={destination}>{description(n)}</Link> : description(n)}</p>
+                      {n.kind === 'orders_waiting' && n.payload.enquiries && (
+                        <ul>
+                          {n.payload.enquiries.map((order) => (
+                            <li key={order.enquiry_id}>{order.title}</li>
+                          ))}
+                        </ul>
+                      )}
                       <p>{formatDateTime(n.created_at, language)}</p>
                       {!n.read_at && (
                         <Button disabled={busy} onClick={() => read(n.id)}>

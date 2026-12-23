@@ -1,5 +1,31 @@
-import { expect, test } from '@playwright/test';
+import { expect, Page, test } from '@playwright/test';
 import { signIn } from './support';
+
+async function createOwnEnquiry(page: Page, title: string) {
+  await signIn(page, 'rahim');
+  await page.goto('/enquiries/new');
+  await page.getByLabel('Customer').selectOption({ label: 'Udayan School (demo)' });
+  await page.getByLabel('Title').fill(title);
+  await page.getByLabel('Estimated value (taka)').fill('120000');
+  await page.getByLabel('First follow-up date').fill('2026-12-27');
+  await page.getByRole('button', { name: 'Save enquiry' }).click();
+  await expect(page.getByRole('heading', { name: title })).toBeVisible();
+}
+
+test('creates an enquiry owned by me with one pending follow-up', async ({ page }) => {
+  await createOwnEnquiry(page, 'School textbooks browser test');
+  await expect(page.getByText(/Rahim Mia/).last()).toBeVisible();
+  await expect(page.getByText('Due Sun, 27 Dec 2026')).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Complete follow-up' })).toHaveCount(1);
+});
+
+test('completes a follow-up and creates the next one', async ({ page }) => {
+  await createOwnEnquiry(page, 'Follow-up browser test');
+  await page.getByLabel('Outcome').fill('Sent price list');
+  await page.getByLabel('Next follow-up date').fill('2026-12-28');
+  await page.getByRole('button', { name: 'Complete follow-up' }).click();
+  await expect(page.getByText('Due Mon, 28 Dec 2026')).toBeVisible();
+});
 
 test('a salesperson creates and finds a customer', async ({ page }) => {
   await signIn(page, 'rahim');

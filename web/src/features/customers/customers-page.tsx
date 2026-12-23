@@ -227,7 +227,7 @@ export function CustomerDetailPage() {
               columns={[
                 { header: t('crm.enquiry'), cell: (e) => <Link to={`/enquiries/${e.id}`}>{e.title}</Link> },
                 { header: t('crm.stage'), cell: (e) => labelValue('stage', e.stage, language) },
-                { header: t('crm.value'), cell: (e) => formatTaka(e.estimated_value) },
+                { header: t('crm.value'), cell: (e) => formatTaka(e.estimated_value, language) },
                 { header: t('crm.owner'), cell: (e) => e.owner?.name ?? t('crm.waiting') },
               ]}
             />
