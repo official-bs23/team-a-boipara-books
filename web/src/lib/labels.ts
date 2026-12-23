@@ -2,7 +2,7 @@ export type Language = 'en' | 'bn';
 
 /** The main labels in English and Bangla. Every key needs both; the compiler checks it. */
 export const LABELS = {
-  'app.name': { en: 'Boipara Desk', bn: 'বইপাড়া ডেস্ক' },
+  'app.name': { en: 'Boipara Books', bn: 'বইপাড়া বুকস' },
   'app.skip': { en: 'Skip to the page', bn: 'মূল পাতায় যান' },
   'app.account': { en: 'Your account', bn: 'আপনার অ্যাকাউন্ট' },
   'app.pages': { en: 'Pages', bn: 'পাতা' },

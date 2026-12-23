@@ -1,7 +1,7 @@
 {
   "info": {
-    "name": "Boipara Desk API",
-    "description": "Every endpoint of the Boipara Desk API, in an order that can be run from top to bottom. Choose an environment first. See README.md beside this file.",
+    "name": "Boipara Books API",
+    "description": "Every endpoint of the Boipara Books API, in an order that can be run from top to bottom. Choose an environment first. See README.md beside this file.",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "item": [

@@ -2,7 +2,7 @@
 
 BMAD agent: Dev
 
-This page says what we tested, what we found and whether Boipara Desk is ready to hand in. The details are in the other files of this folder.
+This page says what we tested, what we found and whether Boipara Books is ready to hand in. The details are in the other files of this folder.
 
 ## Result
 

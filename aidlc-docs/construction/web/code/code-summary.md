@@ -1,6 +1,6 @@
 # Web code summary
 
-The web unit provides the role-based Boipara Desk screens using React, React Router and the shared API client. The Employees page and shared components establish the patterns used throughout the application.
+The web unit provides the role-based Boipara Books screens using React, React Router and the shared API client. The Employees page and shared components establish the patterns used throughout the application.
 
 | Area | Code | What it covers |
 |---|---|---|

@@ -67,7 +67,7 @@ test('prints a leave letter with a Bangla name', async ({ page }) => {
   });
   await page.goto('/leave/letter-test/letter');
   await page.getByRole('button', { name: 'বাংলা' }).click();
-  await expect(page.getByText('বইপাড়া বুকস')).toBeVisible();
+  await expect(page.locator('main').getByText('বইপাড়া বুকস')).toBeVisible();
   await expect(page.getByText(/নুসরাত জাহান/)).toContainText('২ কর্মদিবস');
   await expect(page.locator('main p').filter({ hasText: 'অনুমোদিত স্বাক্ষর' })).toBeVisible();
   await page.emulateMedia({ media: 'print' });

@@ -3949,7 +3949,7 @@ paths:
       tags:
         - Settings
 info:
-  title: Boipara Desk API
+  title: Boipara Books API
   description: "REST API for Boipara Books: customers, enquiries and follow-ups, employees, leave, attendance and the roster, and the rule that an open order is never left with someone who is away. Errors are application/problem+json with a stable code. Amounts are whole taka (BDT). Dates are Asia/Dhaka calendar dates; times are ISO 8601 with +06:00. A record that is not yours answers 404; an action your role may not do answers 403."
   version: 1.0.0
   contact: {}

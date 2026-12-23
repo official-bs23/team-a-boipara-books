@@ -562,3 +562,11 @@ Md. Mostafizur Rahman After approved, please merge with "Create a merge commit",
 **Context**: CONSTRUCTION - Build and Test, after the team's screens were complete.
 
 ---
+
+### The App is Named Boipara Books
+**Timestamp**: 2026-12-23T13:41:52Z
+**User Input**: "One thing, can we rename our title/app to Boipara Books in all places?"
+**AI Response**: "The app, its page title, the API document, the Postman collection, the README and the documents now say Boipara Books (বইপাড়া বুকস in Bangla) instead of Boipara Desk. Earlier entries of this log keep the old name. The slides and the 3D page follow with their final versions."
+**Context**: CONSTRUCTION - Build and Test.
+
+---

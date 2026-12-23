@@ -2,7 +2,7 @@
   "name": "boipara-web",
   "version": "1.0.0",
   "private": true,
-  "description": "Boipara Desk: web screens for the CRM and HR work of Boipara Books",
+  "description": "Boipara Books: web screens for the CRM and HR work of the shop",
   "license": "UNLICENSED",
   "type": "module",
   "engines": {

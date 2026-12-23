@@ -2,7 +2,7 @@
   "name": "boipara-e2e",
   "version": "1.0.0",
   "private": true,
-  "description": "Boipara Desk: browser tests",
+  "description": "Boipara Books: browser tests",
   "license": "UNLICENSED",
   "engines": {
     "node": ">=20.19"

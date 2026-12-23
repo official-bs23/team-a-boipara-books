@@ -2,7 +2,7 @@
 
 BMAD agent: Dev
 
-This plan says how we check Boipara Desk before the hand-in: what we test, on what, in which order, and when we are done. The brief behind it is short: an open order must never stay with someone who is away.
+This plan says how we check Boipara Books before the hand-in: what we test, on what, in which order, and when we are done. The brief behind it is short: an open order must never stay with someone who is away.
 
 ## What we test
 

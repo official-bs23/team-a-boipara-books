@@ -4,7 +4,7 @@ BMAD agent: Architect
 
 ## Purpose and scope
 
-This SRS specifies Boipara Desk, the CRM and HR system for Boipara Books (HR and CRM module, project-1): a REST API with a PostgreSQL database, web screens for four roles, and browser tests. It refines `requirements.md`, the BRD and the PRD into testable software requirements, records every choice the brief leaves open with its reason, and holds the traceability chain from business need to test. Hiring, performance reviews, payroll, half-day leave, monthly hours reports, point of sale, stock, the online shop and accounting are out of scope.
+This SRS specifies Boipara Books, the CRM and HR system of the bookshop with the same name (HR and CRM module, project-1): a REST API with a PostgreSQL database, web screens for four roles, and browser tests. It refines `requirements.md`, the BRD and the PRD into testable software requirements, records every choice the brief leaves open with its reason, and holds the traceability chain from business need to test. Hiring, performance reviews, payroll, half-day leave, monthly hours reports, point of sale, stock, the online shop and accounting are out of scope.
 
 ## System overview
 

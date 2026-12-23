@@ -29,7 +29,7 @@ describe('the Postman files', () => {
         ...(item ? requests(item) : []),
         ...(request ? [`${request.method} /${request.url.path.join('/').replace(/\{\{\w+\}\}/g, '{}')}`] : []),
       ]);
-    const collection = JSON.parse(read('postman/boipara-desk.postman_collection.json')) as { item: Item[] };
+    const collection = JSON.parse(read('postman/boipara-books.postman_collection.json')) as { item: Item[] };
     const sent = new Set(requests(collection.item));
     expect(documented.filter((operation) => !sent.has(operation))).toEqual([]);
     const known = new Set([...documented, 'GET /api/v1/health']);

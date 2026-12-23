@@ -4,7 +4,7 @@ BMAD agent: PM
 
 ## Product overview
 
-Boipara Desk is the shop's one place for customers, enquiries and people. A salesperson opens it in the morning, checks in, and sees the follow-ups due today. The manager approves leave and, in the same click, sees that the salesperson's open orders have moved to a colleague at work. At the book fair, an enquiry typed at the stall lands with whoever is on the stall shift. The owner is told when nobody can take an order, and sees each salesperson's month at a glance.
+Boipara Books is the shop's one place for customers, enquiries and people. A salesperson opens it in the morning, checks in, and sees the follow-ups due today. The manager approves leave and, in the same click, sees that the salesperson's open orders have moved to a colleague at work. At the book fair, an enquiry typed at the stall lands with whoever is on the stall shift. The owner is told when nobody can take an order, and sees each salesperson's month at a glance.
 
 It is a web app backed by a REST API and a PostgreSQL database, for four roles, in English and Bangla.
 
