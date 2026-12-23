@@ -140,7 +140,7 @@ describe('contracts other modules use', () => {
     });
   });
 
-  it('lets a book fair enquiry wait until the roster is built', async () => {
+  it('lets a book fair enquiry wait when nobody is at the stall', async () => {
     expect(await t.tx((tx) => t.get(StallService).pickOwner(tx, 'school'))).toBeNull();
   });
 });
