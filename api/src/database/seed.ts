@@ -126,6 +126,91 @@ const ENQUIRIES: DemoEnquiry[] = [
   },
 ];
 
+/** Orders closed in the five months before this one, so the charts and the report have something to show. */
+interface ClosedEnquiry {
+  title: string;
+  customer: CustomerKey;
+  owner: StaffKey;
+  taka: number;
+  source: DemoEnquiry['source'];
+  monthsAgo: number;
+  lostReason?: LostReason;
+}
+
+const CLOSED_BEFORE: ClosedEnquiry[] = [
+  { title: 'Reading club novels', customer: 'pathshala', owner: 'rahim', taka: 18_000, source: 'shop', monthsAgo: 5 },
+  {
+    title: 'Exercise books for class two',
+    customer: 'shishu',
+    owner: 'nusrat',
+    taka: 12_500,
+    source: 'phone',
+    monthsAgo: 5,
+  },
+  {
+    title: 'Science encyclopedia set',
+    customer: 'anika',
+    owner: 'tanvir',
+    taka: 9_000,
+    source: 'online',
+    monthsAgo: 5,
+    lostReason: 'not_available',
+  },
+  { title: 'Atlases and wall maps', customer: 'udayan', owner: 'nusrat', taka: 26_000, source: 'phone', monthsAgo: 4 },
+  {
+    title: 'Poetry shelf for the club',
+    customer: 'pathshala',
+    owner: 'tanvir',
+    taka: 15_400,
+    source: 'shop',
+    monthsAgo: 4,
+  },
+  {
+    title: 'Prize books for sports day',
+    customer: 'udayan',
+    owner: 'rahim',
+    taka: 36_500,
+    source: 'phone',
+    monthsAgo: 3,
+  },
+  {
+    title: 'Picture books for the nursery',
+    customer: 'shishu',
+    owner: 'nusrat',
+    taka: 11_000,
+    source: 'online',
+    monthsAgo: 3,
+    lostReason: 'bought_elsewhere',
+  },
+  {
+    title: 'Durga Puja special issues',
+    customer: 'pathshala',
+    owner: 'tanvir',
+    taka: 21_000,
+    source: 'shop',
+    monthsAgo: 2,
+  },
+  { title: 'English grammar books', customer: 'udayan', owner: 'nusrat', taka: 31_000, source: 'phone', monthsAgo: 2 },
+  {
+    title: 'Teacher guides for the new term',
+    customer: 'shishu',
+    owner: 'rahim',
+    taka: 34_000,
+    source: 'phone',
+    monthsAgo: 1,
+  },
+  { title: 'Humayun Ahmed collection', customer: 'hasan', owner: 'tanvir', taka: 24_500, source: 'shop', monthsAgo: 1 },
+  {
+    title: 'Reference books for the library',
+    customer: 'udayan',
+    owner: 'rahim',
+    taka: 42_000,
+    source: 'online',
+    monthsAgo: 1,
+    lostReason: 'price',
+  },
+];
+
 /** The working day `count` working days after `from`, or before it when `count` is below 0. */
 function shiftWorkingDays(from: Day, count: number): Day {
   let day = from;
@@ -136,16 +221,22 @@ function shiftWorkingDays(from: Day, count: number): Day {
   return isWorkingDay(day) ? day : nextWorkingDay(day);
 }
 
+/** The month `count` months before the month of `day`, as YYYY-MM. */
+function monthsBefore(day: Day, count: number): string {
+  const [year, month] = day.split('-').map(Number);
+  return new Date(Date.UTC(year, month - 1 - count, 1)).toISOString().slice(0, 7);
+}
+
 /** Fills an empty database and answers true; leaves a database that has employees alone and answers false. */
 export async function seed(db: Db, password: string, clock: Clock): Promise<boolean> {
   if ((await db.$count(employees)) > 0) return false;
   const passwordHash = await argon2.hash(password, { type: argon2.argon2id });
   await db.transaction(async (tx) => {
     const today = clock.today();
-    const start = dhakaInstant(addDays(today, -60), '10:00');
+    const start = dhakaInstant(`${monthsBefore(today, 6)}-01`, '10:00');
     const staff = await addStaff(tx, passwordHash, start);
     await tx.insert(settings).values({ key: 'open_orders_cap', value: 15, updatedAt: start });
-    await addCustomersAndEnquiries(tx, staff, today);
+    await addCustomersAndEnquiries(tx, staff, today, start);
     await addLeave(tx, staff, today);
     await addAttendance(tx, staff, clock);
     await addRoster(tx, staff, today);
@@ -169,13 +260,13 @@ async function addStaff(tx: Tx, passwordHash: string, createdAt: Date): Promise<
   return ids as StaffIds;
 }
 
-async function addCustomersAndEnquiries(tx: Tx, staff: StaffIds, today: Day): Promise<void> {
+async function addCustomersAndEnquiries(tx: Tx, staff: StaffIds, today: Day, start: Date): Promise<void> {
   const createdAt = dhakaInstant(shiftWorkingDays(today, -12), '11:00');
   const customerIds: Record<string, string> = {};
   for (const [key, customer] of Object.entries(CUSTOMERS)) {
     const [row] = await tx
       .insert(customers)
-      .values({ ...customer, createdAt })
+      .values({ ...customer, createdAt: start })
       .returning({ id: customers.id });
     customerIds[key] = row.id;
   }
@@ -210,6 +301,7 @@ async function addCustomersAndEnquiries(tx: Tx, staff: StaffIds, today: Day): Pr
       createdAt: at,
     });
   }
+  await addClosedEnquiries(tx, staff, customerIds, today);
   await tx.insert(contacts).values({
     customerId: customerIds.udayan,
     kind: 'visit',
@@ -217,6 +309,35 @@ async function addCustomersAndEnquiries(tx: Tx, staff: StaffIds, today: Day): Pr
     byId: staff.nusrat,
     at: dhakaInstant(shiftWorkingDays(today, -3), '15:00'),
   });
+}
+
+/** Each older order came in on the 5th of its month and was closed on a working day soon after the 15th. */
+async function addClosedEnquiries(tx: Tx, staff: StaffIds, customerIds: Record<string, string>, today: Day) {
+  for (const { monthsAgo, customer, owner, taka, ...order } of CLOSED_BEFORE) {
+    const month = monthsBefore(today, monthsAgo);
+    const ownerId = staff[owner];
+    const at = dhakaInstant(`${month}-05`, '11:00');
+    const [enquiry] = await tx
+      .insert(enquiries)
+      .values({
+        ...order,
+        customerId: customerIds[customer],
+        estimatedValue: taka,
+        stage: order.lostReason ? 'lost' : 'won',
+        ownerId,
+        closedAt: dhakaInstant(shiftWorkingDays(`${month}-15`, 1), '16:00'),
+        createdBy: ownerId,
+        createdAt: at,
+      })
+      .returning({ id: enquiries.id });
+    const enquiryId = enquiry.id;
+    await tx
+      .insert(enquiryOwnerHistory)
+      .values({ enquiryId, toOwnerId: ownerId, reason: 'created', actorId: ownerId, at });
+    await tx
+      .insert(followUps)
+      .values({ enquiryId, ownerId, dueOn: shiftWorkingDays(`${month}-15`, 1), status: 'closed', createdAt: at });
+  }
 }
 
 /** Nusrat's leave waits for approval; Selina's was approved last month. Both stay inside one calendar year. */
