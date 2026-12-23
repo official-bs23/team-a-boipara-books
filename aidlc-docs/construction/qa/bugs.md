@@ -12,3 +12,9 @@ The severities are explained in `test-plan.md`. Every fixed bug names the test t
 | BUG-004 | Medium | A customer is not found when the phone is typed without the dash | Search for 01711000101 | Fixed in pull request 11 | `finds a customer by phone with or without dashes and the country code` |
 | BUG-005 | Low | Searching for 880 finds every phone with a zero | Search for 880 or +880 | Fixed with this document | `finds a customer by phone with or without dashes and the country code` |
 | BUG-006 | Low | The history of a lost enquiry does not say why it was lost | Move an enquiry to lost and open its history | Fixed in pull request 11 | `shows why an enquiry was lost in its history, without the note` |
+| BUG-007 | Medium | Refusing and cancelling the same leave at the same moment deadlocks | Send both at the same time on PostgreSQL | Fixed in pull request 15 | Repeated by script in exploratory session 1 |
+| BUG-008 | High | A salesperson who saves a book fair enquiry sees that it could not be found, although it was saved | As Tanvir, save an enquiry with source book fair | Fixed in pull request 20 | `a salesperson sees who received a book fair enquiry` |
+| BUG-009 | Medium | A page that a role may not open shows the Today page without a message | As Shirin, open `/enquiries` | Open | `hides CRM screens from staff` |
+| BUG-010 | Medium | The lost reason starts at Price, so a hurried click records a wrong reason and the report counts it | Choose the stage Lost on an enquiry | Open | To be added with the fix |
+| BUG-011 | Low | The page of a lost enquiry does not show why it was lost, although the API sends the reason and the note | Move an enquiry to lost and open it | Open | To be added with the fix |
+| BUG-012 | Low | A value that is too high and a follow-up on a Saturday are reported one after the other, not together | Save an enquiry with both mistakes | Open | To be added with the fix |

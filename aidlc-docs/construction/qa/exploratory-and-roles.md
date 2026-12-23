@@ -8,20 +8,20 @@ Sign in as each role and open each area from the menu and by its address. "Refus
 
 | ID | Area | Owner | Manager | Salesperson | Staff | Result |
 |---|---|---|---|---|---|---|
-| RT-01 | Employees and settings | Yes | Refused | Refused | Refused | Not run |
-| RT-02 | Customers | Yes | Yes | Yes | Refused | Not run |
-| RT-03 | A colleague's enquiry or follow-up, by its address | Yes | Yes | Not found | Refused | Not run |
-| RT-04 | Late list, unowned list, change of owner | Yes | Yes | Refused | Refused | Not run |
-| RT-05 | Monthly report | All rows | All rows | Own row | Refused | Not run |
-| RT-06 | Ask for leave | Refused | Yes | Yes | Yes | Not run |
-| RT-07 | A colleague's leave request, by its address | Yes | Yes | Not found | Not found | Not run |
-| RT-08 | Approve or refuse a cashier's leave | Yes | Yes | Refused | Refused | Not run |
-| RT-09 | Approve the manager's leave | Yes | Refused, it is their own | Refused | Refused | Not run |
-| RT-10 | Roster: view | All | All | Own | Own | Not run |
-| RT-11 | Roster: add and remove | Yes | Yes | Refused | Refused | Not run |
-| RT-12 | Missing check-outs | Yes | Yes | Refused | Refused | Not run |
-| RT-13 | A notice for someone else | Not found | Not found | Not found | Not found | Not run |
-| RT-14 | Any area without a sign-in | 401 | 401 | 401 | 401 | Not run |
+| RT-01 | Employees and settings | Yes | Refused | Refused | Refused | API pass, screen message missing (BUG-009) |
+| RT-02 | Customers | Yes | Yes | Yes | Refused | API pass, screen message missing (BUG-009) |
+| RT-03 | A colleague's enquiry or follow-up, by its address | Yes | Yes | Not found | Refused | API pass, screen message missing (BUG-009) |
+| RT-04 | Late list, unowned list, change of owner | Yes | Yes | Refused | Refused | API pass, screen message missing (BUG-009) |
+| RT-05 | Monthly report | All rows | All rows | Own row | Refused | API pass, screen not ready |
+| RT-06 | Ask for leave | Refused | Yes | Yes | Yes | API pass, screen message missing (BUG-009) |
+| RT-07 | A colleague's leave request, by its address | Yes | Yes | Not found | Not found | Pass |
+| RT-08 | Approve or refuse a cashier's leave | Yes | Yes | Refused | Refused | API pass, screen message missing (BUG-009) |
+| RT-09 | Approve the manager's leave | Yes | Refused, it is their own | Refused | Refused | Pass |
+| RT-10 | Roster: view | All | All | Own | Own | Pass |
+| RT-11 | Roster: add and remove | Yes | Yes | Refused | Refused | Pass |
+| RT-12 | Missing check-outs | Yes | Yes | Refused | Refused | Pass |
+| RT-13 | A notice for someone else | Not found | Not found | Not found | Not found | Pass |
+| RT-14 | Any area without a sign-in | 401 | 401 | 401 | 401 | Pass |
 
 ## Exploratory sessions
 
