@@ -2,8 +2,8 @@ import { FormEvent, useState } from 'react';
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { useMe } from '../../app/session';
 import { api, Page, query } from '../../lib/api';
-import { formatDateTime, formatTaka } from '../../lib/format';
-import { LABELS, LabelKey } from '../../lib/labels';
+import { formatDateTime, formatDay, formatTaka } from '../../lib/format';
+import { labelValue } from '../../lib/label-value';
 import { useLanguage } from '../../lib/language';
 import { useAction, useLoad } from '../../lib/use-load';
 import { Button } from '../../ui/button';
@@ -50,20 +50,15 @@ interface History {
   before?: unknown;
   after?: unknown;
 }
-function historyLabel(prefix: string, value: string, language: 'en' | 'bn'): string {
-  const key = `${prefix}.${value}` as LabelKey;
-  return key in LABELS ? LABELS[key][language] : value.replaceAll('_', ' ');
-}
 function historyStage(value: unknown, language: 'en' | 'bn'): string {
   const stage = (value as { stage?: string } | null)?.stage;
-  return stage ? historyLabel('stage', stage, language) : '—';
+  return stage ? labelValue('stage', stage, language) : '—';
 }
 const options = (values: string[]) => values.map((value) => ({ value, label: value.replaceAll('_', ' ') }));
 const stages = options(['new', 'quotation', 'won', 'lost']);
 const sources = options(['shop', 'phone', 'online', 'book_fair']);
-const empty = { value: '', label: 'Select one' };
-const personOptions = (people: Person[] | null) => [
-  empty,
+const personOptions = (people: Person[] | null, placeholder: string) => [
+  { value: '', label: placeholder },
   ...(people ?? []).map((p) => ({ value: p.id, label: p.name })),
 ];
 
@@ -78,6 +73,7 @@ async function allPages<T>(path: string): Promise<T[]> {
 }
 
 export function EnquiriesPage() {
+  const { language, t } = useLanguage();
   const me = useMe();
   const [filters, setFilters] = useState({ stage: '', source: '', customer_id: '', owner_id: '', page: 1 });
   const path = `/enquiries${query(filters)}`;
@@ -90,38 +86,47 @@ export function EnquiriesPage() {
   return (
     <>
       <div className="page-head">
-        <h1>Enquiries</h1>
+        <h1>{t('nav.enquiries')}</h1>
         <Link className="button button-main" to="/enquiries/new">
-          New enquiry
+          {t('crm.newEnquiry')}
         </Link>
       </div>
       <div className="filters">
         <Select
-          label="Stage"
+          label={t('crm.stage')}
           value={filters.stage}
-          options={[{ value: '', label: 'All' }, ...stages]}
+          options={[
+            { value: '', label: t('app.all') },
+            ...stages.map((s) => ({ ...s, label: labelValue('stage', s.value, language) })),
+          ]}
           onChange={(e) => change('stage', e.target.value)}
         />
         <Select
-          label="Source"
+          label={t('crm.source')}
           value={filters.source}
-          options={[{ value: '', label: 'All' }, ...sources]}
+          options={[
+            { value: '', label: t('app.all') },
+            ...sources.map((s) => ({ ...s, label: labelValue('value', s.value, language) })),
+          ]}
           onChange={(e) => change('source', e.target.value)}
         />
         <Select
-          label="Customer"
+          label={t('crm.customer')}
           value={filters.customer_id}
           options={[
-            { value: '', label: 'All' },
+            { value: '', label: t('app.all') },
             ...(customers.data ?? []).map((c) => ({ value: c.id, label: c.name })),
           ]}
           onChange={(e) => change('customer_id', e.target.value)}
         />
         {me.role !== 'salesperson' && (
           <Select
-            label="Owner"
+            label={t('crm.owner')}
             value={filters.owner_id}
-            options={[{ value: '', label: 'All' }, ...(people.data ?? []).map((p) => ({ value: p.id, label: p.name }))]}
+            options={[
+              { value: '', label: t('app.all') },
+              ...(people.data ?? []).map((p) => ({ value: p.id, label: p.name })),
+            ]}
             onChange={(e) => change('owner_id', e.target.value)}
           />
         )}
@@ -135,7 +140,7 @@ export function EnquiriesPage() {
               <Pager meta={meta} onPage={(page) => setFilters({ ...filters, page })} />
             </>
           ) : (
-            <EmptyState title="No enquiries found." />
+            <EmptyState title={t('crm.noEnquiriesFound')} />
           )
         }
       </Loaded>
@@ -144,24 +149,29 @@ export function EnquiriesPage() {
 }
 
 function EnquiryTable({ rows }: { rows: Enquiry[] }) {
+  const { language, t } = useLanguage();
   return (
     <Table
-      caption="Enquiries"
+      caption={t('nav.enquiries')}
       rows={rows}
       rowKey={(e) => e.id}
       columns={[
-        { header: 'Enquiry', cell: (e) => <Link to={`/enquiries/${e.id}`}>{e.title}</Link> },
-        { header: 'Customer', cell: (e) => e.customer_name },
-        { header: 'Stage', cell: (e) => e.stage },
-        { header: 'Value', cell: (e) => formatTaka(e.estimated_value) },
-        { header: 'Owner', cell: (e) => e.owner?.name ?? 'Waiting' },
-        { header: 'Next follow-up', cell: (e) => e.next_follow_up_on ?? '—' },
+        { header: t('crm.enquiry'), cell: (e) => <Link to={`/enquiries/${e.id}`}>{e.title}</Link> },
+        { header: t('crm.customer'), cell: (e) => e.customer_name },
+        { header: t('crm.stage'), cell: (e) => labelValue('stage', e.stage, language) },
+        { header: t('crm.value'), cell: (e) => formatTaka(e.estimated_value) },
+        { header: t('crm.owner'), cell: (e) => e.owner?.name ?? t('crm.waiting') },
+        {
+          header: t('crm.nextFollowUp'),
+          cell: (e) => (e.next_follow_up_on ? formatDay(e.next_follow_up_on, language) : '—'),
+        },
       ]}
     />
   );
 }
 
 export function NewEnquiryPage() {
+  const { language, t } = useLanguage();
   const me = useMe();
   const navigate = useNavigate();
   const [params] = useSearchParams();
@@ -197,20 +207,20 @@ export function NewEnquiryPage() {
   };
   return (
     <>
-      <h1>New enquiry</h1>
+      <h1>{t('crm.newEnquiry')}</h1>
       <ErrorNotice error={customers.error || people.error} />
       <form className="card stack narrow" onSubmit={submit}>
         <ErrorNotice error={error} />
         <Select
-          label="Customer"
+          label={t('crm.customer')}
           required
           value={form.customer_id}
           error={error?.forField('customer_id')}
-          options={personOptions(customers.data)}
+          options={personOptions(customers.data, t('hr.selectOne'))}
           onChange={(e) => change('customer_id', e.target.value)}
         />
         <Field
-          label="Title"
+          label={t('crm.title')}
           required
           maxLength={200}
           value={form.title}
@@ -218,7 +228,7 @@ export function NewEnquiryPage() {
           onChange={(e) => change('title', e.target.value)}
         />
         <Field
-          label="Estimated value (taka)"
+          label={t('crm.estimatedValue')}
           type="number"
           required
           min={0}
@@ -227,14 +237,14 @@ export function NewEnquiryPage() {
           onChange={(e) => change('estimated_value', e.target.value)}
         />
         <Select
-          label="Source"
-          options={sources}
+          label={t('crm.source')}
+          options={sources.map((s) => ({ ...s, label: labelValue('value', s.value, language) }))}
           value={form.source}
           onChange={(e) => change('source', e.target.value)}
         />
         {form.source !== 'book_fair' && (
           <Field
-            label="First follow-up date"
+            label={t('crm.firstDate')}
             type="date"
             required
             value={form.first_follow_up_on}
@@ -244,16 +254,16 @@ export function NewEnquiryPage() {
         )}
         {chooseOwner && (
           <Select
-            label="Salesperson"
+            label={t('crm.salesperson')}
             required
             value={form.owner_id}
             error={error?.forField('owner_id')}
-            options={personOptions(people.data)}
+            options={personOptions(people.data, t('hr.selectOne'))}
             onChange={(e) => change('owner_id', e.target.value)}
           />
         )}
         <Button look="main" type="submit" disabled={busy || !customers.data || (chooseOwner && !people.data)}>
-          Save enquiry
+          {t('crm.saveEnquiry')}
         </Button>
       </form>
     </>
@@ -271,16 +281,20 @@ function LostFields({
   setReason(value: string): void;
   setNote(value: string): void;
 }) {
+  const { language, t } = useLanguage();
   return (
     <>
       <Select
-        label="Lost reason"
+        label={t('crm.lostReason')}
         value={reason}
-        options={options(['price', 'bought_elsewhere', 'no_response', 'not_available', 'other'])}
+        options={options(['price', 'bought_elsewhere', 'no_response', 'not_available', 'other']).map((o) => ({
+          ...o,
+          label: labelValue('value', o.value, language),
+        }))}
         onChange={(event) => setReason(event.target.value)}
       />
       {reason === 'other' && (
-        <Field label="Lost note" required value={note} onChange={(event) => setNote(event.target.value)} />
+        <Field label={t('crm.lostNote')} required value={note} onChange={(event) => setNote(event.target.value)} />
       )}
     </>
   );
@@ -357,15 +371,16 @@ export function EnquiryDetailPage() {
           <>
             <h1>{e.title}</h1>
             <p>
-              <Link to={`/customers/${e.customer_id}`}>{e.customer_name}</Link> · {e.stage} ·{' '}
-              {formatTaka(e.estimated_value)} · {e.owner?.name ?? 'Waiting for an owner'}
+              <Link to={`/customers/${e.customer_id}`}>{e.customer_name}</Link> ·{' '}
+              {labelValue('stage', e.stage, language)} · {formatTaka(e.estimated_value)} ·{' '}
+              {e.owner?.name ?? t('crm.waitingOwner')}
             </p>
             <ErrorNotice error={error} />
             {open && (
               <form className="card stack narrow" onSubmit={changeStage}>
-                <h2>Change stage</h2>
+                <h2>{t('crm.changeStage')}</h2>
                 <Select
-                  label="New stage"
+                  label={t('crm.newStage')}
                   required
                   value={target}
                   options={[
@@ -374,13 +389,13 @@ export function EnquiryDetailPage() {
                       .filter(
                         (s) => s.value === 'lost' || (e.stage === 'new' ? s.value === 'quotation' : s.value === 'won'),
                       )
-                      .map((s) => ({ ...s, label: historyLabel('stage', s.value, language) })),
+                      .map((s) => ({ ...s, label: labelValue('stage', s.value, language) })),
                   ]}
                   onChange={(event) => setStage(event.target.value)}
                 />
                 {target === 'quotation' && (
                   <Field
-                    label="Estimated value (optional)"
+                    label={t('crm.optionalValue')}
                     type="number"
                     min={0}
                     value={value}
@@ -392,13 +407,14 @@ export function EnquiryDetailPage() {
                   <LostFields reason={reason} note={note} setReason={setReason} setNote={setNote} />
                 )}
                 <Button type="submit" disabled={busy || !stage}>
-                  Update stage
+                  {t('crm.updateStage')}
                 </Button>
               </form>
             )}
             {confirmStage && (
               <Dialog title={t('stage.confirm')} onClose={() => setConfirmStage(false)}>
                 <p>{t('stage.finalWarning')}</p>
+                <ErrorNotice error={error} />
                 <Button onClick={saveStage} disabled={busy} look="danger">
                   {t('app.confirm')}
                 </Button>{' '}
@@ -407,17 +423,17 @@ export function EnquiryDetailPage() {
             )}
             {open && me.role !== 'salesperson' && (
               <form className="card stack narrow" onSubmit={changeOwner}>
-                <h2>Change owner</h2>
+                <h2>{t('crm.changeOwner')}</h2>
                 <ErrorNotice error={people.error} />
                 <Select
-                  label="New owner"
+                  label={t('crm.newOwner')}
                   required
                   value={owner}
-                  options={personOptions(people.data)}
+                  options={personOptions(people.data, t('hr.selectOne'))}
                   onChange={(event) => setOwner(event.target.value)}
                 />
                 <Button type="submit" disabled={busy || !people.data}>
-                  Change owner
+                  {t('crm.changeOwner')}
                 </Button>
               </form>
             )}
@@ -426,10 +442,10 @@ export function EnquiryDetailPage() {
                 {() =>
                   pending ? (
                     <form className="card stack narrow" onSubmit={(event) => complete(event, pending.id)}>
-                      <h2>Complete follow-up</h2>
-                      <p>Due {pending.due_on}</p>
+                      <h2>{t('crm.completeFollowup')}</h2>
+                      <p>{t('crm.due', { date: formatDay(pending.due_on, language) })}</p>
                       <Field
-                        label="Outcome"
+                        label={t('crm.outcome')}
                         required
                         maxLength={1000}
                         value={outcome}
@@ -437,7 +453,7 @@ export function EnquiryDetailPage() {
                         onChange={(event) => setOutcome(event.target.value)}
                       />
                       <Field
-                        label="Next follow-up date"
+                        label={t('crm.nextDate')}
                         type="date"
                         required
                         value={next}
@@ -445,32 +461,42 @@ export function EnquiryDetailPage() {
                         onChange={(event) => setNext(event.target.value)}
                       />
                       <Button type="submit" disabled={busy}>
-                        Complete follow-up
+                        {t('crm.completeFollowup')}
                       </Button>
                     </form>
                   ) : (
-                    <p>No pending follow-up available.</p>
+                    <p>{t('crm.noFollowup')}</p>
                   )
                 }
               </Loaded>
             )}
-            <h2>History</h2>
+            <h2>{t('crm.history')}</h2>
             <Loaded from={history}>
               {({ data }) =>
                 data.length ? (
                   <ul>
                     {data.map((item, index) => (
                       <li key={`${item.at}-${index}`}>
-                        {formatDateTime(item.at)} —{' '}
-                        {item.kind === 'owner_changed'
-                          ? `Owner: ${item.from_owner?.name ?? 'None'} → ${item.to_owner?.name ?? 'None'} (${historyLabel('reason', item.reason ?? '', language)})`
-                          : `Stage changed: ${historyStage(item.before, language)} to ${historyStage(item.after, language)}`}{' '}
-                        by {item.actor?.name ?? 'System'}
+                        {formatDateTime(item.at, language)} —{' '}
+                        {t('crm.historyBy', {
+                          change:
+                            item.kind === 'owner_changed'
+                              ? t('crm.ownerHistory', {
+                                  from: item.from_owner?.name ?? t('crm.none'),
+                                  to: item.to_owner?.name ?? t('crm.none'),
+                                  reason: labelValue('reason', item.reason ?? '', language),
+                                })
+                              : t('crm.stageHistory', {
+                                  from: historyStage(item.before, language),
+                                  to: historyStage(item.after, language),
+                                }),
+                          actor: item.actor?.name ?? t('crm.system'),
+                        })}
                       </li>
                     ))}
                   </ul>
                 ) : (
-                  <EmptyState title="No history yet." />
+                  <EmptyState title={t('crm.noHistory')} />
                 )
               }
             </Loaded>
@@ -488,60 +514,102 @@ interface Unowned {
   stage: string;
   next_follow_up_on: string | null;
 }
+function GiveTo({ order, people, onDone }: { order: Unowned; people: Person[]; onDone(): void }) {
+  const { t } = useLanguage();
+  const [owner, setOwner] = useState('');
+  const { error, busy, run } = useAction();
+  const submit = (event: FormEvent) => {
+    event.preventDefault();
+    void run(async () => {
+      await api.patch(`/enquiries/${order.id}/owner`, { owner_id: owner });
+      setOwner('');
+      onDone();
+    });
+  };
+  return (
+    <form onSubmit={submit} className="stack">
+      <ErrorNotice error={error} />
+      <Select
+        label={t('crm.giveOrderTo', { title: order.title })}
+        required
+        value={owner}
+        options={personOptions(people, t('hr.selectOne'))}
+        onChange={(event) => setOwner(event.target.value)}
+      />
+      <Button type="submit" disabled={busy || !owner}>
+        {t('crm.giveTo')}
+      </Button>
+    </form>
+  );
+}
 export function LatePage() {
+  const { language, t } = useLanguage();
   const [latePage, setLatePage] = useState(1);
   const [unownedPage, setUnownedPage] = useState(1);
   const late = useLoad(`late-${latePage}`, () => api.get<Page<FollowUp>>(`/follow-ups/late?page=${latePage}`));
   const unowned = useLoad(`unowned-${unownedPage}`, () =>
     api.get<Page<Unowned>>(`/enquiries/unowned?page=${unownedPage}`),
   );
+  const people = useLoad('late-owners', () => allPages<Person>('/employees?role=salesperson&active=true'));
   return (
     <>
-      <h1>Late and unowned</h1>
-      <h2>Late follow-ups</h2>
+      <h1>{t('nav.late')}</h1>
+      <h2>{t('crm.lateFollowups')}</h2>
       <Loaded from={late}>
         {({ data, meta }) =>
           data.length ? (
             <>
               <Table
-                caption="Late follow-ups"
+                caption={t('crm.lateFollowups')}
                 rows={data}
                 rowKey={(f) => f.id}
                 columns={[
-                  { header: 'Enquiry', cell: (f) => <Link to={`/enquiries/${f.enquiry_id}`}>{f.enquiry_title}</Link> },
-                  { header: 'Customer', cell: (f) => f.customer_name },
-                  { header: 'Owner', cell: (f) => f.owner?.name ?? 'Waiting' },
-                  { header: 'Due', cell: (f) => f.due_on },
-                  { header: 'Working days late', cell: (f) => f.working_days_late },
+                  {
+                    header: t('crm.enquiry'),
+                    cell: (f) => <Link to={`/enquiries/${f.enquiry_id}`}>{f.enquiry_title}</Link>,
+                  },
+                  { header: t('crm.customer'), cell: (f) => f.customer_name },
+                  { header: t('crm.owner'), cell: (f) => f.owner?.name ?? t('crm.waiting') },
+                  { header: t('crm.dueHeader'), cell: (f) => formatDay(f.due_on, language) },
+                  { header: t('crm.daysLate'), cell: (f) => f.working_days_late },
                 ]}
               />
               <Pager meta={meta} onPage={setLatePage} />
             </>
           ) : (
-            <EmptyState title="No late follow-ups." />
+            <EmptyState title={t('crm.noLate')} />
           )
         }
       </Loaded>
-      <h2>Waiting for an owner</h2>
+      <h2>{t('crm.waitingOwner')}</h2>
+      <ErrorNotice error={people.error} />
       <Loaded from={unowned}>
         {({ data, meta }) =>
           data.length ? (
             <>
               <Table
-                caption="Unowned enquiries"
+                caption={t('crm.waitingOwner')}
                 rows={data}
                 rowKey={(e) => e.id}
                 columns={[
-                  { header: 'Enquiry', cell: (e) => <Link to={`/enquiries/${e.id}`}>{e.title}</Link> },
-                  { header: 'Customer', cell: (e) => e.customer.name },
-                  { header: 'Stage', cell: (e) => e.stage },
-                  { header: 'Next follow-up', cell: (e) => e.next_follow_up_on ?? '—' },
+                  { header: t('crm.enquiry'), cell: (e) => <Link to={`/enquiries/${e.id}`}>{e.title}</Link> },
+                  { header: t('crm.customer'), cell: (e) => e.customer.name },
+                  { header: t('crm.stage'), cell: (e) => labelValue('stage', e.stage, language) },
+                  {
+                    header: t('crm.nextFollowUp'),
+                    cell: (e) => (e.next_follow_up_on ? formatDay(e.next_follow_up_on, language) : '—'),
+                  },
+                  {
+                    header: t('crm.giveTo'),
+                    kind: 'actions',
+                    cell: (e) => <GiveTo order={e} people={people.data ?? []} onDone={unowned.reload} />,
+                  },
                 ]}
               />
               <Pager meta={meta} onPage={setUnownedPage} />
             </>
           ) : (
-            <EmptyState title="No enquiries are waiting for an owner." />
+            <EmptyState title={t('crm.noUnowned')} />
           )
         }
       </Loaded>
