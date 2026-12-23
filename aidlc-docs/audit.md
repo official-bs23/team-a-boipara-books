@@ -431,6 +431,22 @@ Md. Mostafizur Rahman After approved, please merge with "Create a merge commit",
 
 ---
 
+### Approved Leave, the Stall and a Lock Fix, Plan Steps 8 and 9
+**Timestamp**: 2026-12-23T05:15:45Z
+**User Input**: "Reviewed and approved. One small point for your next PR, not blocking: refuse should lock the employee before the leave request, like cancel does (AD-4). When both run at the same moment on PostgreSQL they deadlock, and only the retry saves it. eita pr 13 merge korar somoy dise" and "Reviewed and approved. The criteria of E1 and E2 are covered, and simultaneous check-ins and check-outs are correct on PostgreSQL. Please continue with steps 8 and 9."
+**AI Response**: "On feat/hr-stall, on top of feat/hr-attendance: refusing leave now locks the employee before the request, with the same helper as cancel. Step 8 needed no new rule, only tests that pending, refused and cancelled leave never makes a person absent. Step 9: StallService.pickOwner gives a book fair enquiry to a salesperson on a stall shift now, checked in, eligible and below the cap; otherwise it waits. The work was left uncommitted for the member to look at first."
+**Context**: CONSTRUCTION - hr unit, Code Generation, stories D4 (AC-D4.1 to AC-D4.3) and F5 (AC-F5.1 to AC-F5.6); the two reviews were written by the reviewer and passed on by the member.
+
+---
+
+### Approved Leave, the Stall and a Lock Fix, Approved for Commit
+**Timestamp**: 2026-12-23T05:25:57Z
+**User Input**: "commit ,push then pr khulo"
+**AI Response**: "After a dry run that the member asked to see first, committed the work in small commits on feat/hr-stall, pushed the branch and prepared the pull request into main."
+**Context**: CONSTRUCTION - hr unit, Code Generation, plan steps 8 and 9.
+
+---
+
 ## All units
 
 ### Requirements Gaps, Full Check

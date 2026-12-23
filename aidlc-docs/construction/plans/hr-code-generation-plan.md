@@ -20,8 +20,8 @@ This plan is the single source of truth for generating the hr unit (Mostafiz). A
 - [x] Step 5: Approve and refuse: approver check, balance check again, removed shifts, call to `onLeaveApproved`, notice, history (D2)
 - [x] Step 6: Cancel before and during the leave, by the requester or an approver, with a notice to the other side (D3)
 - [x] Step 7: Attendance: check in with the call to `onCheckIn`, check out, list by date, missing check-outs; weekends and days without a shift are accepted (E1, E2)
-- [ ] Step 8: Only approved leave counts, across attendance and roster; the case with orders is tested with core (D4)
-- [ ] Step 9: `stall.rules.ts` and `StallService.pickOwner`: shift covers now, checked in, eligible, below the cap (F5)
+- [x] Step 8: Only approved leave counts, across attendance and roster; the case with orders is tested with core (D4)
+- [x] Step 9: `stall.rules.ts` and `StallService.pickOwner`: shift covers now, checked in, eligible, below the cap (F5)
 - [ ] Step 10: OpenAPI examples for every operation; export; Redocly clean
 - [ ] Step 11: `make lint` and `make test`; code summary in `aidlc-docs/construction/hr/code/code-summary.md`; pull request
 - [ ] Step 12: Postman collection and local, staging and production environments in `docs/api/postman/`, without secrets; `aidlc-docs/operations/deployment-plan.md`
