@@ -39,6 +39,6 @@ This plan is the single source of truth for generating the core unit (Sazzad). A
 
 ## Part 3: hand-in
 
-- [ ] Step 20: README (150+ words: setup, usage, test, seeded users, where the API docs and Postman files are) and SUBMISSION.md
-- [ ] Step 21: Code summary in `aidlc-docs/construction/core/code/code-summary.md`; build and test documents; slides PDF in `presentation/`
+- [x] Step 20: README (150+ words: setup, usage, test, seeded users, where the API docs and Postman files are) and SUBMISSION.md
+- [x] Step 21: Code summary in `aidlc-docs/construction/core/code/code-summary.md`; build and test documents; slides PDF in `presentation/`
 - [ ] Step 22: Final check on a fresh clone and with `docker compose up`; both demo stories by hand
