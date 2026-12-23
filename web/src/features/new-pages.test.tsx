@@ -6,7 +6,7 @@ import { pageOf, renderApp } from '../test/render-app';
 const numbers = { won_count: 2, won_value: 150000, lost_count: 1, lost_by_reason: { price: 1 }, open_count: 3 };
 
 describe('report, leave letter and notices', () => {
-  it('shows report rows, reasons and team totals', async () => {
+  it('prints the monthly report with Bangla names', async () => {
     renderApp('/reports', 'owner', {
       'GET /reports/enquiries': {
         month: '2026-12',
@@ -16,13 +16,14 @@ describe('report, leave letter and notices', () => {
       },
     });
     expect(await screen.findByText('নুসরাত জাহান')).toBeVisible();
+    expect(screen.getByText('December 2026')).toBeVisible();
     expect(screen.getAllByText('৳ 1,50,000').length).toBeGreaterThan(0);
     expect(screen.getByText('Team total')).toBeVisible();
     expect(screen.getByText('Unowned')).toBeVisible();
     expect(screen.getAllByText('Price: 1').length).toBeGreaterThan(0);
   });
 
-  it('shows a letter only for approved leave', async () => {
+  it('prints a leave letter with a Bangla name', async () => {
     renderApp('/leave/l/letter', 'salesperson', {
       'GET /leave-requests/l': {
         employee: { name: 'নুসরাত জাহান' },
@@ -33,7 +34,11 @@ describe('report, leave letter and notices', () => {
       },
     });
     expect(await screen.findByText(/নুসরাত জাহান/)).toBeVisible();
-    expect(screen.getByRole('button', { name: 'Print' })).toBeVisible();
+    expect(screen.getByText('Boipara Books', { selector: 'strong' })).toBeVisible();
+    expect(screen.getByText(/Authorised signature/)).toBeVisible();
+    await userEvent.click(screen.getByRole('button', { name: 'বাংলা' }));
+    expect(screen.getByText(/২ কর্মদিবস/)).toBeVisible();
+    expect(screen.getByRole('button', { name: 'প্রিন্ট করুন' })).toBeVisible();
   });
 
   it('does not print pending leave', async () => {
@@ -104,5 +109,42 @@ describe('report, leave letter and notices', () => {
     });
     expect(await screen.findByText(/10:00–14:00/)).toBeVisible();
     expect(await screen.findByRole('link', { name: /19/ })).toBeVisible();
+  });
+
+  it('shows the saved check-in time after loading Today', async () => {
+    renderApp('/', 'salesperson', {
+      'GET /attendance': pageOf([
+        { employee: { id: 'id-salesperson', name: 'Rahim' }, check_in_at: '2026-12-22T03:15:00Z', check_out_at: null },
+      ]),
+      'GET /follow-ups': pageOf([]),
+      'GET /notifications': pageOf([]),
+    });
+    expect(await screen.findByText('Checked in at 09:15')).toBeVisible();
+    expect(screen.queryByRole('button', { name: 'Check in' })).not.toBeInTheDocument();
+  });
+
+  it('finds the signed-in manager on a later attendance page', async () => {
+    renderApp('/', 'manager', {
+      'GET /attendance': ({ path }: { path: string }) =>
+        path.includes('page=2')
+          ? pageOf(
+              [
+                {
+                  employee: { id: 'id-manager', name: 'Kamal' },
+                  check_in_at: '2026-12-22T03:15:00Z',
+                  check_out_at: null,
+                },
+              ],
+              2,
+              2,
+            )
+          : pageOf(
+              [{ employee: { id: 'other', name: 'Rahim' }, check_in_at: '2026-12-22T03:00:00Z', check_out_at: null }],
+              1,
+              2,
+            ),
+    });
+    expect(await screen.findByText('Checked in at 09:15')).toBeVisible();
+    expect(screen.queryByRole('button', { name: 'Check in' })).not.toBeInTheDocument();
   });
 });
