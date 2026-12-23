@@ -6,7 +6,7 @@ BMAD agent: Dev
 
 A result is Pass, Fail with the bug number, or Not run.
 
-Round 1 was on 23 December 2026 with the pages that were ready: everything except the Today page, the notice bell, the monthly report and the leave letter. The steps were played by script in Chromium on the demo data. Notices were read through the API, because the bell was not on the screen yet. The cases that need the missing pages, or every page, are still Not run.
+The cases were run on 23 December 2026 in two rounds, by script in Chromium on the demo data. Round 1 covered the pages that were ready. Round 2 covered the Today page, the notice bell, the monthly report, the leave letter, and the cases that need every page. In round 1 the notices were read through the API, because the bell came later. A failed case is run again after its fix.
 
 ## Part 1: Sign-in and employees
 
@@ -51,14 +51,14 @@ Fresh demo data, because the report counts what is there.
 
 | ID | Role | Steps | Expected | Covers | Result |
 |---|---|---|---|---|---|
-| TC-301 | Manager | Open the monthly report for this month. | Rahim: won 1, ৳ 54,000. Tanvir: won 1, ৳ 9,800. Nusrat: lost 1 for price. All rows add up to the team. | AC-B3.1, AC-B3.5 | Not run |
+| TC-301 | Manager | Open the monthly report for this month. | Rahim: won 1, ৳ 54,000. Tanvir: won 1, ৳ 9,800. Nusrat: lost 1 for price. All rows add up to the team. | AC-B3.1, AC-B3.5 | Pass |
 | TC-302 | Salesperson | Complete a follow-up with an outcome and the next date on Sunday. | It is done, and one new follow-up is due on Sunday. | AC-B1.1 | Pass |
 | TC-303 | Salesperson | Complete a follow-up without a next date, then with a Saturday. | Both are refused beside the date. | AC-B1.2, AC-B1.3 | Pass |
 | TC-304 | Manager | Open the late list. | "Library shelf refill" shows as 3 working days late with Rahim as owner. Friday and Saturday are not counted. | AC-B2.1, AC-B2.2 | Pass |
-| TC-305 | Salesperson | Open the follow-ups due today in two windows. Complete the same one in both. | The second window says it is already closed. Overdue ones come before those due today. | AC-B1.4, AC-B1.5 | Not run |
-| TC-306 | Salesperson | Open the monthly report as Tanvir. | Only his own row shows. | AC-B3.3 | Not run |
-| TC-307 | Manager | Open the report of the last month, then try to choose the next month. | The last month opens. The next month cannot be chosen or is refused. | AC-B3.2, AC-B3.7 | Not run |
-| TC-308 | Manager | Open the print view of the report. | The month, the names and the amounts with ৳ are readable, and Bangla letters are joined correctly. | AC-B3.6 | Not run |
+| TC-305 | Salesperson | Open the follow-ups due today in two windows. Complete the same one in both. | The second window says it is already closed. Overdue ones come before those due today. | AC-B1.4, AC-B1.5 | Pass |
+| TC-306 | Salesperson | Open the monthly report as Tanvir. | Only his own row shows. | AC-B3.3 | Pass |
+| TC-307 | Manager | Open the report of the last month, then try to choose the next month. | The last month opens. The next month cannot be chosen or is refused. | AC-B3.2, AC-B3.7 | Pass |
+| TC-308 | Manager | Open the print view of the report. | The month, the names and the amounts with ৳ are readable, and Bangla letters are joined correctly. | AC-B3.6 | Pass |
 
 ## Part 4: Leave
 
@@ -74,7 +74,7 @@ Fresh demo data.
 | TC-406 | Manager | Give Shirin a shift from 16:00 to 20:00 next Sunday. As Shirin, ask for leave on that day. Approve it. | The answer shows the removed shift, Shirin gets a notice, and her balance drops by the days. | AC-D2.1, AC-D2.5 | Pass |
 | TC-407 | Manager | Ask for leave as the manager and try to approve it. Then approve it as the owner. | The manager cannot approve it. The owner can. | AC-D2.3 | Pass |
 | TC-408 | Owner | Approve a request of a cashier. Look for a way to request leave as the owner. | The approval works. The owner has no leave request form. | AC-D1.12, AC-D2.10 | Pass |
-| TC-409 | Salesperson | Open the leave letter of Shirin, whose name is in Bangla, after TC-406. Open the letter of a pending request. | The letter shows the name, dates and days in Bangla letters that join correctly. The pending one shows only a message. | AC-D5.1, AC-D5.2 | Not run |
+| TC-409 | Salesperson | Open the leave letter of Shirin, whose name is in Bangla, after TC-406. Open the letter of a pending request. | The letter shows the name, dates and days in Bangla letters that join correctly. The pending one shows only a message. | AC-D5.1, AC-D5.2 | Pass |
 | TC-410 | Salesperson | Cancel approved leave that has not started. Then cancel a pending request. | Both are cancelled, the days return, and the person on the other side gets a notice. | AC-D3.1, AC-D3.5, AC-D3.9 | Pass |
 | TC-411 | Manager | Approve leave of a cashier for today only, then cancel it as the manager. | It is cancelled, the days return, and the requester gets a notice. | AC-D3.4, AC-D3.6, AC-D3.10 | Pass |
 | TC-412 | Owner | Cancel the approved leave of TC-406 and open the roster. | It is cancelled. The removed shift does not come back, and the manager can add it again. | AC-D3.7, AC-D3.8 | Pass |
@@ -113,7 +113,7 @@ Fresh demo data before TC-601, TC-604, TC-607, TC-609 and TC-611. These cases ma
 | TC-610 | Salesperson | As Rahim, who holds 2 orders at a cap of 2, record a new enquiry. | It is saved with him as owner, because the cap limits only automatic moves. | AC-A3.10 | Pass |
 | TC-611 | Salesperson | As Tanvir, record an enquiry with source book fair while Rahim is on the stall shift and checked in. | Rahim owns it, with a notice and a follow-up due the next working day. | AC-F5.1 | Pass |
 | TC-612 | Manager | Check out Rahim. Record another enquiry with source book fair. | It waits without an owner, and the owner gets a notice. | AC-F5.3 | Pass |
-| TC-613 | Manager | Move that waiting enquiry to lost with a reason. Open the monthly report. | It is closed and counts in the Unowned row. | AC-A4.7 | Not run |
+| TC-613 | Manager | Move that waiting enquiry to lost with a reason. Open the monthly report. | It is closed and counts in the Unowned row. | AC-A4.7 | Pass |
 
 ## Part 7: Screens for everyone
 
@@ -121,11 +121,11 @@ Any demo data.
 
 | ID | Role | Steps | Expected | Covers | Result |
 |---|---|---|---|---|---|
-| TC-701 | Everyone | Switch the labels to Bangla and reload. | The main labels show in Bangla and stay after the reload. | AC-G4.1 | Not run |
-| TC-702 | Salesperson | Open every screen on a phone 360 px wide. | Nothing scrolls sideways, and lists show as cards. | AC-G4.2 | Not run |
+| TC-701 | Everyone | Switch the labels to Bangla and reload. | The main labels show in Bangla and stay after the reload. | AC-G4.1 | Pass |
+| TC-702 | Salesperson | Open every screen on a phone 360 px wide. | Nothing scrolls sideways, and lists show as cards. | AC-G4.2 | Pass |
 | TC-703 | Salesperson | Sign in and complete a follow-up with the keyboard only. | Every control is reached with Tab and shows a clear focus ring. Esc closes dialogs. | AC-G4.3 | Pass |
 | TC-704 | Staff | As Shirin, open the address of the enquiry list directly. | A message says this is not allowed, and the menu has no customer or enquiry links. | AC-G4.4 | Fail, BUG-009 |
-| TC-705 | Salesperson | As Rahim, after an order moved to him, open the bell and mark a notice read. | The number on the bell drops by one. | AC-G3.1 | Not run |
+| TC-705 | Salesperson | As Rahim, after an order moved to him, open the bell and mark a notice read. | The number on the bell drops by one. | AC-G3.1 | Pass |
 | TC-706 | Salesperson | Send a form with two mistakes. | Both messages show, each beside its field, and the typed values stay. | AC-G1.1 | Pass |
 
 ## Checked by automated tests only
