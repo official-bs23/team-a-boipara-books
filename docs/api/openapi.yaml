@@ -1,5 +1,202 @@
 openapi: 3.0.0
 paths:
+  /api/v1/notifications:
+    get:
+      description: "What `payload` holds depends on `kind`: the ids to link to and enough text for one line."
+      operationId: NotificationsController_list
+      parameters:
+        - name: page
+          required: false
+          in: query
+          schema:
+            minimum: 1
+            default: 1
+            example: 1
+            type: number
+        - name: page_size
+          required: false
+          in: query
+          schema:
+            minimum: 1
+            maximum: 100
+            default: 20
+            example: 20
+            type: number
+        - name: sort
+          required: false
+          in: query
+          description: Field to sort by; put - in front for descending.
+          schema:
+            example: -name
+            type: string
+      responses:
+        "200":
+          description: Success
+          content:
+            application/json:
+              example:
+                data:
+                  - id: 0194f000-0000-7000-8000-000000000080
+                    kind: order_moved
+                    payload:
+                      enquiry_id: 0194f000-0000-7000-8000-000000000020
+                      title: 300 class-six textbooks
+                      reason: leave_approved
+                    read_at: null
+                    created_at: 2026-12-22T11:00:00.000+06:00
+                meta:
+                  page: 1
+                  page_size: 20
+                  total: 1
+                  total_pages: 1
+        "401":
+          description: UNAUTHENTICATED
+          content:
+            application/problem+json:
+              examples:
+                UNAUTHENTICATED:
+                  value:
+                    type: https://boipara.example/problems/unauthenticated
+                    title: Unauthorized
+                    status: 401
+                    code: UNAUTHENTICATED
+                    message: Please sign in again.
+                    errors: []
+                    request_id: 0194f000-0000-7000-8000-000000000999
+        "403":
+          description: FORBIDDEN
+          content:
+            application/problem+json:
+              examples:
+                FORBIDDEN:
+                  value:
+                    type: https://boipara.example/problems/forbidden
+                    title: Forbidden
+                    status: 403
+                    code: FORBIDDEN
+                    message: You are not allowed to do this.
+                    errors: []
+                    request_id: 0194f000-0000-7000-8000-000000000999
+        "422":
+          description: VALIDATION_FAILED
+          content:
+            application/problem+json:
+              examples:
+                VALIDATION_FAILED:
+                  value:
+                    type: https://boipara.example/problems/validation-failed
+                    title: Unprocessable content
+                    status: 422
+                    code: VALIDATION_FAILED
+                    message: Some fields need fixing.
+                    errors:
+                      - field: page_size
+                        code: OUT_OF_RANGE
+                        message: This value is out of range.
+                    request_id: 0194f000-0000-7000-8000-000000000999
+      summary: List my notices, newest first
+      tags:
+        - Notifications
+  /api/v1/notifications/unread-count:
+    get:
+      operationId: NotificationsController_unreadCount
+      parameters: []
+      responses:
+        "200":
+          description: Success
+          content:
+            application/json:
+              example:
+                unread_count: 2
+        "401":
+          description: UNAUTHENTICATED
+          content:
+            application/problem+json:
+              examples:
+                UNAUTHENTICATED:
+                  value:
+                    type: https://boipara.example/problems/unauthenticated
+                    title: Unauthorized
+                    status: 401
+                    code: UNAUTHENTICATED
+                    message: Please sign in again.
+                    errors: []
+                    request_id: 0194f000-0000-7000-8000-000000000999
+        "403":
+          description: FORBIDDEN
+          content:
+            application/problem+json:
+              examples:
+                FORBIDDEN:
+                  value:
+                    type: https://boipara.example/problems/forbidden
+                    title: Forbidden
+                    status: 403
+                    code: FORBIDDEN
+                    message: You are not allowed to do this.
+                    errors: []
+                    request_id: 0194f000-0000-7000-8000-000000000999
+      summary: Count my unread notices
+      tags:
+        - Notifications
+  /api/v1/notifications/{id}/read:
+    post:
+      description: Marking it again changes nothing. A notice for someone else answers 404.
+      operationId: NotificationsController_markRead
+      parameters:
+        - name: id
+          required: true
+          in: path
+          schema:
+            type: string
+      responses:
+        "204":
+          description: Read
+        "401":
+          description: UNAUTHENTICATED
+          content:
+            application/problem+json:
+              examples:
+                UNAUTHENTICATED:
+                  value:
+                    type: https://boipara.example/problems/unauthenticated
+                    title: Unauthorized
+                    status: 401
+                    code: UNAUTHENTICATED
+                    message: Please sign in again.
+                    errors: []
+                    request_id: 0194f000-0000-7000-8000-000000000999
+        "403":
+          description: FORBIDDEN
+          content:
+            application/problem+json:
+              examples:
+                FORBIDDEN:
+                  value:
+                    type: https://boipara.example/problems/forbidden
+                    title: Forbidden
+                    status: 403
+                    code: FORBIDDEN
+                    message: You are not allowed to do this.
+                    errors: []
+                    request_id: 0194f000-0000-7000-8000-000000000999
+        "404":
+          description: NOT_FOUND
+          content:
+            application/problem+json:
+              examples:
+                NOT_FOUND:
+                  value:
+                    type: https://boipara.example/problems/not-found
+                    title: Not found
+                    status: 404
+                    code: NOT_FOUND
+                    message: We could not find that.
+                    errors: []
+                    request_id: 0194f000-0000-7000-8000-000000000999
+      summary: Mark one of my notices as read
+      tags:
+        - Notifications
   /api/v1/auth/login:
     post:
       description: Also sets the refresh token in an httpOnly cookie that only the /api/v1/auth endpoints receive.
@@ -2154,6 +2351,99 @@ paths:
       summary: Complete a pending follow-up and create the next one in the same transaction
       tags:
         - Follow-ups
+  /api/v1/reports/enquiries:
+    get:
+      description: Won and lost enquiries closed in the month, and those open at its end, or now for this month. The rows and `unowned` add up to `team`. A salesperson gets only their own row; `unowned` and `team` are then null.
+      operationId: ReportsController_enquiries
+      parameters:
+        - name: month
+          required: false
+          in: query
+          description: A calendar month in Dhaka, not after this one. Left out, it is this month.
+          schema:
+            pattern: ^\d{4}-(0[1-9]|1[0-2])$
+            example: 2026-12
+            type: string
+      responses:
+        "200":
+          description: Success
+          content:
+            application/json:
+              example:
+                month: 2026-12
+                currency: BDT
+                rows:
+                  - employee:
+                      id: 0194f000-0000-7000-8000-000000000003
+                      name: Rahim Mia
+                      role: salesperson
+                    won_count: 2
+                    won_value: 150000
+                    lost_count: 1
+                    lost_by_reason:
+                      price: 1
+                    open_count: 3
+                unowned:
+                  won_count: 0
+                  won_value: 0
+                  lost_count: 0
+                  lost_by_reason: {}
+                  open_count: 1
+                team:
+                  won_count: 2
+                  won_value: 150000
+                  lost_count: 1
+                  lost_by_reason:
+                    price: 1
+                  open_count: 4
+        "401":
+          description: UNAUTHENTICATED
+          content:
+            application/problem+json:
+              examples:
+                UNAUTHENTICATED:
+                  value:
+                    type: https://boipara.example/problems/unauthenticated
+                    title: Unauthorized
+                    status: 401
+                    code: UNAUTHENTICATED
+                    message: Please sign in again.
+                    errors: []
+                    request_id: 0194f000-0000-7000-8000-000000000999
+        "403":
+          description: FORBIDDEN
+          content:
+            application/problem+json:
+              examples:
+                FORBIDDEN:
+                  value:
+                    type: https://boipara.example/problems/forbidden
+                    title: Forbidden
+                    status: 403
+                    code: FORBIDDEN
+                    message: You are not allowed to do this.
+                    errors: []
+                    request_id: 0194f000-0000-7000-8000-000000000999
+        "422":
+          description: VALIDATION_FAILED
+          content:
+            application/problem+json:
+              examples:
+                VALIDATION_FAILED:
+                  value:
+                    type: https://boipara.example/problems/validation-failed
+                    title: Unprocessable content
+                    status: 422
+                    code: VALIDATION_FAILED
+                    message: Some fields need fixing.
+                    errors:
+                      - field: month
+                        code: IN_THE_FUTURE
+                        message: Choose this month or an earlier one.
+                    request_id: 0194f000-0000-7000-8000-000000000999
+      summary: Read the monthly report
+      tags:
+        - Reports
   /api/v1/leave-requests:
     get:
       description: Salespeople and staff see only their own; the manager and the owner see everyone. Sort by created_at or start_on.

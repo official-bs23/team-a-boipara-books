@@ -40,6 +40,7 @@ export const FIELD_MESSAGES = {
   NOT_ALLOWED: 'This value is not allowed.',
   ONLY_FOR_SALESPEOPLE: 'Only a salesperson can be trained for school accounts.',
   IN_THE_PAST: 'Choose today or a later date.',
+  IN_THE_FUTURE: 'Choose this month or an earlier one.',
   BEFORE_START: 'The end must be after the start.',
   CROSSES_YEAR: 'Leave must start and end in the same year.',
   NO_WORKING_DAY: 'These dates have no working day.',
