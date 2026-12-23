@@ -6,6 +6,7 @@ import { labelValue } from '../../lib/label-value';
 import { useLanguage } from '../../lib/language';
 import { useAction, useLoad } from '../../lib/use-load';
 import { Button } from '../../ui/button';
+import { Badge } from '../../ui/badge';
 import { Dialog } from '../../ui/dialog';
 import { Field, Select } from '../../ui/field';
 import { EmptyState, Loaded } from '../../ui/loaded';
@@ -99,7 +100,15 @@ export function RosterPage() {
                 { header: t('hr.employee'), cell: (r) => r.employee.name },
                 { header: t('hr.start'), cell: (r) => r.start_time },
                 { header: t('hr.end'), cell: (r) => r.end_time },
-                { header: t('hr.place'), cell: (r) => labelValue('value', r.place, language) },
+                {
+                  header: t('hr.place'),
+                  cell: (r) =>
+                    r.place === 'book_fair_stall' ? (
+                      <Badge tone="info">{labelValue('value', r.place, language)}</Badge>
+                    ) : (
+                      labelValue('value', r.place, language)
+                    ),
+                },
                 {
                   header: t('hr.actions'),
                   kind: 'actions',
