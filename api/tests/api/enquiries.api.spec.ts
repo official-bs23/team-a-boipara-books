@@ -53,6 +53,22 @@ describe('enquiries', () => {
       expect(rows[0]).toMatchObject({ ownerId: rahim.id, dueOn: '2026-12-27', status: 'pending' });
     });
 
+    it('names a value that is too high and a weekend date in one answer', async () => {
+      const customer = await createCustomer(t, 'shop');
+      const res = await create({
+        customer_id: customer.id,
+        title: 'Two mistakes',
+        estimated_value: 1_000_000_000,
+        source: 'shop',
+        first_follow_up_on: '2026-12-26',
+      });
+      expect(res.status).toBe(422);
+      expect(res.body.errors).toEqual([
+        { field: 'estimated_value', code: 'OUT_OF_RANGE', message: expect.any(String) },
+        { field: 'first_follow_up_on', code: 'NOT_A_WORKING_DAY', message: expect.any(String) },
+      ]);
+    });
+
     it('refuses a first follow-up on a Friday or Saturday', async () => {
       const customer = await createCustomer(t, 'shop');
       const friday = await create({

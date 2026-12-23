@@ -538,3 +538,11 @@ Md. Mostafizur Rahman After approved, please merge with "Create a merge commit",
 **Context**: CONSTRUCTION - Code Generation, core unit, plan steps 19a and 19.
 
 ---
+
+### QA Round and Sign-off, crm Step 14
+**Timestamp**: 2026-12-23T11:50:55Z
+**User Input**: "please check the new PR"
+**AI Response**: "With the screens complete, the test plan was carried out on the running app: 71 manual cases, 14 role checks, 6 exploratory sessions and the 13 acceptance scenarios of the owner. 17 bugs were found over the whole build and all are fixed, each with its test or check in bugs.md. This branch also holds three small API fixes from the round: phone search for the country code, the order of the follow-up lists, and a weekend date that is now reported together with the other bad fields. 303 API tests, 55 screen tests and 25 browser tests pass. The sign-off is in aidlc-docs/construction/qa/qa-signoff.md."
+**Context**: CONSTRUCTION - Code Generation, crm unit, plan step 14.
+
+---

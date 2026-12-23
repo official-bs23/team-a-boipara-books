@@ -25,6 +25,7 @@ export class FollowUpsController {
   @ApiDoc({
     summary: 'List pending follow-ups, oldest first (own records only for salespeople)',
     success: { status: 200, example: pageExample(FOLLOW_UP_EXAMPLE) },
+    errors: [{ status: 422, code: 'VALIDATION_FAILED', fields: [{ field: 'sort', code: 'NOT_ALLOWED' }] }],
   })
   list(@Caller() ctx: Ctx, @Query() query: FollowUpQuery) {
     return this.followUps.list(ctx, query);
@@ -35,6 +36,7 @@ export class FollowUpsController {
   @ApiDoc({
     summary: 'List pending follow-ups two or more working days late, oldest first',
     success: { status: 200, example: pageExample(LATE_FOLLOW_UP_EXAMPLE) },
+    errors: [{ status: 422, code: 'VALIDATION_FAILED', fields: [{ field: 'sort', code: 'NOT_ALLOWED' }] }],
   })
   late(@Query() query: PageQuery) {
     return this.followUps.late(query);
