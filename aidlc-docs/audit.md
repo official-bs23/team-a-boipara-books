@@ -570,3 +570,11 @@ Md. Mostafizur Rahman After approved, please merge with "Create a merge commit",
 **Context**: CONSTRUCTION - Build and Test.
 
 ---
+
+### The Notice Bell
+**Timestamp**: 2026-12-23T17:09:54Z
+**User Input**: "One more concern, we have notification icon in the header, but I think we haven't any functional implementation and required API for that. Can you please verify and make a solid plan wisely to make it perfectly functional! Please don't start implementation yet!" and, after the plan, "Can we do the bell work in this same PR, as no one is active to approve my new PR, PR 25 is already approved!"
+**AI Response**: "The bell and its three endpoints worked, but the demo started without notices, the bell only opened a page, opening a notice did not mark it read, and leave notices did not name the person. Now the bell opens the 5 newest notices, opening one marks it read, and `POST /notifications/read-all` marks all of the caller's. Leave notices name the person, moved orders say why they moved, and the manager's notice of a cancelled leave opens the approvals (BUG-018). Added D-29, AC-G3.3 to AC-G3.6 and QA-162 to QA-165, so there are 165 criteria. The work was added after the approval of pull request 25. 304 API tests, 67 screen tests and 31 browser tests pass, and the 74 manual cases and 13 acceptance scenarios pass."
+**Context**: CONSTRUCTION - Build and Test.
+
+---

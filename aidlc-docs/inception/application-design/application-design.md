@@ -49,7 +49,7 @@ Base path `/api/v1`. Full details are in the OpenAPI file. "Own" means a record 
 | `GET /follow-ups?due=today`, `POST /follow-ups/{id}/complete` | crm | salesperson (own), manager, owner | 200 | 404, 409 `FOLLOW_UP_CLOSED`, 422 `NOT_A_WORKING_DAY` |
 | `GET /follow-ups/late` | crm | manager, owner | 200 | 403 |
 | `GET /reports/enquiries?month=` | crm | manager, owner, salesperson (own row) | 200 | 403, 422 |
-| `GET /notifications`, `GET /notifications/unread-count`, `POST /notifications/{id}/read` | crm | all (own) | 200, 204 | 404 |
+| `GET /notifications`, `GET /notifications/unread-count`, `POST /notifications/{id}/read`, `POST /notifications/read-all` | crm | all (own) | 200, 204 | 404 |
 | `POST /leave-requests`, `GET /leave-requests`, `GET /leave-requests/{id}`, `GET /leave-balances/{employee_id}` | hr | all (own), manager, owner | 201, 200 | 403 (the owner requesting), 404, 409 `LEAVE_OVERLAP`, 422 `LEAVE_EXCEEDS_BALANCE` |
 | `POST /leave-requests/{id}/approve`, `POST /leave-requests/{id}/refuse` | hr | manager, owner | 200 | 403 `SELF_APPROVAL`, 404, 409 `LEAVE_ENDED`, `LEAVE_DECIDED`, 422 `LEAVE_EXCEEDS_BALANCE` |
 | `POST /leave-requests/{id}/cancel` | hr | requester; manager (salespeople and staff), owner (anyone) | 200 | 404, 409 `LEAVE_ENDED`, `LEAVE_DECIDED` |

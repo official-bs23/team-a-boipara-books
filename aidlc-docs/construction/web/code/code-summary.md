@@ -9,7 +9,7 @@ The web unit provides the role-based Boipara Books screens using React, React Ro
 | Monthly report | `web/src/features/reports/` | Month selection, sales charts, role-filtered results and print view |
 | Leave | `web/src/features/leave/` | Requests, approval and refusal dialogs, reassignment results, cancellation confirmation and printable letters |
 | Attendance and roster | `web/src/features/attendance/`, `web/src/features/roster/` | Check-in, check-out, attendance records and weekly shifts |
-| Today and notices | `web/src/features/today/`, `web/src/features/notices/` | Role-specific summaries, check-in status, unread count, notice list and mark-read |
+| Today and notices | `web/src/features/today/`, `web/src/features/notices/` | Role-specific summaries, check-in status, the bell with the unread count and the 5 newest notices, the notice list, and mark one or all read |
 | Shared interface | `web/src/ui/`, `web/src/lib/`, `web/src/styles/` | Responsive tables, dialogs, labels, Dhaka date formatting and print styles |
 
 The owner has no personal Leave page or leave request button. The New enquiry salesperson field is limited to managers and the owner and is hidden for book fair enquiries. The API remains responsible for access control and business rules.

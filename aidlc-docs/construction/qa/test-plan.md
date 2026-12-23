@@ -17,7 +17,7 @@ This plan says how we check Boipara Books before the hand-in: what we test, on w
 | Simultaneous requests | Two people acting at the same moment, on a real PostgreSQL | `exploratory-and-roles.md`, session 1 | By script |
 | User acceptance | The shop's own scenarios, in the owner's words | `uat.md` | With the owner's role |
 
-`qa-checkpoints.md` stays the full list: 161 checkpoints, one per acceptance criterion, each with its automated test. The manual test cases cover the same criteria the way a person meets them.
+`qa-checkpoints.md` stays the full list: 165 checkpoints, one per acceptance criterion, each with its automated test. The manual test cases cover the same criteria the way a person meets them.
 
 ## What we do not test
 

@@ -15,7 +15,7 @@ BMAD agent: Architect
 | customers | crm | Customers | Customers, contacts, history view, Bangla search | `/customers` |
 | enquiries | crm | Enquiries and follow-ups | Stages, lost reasons, lists, follow-ups, late list, change of owner by hand, history view | `/enquiries`, `/follow-ups` |
 | reports | crm | Monthly report | Won, lost and open per salesperson | `/reports/enquiries` |
-| notifications | core (sending), crm (reading) | In-app notices | Write a notice in the caller's transaction; list, count, mark read | `NotificationsService.notify(tx, notice)`, `/notifications` |
+| notifications | core (sending), crm (reading) | In-app notices | Write a notice in the caller's transaction; list, count, mark one or all read | `NotificationsService.notify(tx, notice)`, `/notifications` |
 | leave | hr | Leave | Requests, balance, approve, refuse, cancel | `/leave-requests`, `/leave-balances` |
 | attendance | hr | Attendance | Check-in, check-out, missing check-outs | `/attendance` |
 | roster | hr | Roster | Shifts, weekly view, removal on leave, who is at the stall | `/roster`, `/roster-entries`, `RosterService.removeForLeave`, `StallService.pickOwner` |
