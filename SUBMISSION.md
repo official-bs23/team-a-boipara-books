@@ -6,22 +6,28 @@ Fill this in, commit it, and send your repo link to the trainer. The trainer cop
 
 | | |
 |---|---|
-| Team | <your team's name, as it should appear on the scoreboard> |
-| Repo | <https://github.com/owner/name> (public) |
-| Project | <project-1, project-2 or project-3> |
-| Track | <code> |
-| Stack | <your stack, and the folder of each part> |
+| Team | Team A |
+| Repo | https://github.com/official-bs23/team-a-boipara-books (public) |
+| Project | project-1 |
+| Track | code |
+| Stack | node (nestjs) in api/, react in web/, playwright in e2e/; OpenAPI in docs/api/openapi.yaml |
 
 ## For the learner list
 
 Keep two spaces of indentation. Use `stack` for one app at the repo root, or `parts` for apps in folders.
 
 ```yaml
-  - name: <your team's name>
-    repo: <owner/name>
-    project: <project-1, project-2 or project-3>
-    track: <code>
-    stack: <one permitted stack name, or replace this line with parts>
+  - name: Team A
+    repo: official-bs23/team-a-boipara-books
+    project: project-1
+    track: code
+    parts:
+      - folder: api
+        stack: node
+      - folder: web
+        stack: react
+      - folder: e2e
+        stack: playwright
 ```
 
 ## Permitted stack names (short list)
