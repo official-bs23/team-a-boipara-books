@@ -43,9 +43,9 @@ Back-end stacks must commit an OpenAPI document, for example docs/api/openapi.ya
 
 ## Before you send it
 
-- [ ] The repo is public and the last commit is before the deadline.
-- [ ] _bmad/ is committed and every business document names its BMAD agent.
-- [ ] No <...> template line is left in aidlc-docs/ or README.md.
-- [ ] README.md explains setup, usage and tests, and works as written.
-- [ ] The Postman collection, its environment files, the QA files, the deployment plan and the slides are committed.
-- [ ] Tests pass locally; no .env or secret is committed.
+- [x] The repo is public and the last commit is before the deadline.
+- [x] _bmad/ is committed and every business document names its BMAD agent.
+- [x] No <...> template line is left in aidlc-docs/ or README.md.
+- [x] README.md explains setup, usage and tests, and works as written.
+- [x] The Postman collection, its environment files, the QA files, the deployment plan and the slides are committed.
+- [x] Tests pass locally; no .env or secret is committed.
