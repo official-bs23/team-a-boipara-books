@@ -1,7 +1,13 @@
 import * as fc from 'fast-check';
 import { addDays, Day, dhakaDay, dhakaInstant } from '../../src/common/clock';
 import { formatTaka, MAX_TAKA } from '../../src/common/money';
-import { countWorkingDays, isWorkingDay, nextWorkingDay, workingDaysLate } from '../../src/common/working-days';
+import {
+  countWorkingDays,
+  isWorkingDay,
+  lateSince,
+  nextWorkingDay,
+  workingDaysLate,
+} from '../../src/common/working-days';
 
 const day = fc.integer({ min: 0, max: 20_000 }).map((n): Day => addDays('2000-01-01', n));
 const length = fc.integer({ min: 0, max: 400 });
@@ -34,6 +40,16 @@ describe('working day properties', () => {
 
   it('a follow-up due on the next working day is one working day late on that day', () => {
     fc.assert(fc.property(day, (due) => workingDaysLate(due, nextWorkingDay(due)) === 1));
+  });
+
+  it('a due date counts as late up to one day and never after it', () => {
+    fc.assert(
+      fc.property(day, fc.integer({ min: 1, max: 5 }), length, (today, days, distance) => {
+        const last = lateSince(today, days);
+        const isLate = (due: Day) => workingDaysLate(due, today) >= days;
+        return isLate(last) && !isLate(addDays(last, 1)) && isLate(addDays(last, -distance));
+      }),
+    );
   });
 });
 

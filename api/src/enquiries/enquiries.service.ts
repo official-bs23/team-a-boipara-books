@@ -3,7 +3,7 @@ import { and, asc, count, desc, eq, sql } from 'drizzle-orm';
 import { AuditService } from '../audit/audit.service';
 import { Clock, Day } from '../common/clock';
 import { Ctx } from '../common/context';
-import { conflict, forbidden, invalid, notFound } from '../common/errors';
+import { conflict, forbidden, invalid, notFound, unauthenticated } from '../common/errors';
 import { orderBy, Page, pageWindow, toPage } from '../common/paging';
 import { isWorkingDay, nextWorkingDay } from '../common/working-days';
 import { DATABASE, Db, inTransaction, Tx } from '../database/database';
@@ -189,7 +189,11 @@ export class EnquiriesService {
         entityId: id,
         action: 'stage_changed',
         before: { stage: before.stage, estimated_value: before.estimatedValue },
-        after: { stage: dto.stage, estimated_value: check.estimatedValue },
+        after: {
+          stage: dto.stage,
+          estimated_value: check.estimatedValue,
+          ...(dto.stage === 'lost' && { lost_reason: dto.lost_reason }),
+        },
       });
       const [loaded] = await this.baseSelect(tx).where(eq(enquiries.id, id));
       return enquiryJson(loaded);
@@ -199,6 +203,7 @@ export class EnquiriesService {
   async changeOwner(ctx: Ctx, id: string, dto: ChangeOwnerDto): Promise<EnquiryJson> {
     const today = this.clock.today();
     return inTransaction(this.db, async (tx) => {
+      const person = await this.presence.lockPerson(tx, dto.owner_id);
       const [order] = await tx
         .select({ id: enquiries.id, stage: enquiries.stage, customerType: customers.type })
         .from(enquiries)
@@ -207,7 +212,7 @@ export class EnquiriesService {
         .for('update', { of: enquiries });
       if (!order) throw notFound();
       if (order.stage === 'won' || order.stage === 'lost') throw conflict('ENQUIRY_CLOSED');
-      await this.checkEligibleSalesperson(tx, dto.owner_id, order.customerType, today);
+      await this.checkEligibleSalesperson(tx, person, order.customerType, today);
       await this.ownership.assign(tx, {
         enquiryId: id,
         toId: dto.owner_id,
@@ -325,22 +330,30 @@ export class EnquiriesService {
   ): Promise<{ ownerId: string | null; notifyKind: 'none' | 'order_moved' | 'book_fair' | 'waiting' }> {
     if (dto.source === 'book_fair') {
       if (dto.owner_id !== undefined) throw invalid({ field: 'owner_id', code: 'NOT_ALLOWED' });
+      await this.presence.lockSalespeople(tx);
       const picked = await this.stall.pickOwner(tx, customerType);
       return { ownerId: picked, notifyKind: picked ? 'book_fair' : 'waiting' };
     }
     if (ctx.role === 'salesperson') {
       if (dto.owner_id !== undefined) throw forbidden();
+      const self = await this.presence.lockPerson(tx, ctx.employeeId);
+      if (!self?.active) throw unauthenticated();
       return { ownerId: ctx.employeeId, notifyKind: 'none' };
     }
     if (!dto.owner_id) throw invalid({ field: 'owner_id', code: 'REQUIRED' });
-    await this.checkEligibleSalesperson(tx, dto.owner_id, customerType, today);
+    await this.checkEligibleSalesperson(tx, await this.presence.lockPerson(tx, dto.owner_id), customerType, today);
     return { ownerId: dto.owner_id, notifyKind: 'order_moved' };
   }
 
-  private async checkEligibleSalesperson(tx: Tx, ownerId: string, customerType: CustomerType, today: Day) {
-    const [person] = await tx.select().from(employees).where(eq(employees.id, ownerId));
+  /** `person` comes from `PresenceService.lockPerson`, so the answer still holds when the enquiry is saved. */
+  private async checkEligibleSalesperson(
+    tx: Tx,
+    person: typeof employees.$inferSelect | undefined,
+    customerType: CustomerType,
+    today: Day,
+  ) {
     if (!person) throw invalid({ field: 'owner_id', code: 'INVALID' });
-    const onLeave = await this.presence.isOnLeave(tx, ownerId, today);
+    const onLeave = await this.presence.isOnLeave(tx, person.id, today);
     const schoolOk = customerType !== 'school' || person.trainedForSchools;
     if (!person.active || person.role !== 'salesperson' || onLeave || !schoolOk) {
       throw conflict('OWNER_NOT_ELIGIBLE');

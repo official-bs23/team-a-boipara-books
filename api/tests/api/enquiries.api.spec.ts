@@ -165,6 +165,19 @@ describe('enquiries', () => {
         owner,
       );
       expect([away.status, away.body.code]).toEqual([409, 'OWNER_NOT_ELIGIBLE']);
+      const left = await createEmployee(t, 'salesperson', { trained: true, active: false });
+      const gone = await create(
+        {
+          customer_id: school.id,
+          title: 'Order for someone who left',
+          estimated_value: 20_000,
+          source: 'phone',
+          first_follow_up_on: '2026-12-27',
+          owner_id: left.id,
+        },
+        manager,
+      );
+      expect([gone.status, gone.body.code]).toEqual([409, 'OWNER_NOT_ELIGIBLE']);
       const unknown = await create(
         {
           customer_id: school.id,
@@ -383,9 +396,11 @@ describe('enquiries', () => {
     });
 
     it("lists only a salesperson's own enquiries", async () => {
+      const own = await createEnquiry(t, { owner: tanvir, createdBy: tanvir });
+      await createEnquiry(t, { owner: rahim, createdBy: rahim });
       const res = await list('', tanvir);
       expect(res.status).toBe(200);
-      expect(res.body.data.every((e: { owner: { id: string } | null }) => e.owner?.id === tanvir.id)).toBe(true);
+      expect(res.body.data.map((e: { id: string }) => e.id)).toEqual([own.id]);
     });
 
     it('refuses the owner filter to a salesperson', async () => {

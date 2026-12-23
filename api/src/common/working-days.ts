@@ -25,6 +25,13 @@ export function countWorkingDays(start: Day, end: Day): number {
   return count;
 }
 
+/** The latest due date that is at least `days` working days late today: every date up to it is, none after it. */
+export function lateSince(today: Day, days: number): Day {
+  let dueOn = today;
+  while (workingDaysLate(dueOn, today) < days) dueOn = addDays(dueOn, -1);
+  return dueOn;
+}
+
 /** Working days that passed after `dueOn`, up to and including `today`: due Thursday, read on Monday, is 2. */
 export function workingDaysLate(dueOn: Day, today: Day): number {
   return countWorkingDays(addDays(dueOn, 1), today);

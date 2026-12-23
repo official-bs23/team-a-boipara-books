@@ -147,6 +147,28 @@ describe('follow-ups, manual owner change and enquiry history', () => {
       }
     });
 
+    it('pages the late list, oldest first', async () => {
+      const fresh = await createTestApp();
+      try {
+        const mgr = await createEmployee(fresh, 'manager');
+        const ids: string[] = [];
+        for (const dueOn of ['2026-12-20', '2026-12-16', '2026-12-17', '2026-12-21']) {
+          ids.push((await createEnquiry(fresh, { createdBy: mgr, dueOn })).id);
+        }
+        const page = async (n: number) =>
+          (await fresh.http.get(`/api/v1/follow-ups/late?page=${n}&page_size=2`).set(mgr.auth)).body;
+        const [first, second] = [await page(1), await page(2)];
+        expect(first.meta).toEqual({ page: 1, page_size: 2, total: 3, total_pages: 2 });
+        expect([...first.data, ...second.data].map((r: { enquiry_id: string }) => r.enquiry_id)).toEqual([
+          ids[1],
+          ids[2],
+          ids[0],
+        ]);
+      } finally {
+        await fresh.close();
+      }
+    });
+
     it('refuses the late list to a salesperson', async () => {
       expect((await t.http.get('/api/v1/follow-ups/late').set(rahim.auth)).status).toBe(403);
       expect((await t.http.get('/api/v1/follow-ups/late').set(staff.auth)).status).toBe(403);
@@ -192,6 +214,22 @@ describe('follow-ups, manual owner change and enquiry history', () => {
       expect((await t.http.get(`/api/v1/enquiries/${order.id}/history`).set(tanvir.auth)).status).toBe(404);
       const notices = await t.db.select().from(notifications).where(eq(notifications.recipientId, rahim.id));
       expect(notices.some((n) => n.kind === 'order_moved')).toBe(true);
+    });
+
+    it('shows why an enquiry was lost in its history, without the note', async () => {
+      const order = await createEnquiry(t, { owner: rahim, createdBy: rahim });
+      await t.http
+        .patch(`/api/v1/enquiries/${order.id}/stage`)
+        .set(rahim.auth)
+        .send({ stage: 'lost', lost_reason: 'price', lost_note: 'Private remark' });
+      const { body } = await t.http.get(`/api/v1/enquiries/${order.id}/history`).set(rahim.auth);
+      expect(body.data[0]).toMatchObject({
+        kind: 'stage_changed',
+        before: { stage: 'new' },
+        after: { stage: 'lost', lost_reason: 'price' },
+        actor: { id: rahim.id, name: 'Rahim Mia' },
+      });
+      expect(JSON.stringify(body)).not.toContain('Private remark');
     });
 
     it('refuses giving a school order to an untrained salesperson', async () => {

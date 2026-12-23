@@ -140,6 +140,21 @@ describe('customers', () => {
       expect(byPhone.body.data).toHaveLength(1);
     });
 
+    it('finds a customer by phone with or without dashes and the country code', async () => {
+      await add({ name: 'Dashed Books', type: 'shop', phone: '01911-000077' });
+      await add({ name: 'Plain Books', type: 'shop', phone: '+8801911000078' });
+      const names = async (q: string) => {
+        const res = await t.http.get('/api/v1/customers').query({ q }).set(salesperson.auth);
+        return res.body.data.map((row: { name: string }) => row.name);
+      };
+      for (const q of ['01911000077', '01911-000077', '+880 1911 000077', '000077']) {
+        expect(await names(q)).toEqual(['Dashed Books']);
+      }
+      expect(await names('01911-000078')).toEqual(['Plain Books']);
+      expect(await names('01911')).toEqual(['Dashed Books', 'Plain Books']);
+      expect(await names('-')).toEqual([]);
+    });
+
     it("shows a customer's enquiries and contacts newest first", async () => {
       const customer = await createCustomer(t, 'school', 'History School');
       t.clock.set('2026-12-20T10:00:00+06:00');

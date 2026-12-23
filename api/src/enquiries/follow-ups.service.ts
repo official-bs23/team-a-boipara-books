@@ -1,11 +1,11 @@
 import { Inject, Injectable } from '@nestjs/common';
-import { and, asc, count, eq, lte } from 'drizzle-orm';
+import { and, asc, count, eq, inArray, lte } from 'drizzle-orm';
 import { AuditService } from '../audit/audit.service';
 import { Clock, Day } from '../common/clock';
 import { Ctx } from '../common/context';
 import { conflict, invalid, notFound } from '../common/errors';
 import { Page, PageQuery, pageWindow, toPage } from '../common/paging';
-import { isWorkingDay, workingDaysLate } from '../common/working-days';
+import { isWorkingDay, lateSince, workingDaysLate } from '../common/working-days';
 import { DATABASE, Db, inTransaction, Tx } from '../database/database';
 import { customers, employees, enquiries, followUps } from '../database/schema';
 import { CompleteFollowUpDto, FollowUpQuery } from './follow-ups.dto';
@@ -37,6 +37,9 @@ const followUpJson = (row: FollowUpJoined) => ({
   created_at: row.createdAt,
 });
 
+/** Working days after the due date before a follow-up counts as late (decision D-5). */
+const LATE_AFTER = 2;
+
 export type FollowUpJson = ReturnType<typeof followUpJson>;
 
 @Injectable()
@@ -66,24 +69,24 @@ export class FollowUpsService {
 
   async late(query: PageQuery) {
     const today = this.clock.today();
-    const rows = await this.baseSelect(this.db)
-      .where(eq(followUps.status, 'pending'))
-      .orderBy(asc(followUps.dueOn), asc(followUps.id));
-    const lateRows = rows
-      .map((row) => ({ ...followUpJson(row), working_days_late: workingDaysLate(row.dueOn, today) }))
-      .filter((row) => row.working_days_late >= 2);
+    const where = and(eq(followUps.status, 'pending'), lte(followUps.dueOn, lateSince(today, LATE_AFTER)));
     const { limit, offset } = pageWindow(query);
-    return toPage(lateRows.slice(offset, offset + limit), lateRows.length, query);
+    const rows = await this.baseSelect(this.db)
+      .where(where)
+      .orderBy(asc(followUps.dueOn), asc(followUps.id))
+      .limit(limit)
+      .offset(offset);
+    const [{ total }] = await this.db.select({ total: count() }).from(followUps).where(where);
+    const data = rows.map((row) => ({ ...followUpJson(row), working_days_late: workingDaysLate(row.dueOn, today) }));
+    return toPage(data, total, query);
   }
 
   async complete(ctx: Ctx, id: string, dto: CompleteFollowUpDto) {
     const today = this.clock.today();
     return inTransaction(this.db, async (tx) => {
-      const [fu] = await tx.select().from(followUps).where(eq(followUps.id, id)).for('update');
-      if (!fu) throw notFound();
+      const { fu, order } = await this.lockWithEnquiry(tx, id);
       if (ctx.role === 'salesperson' && fu.ownerId !== ctx.employeeId) throw notFound();
       if (fu.status !== 'pending') throw conflict('FOLLOW_UP_CLOSED');
-      const [order] = await tx.select({ stage: enquiries.stage }).from(enquiries).where(eq(enquiries.id, fu.enquiryId));
       const open = order.stage === 'new' || order.stage === 'quotation';
       const nextDue = open ? this.validateNextDate(dto.next_follow_up_on, today) : null;
       const now = this.clock.now();
@@ -110,6 +113,18 @@ export class FollowUpsService {
       const next = nextId ? (await this.baseSelect(tx).where(eq(followUps.id, nextId)))[0] : null;
       return { completed: followUpJson(completed), next: next ? followUpJson(next) : null };
     });
+  }
+
+  /** Locks the enquiry before its follow-up, like every change of stage or owner, so they wait for each other. */
+  private async lockWithEnquiry(tx: Tx, id: string) {
+    const [order] = await tx
+      .select({ stage: enquiries.stage })
+      .from(enquiries)
+      .where(inArray(enquiries.id, tx.select({ id: followUps.enquiryId }).from(followUps).where(eq(followUps.id, id))))
+      .for('update');
+    const [fu] = await tx.select().from(followUps).where(eq(followUps.id, id)).for('update');
+    if (!order || !fu) throw notFound();
+    return { fu, order };
   }
 
   private validateNextDate(value: string | undefined, today: Day): Day {
