@@ -546,3 +546,11 @@ Md. Mostafizur Rahman After approved, please merge with "Create a merge commit",
 **Context**: CONSTRUCTION - Code Generation, crm unit, plan step 14.
 
 ---
+
+### Presentation, Workflow in 3D and Hand-in Documents
+**Timestamp**: 2026-12-23T11:54:25Z
+**User Input**: "We have a requirement about presentation, it's better to have a 3D visual implementation of our workflow." and "Rename it to 'Boipara Desk'"
+**AI Response**: "Added the slides in presentation/boipara-desk.pdf and our workflow in 3D in presentation/boipara-desk-3d.html. The 3D page follows one order in 10 steps, from the first call to the monthly report, with the demo data and the real screens; it is one file and needs no internet. Also added the code summary of the core unit, the build and test documents with the final results, and SUBMISSION.md."
+**Context**: CONSTRUCTION - Build and Test, core unit, plan steps 20 and 21.
+
+---

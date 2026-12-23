@@ -4,7 +4,7 @@
 - **Project**: Boipara Books (HR and CRM, project-1), Team A
 - **Project Type**: Greenfield
 - **Start Date**: 2026-12-22T05:10:15Z
-- **Current Stage**: CONSTRUCTION - Code Generation, core Part 2 (reassignment), with crm, hr and web ready to start
+- **Current Stage**: CONSTRUCTION - Build and Test, final check before the hand-in
 
 ## Workspace State
 - **Existing Code**: No at the start (only the starter, AI-DLC rules in `.aidlc/` and BMAD tooling in `_bmad/`)
@@ -35,5 +35,5 @@
 
 ### 🟢 CONSTRUCTION PHASE
 - [x] Code Generation, planning: core, crm, hr, web (approved 2026-12-22)
-- [ ] Code Generation, building: core Part 1 (skeleton, steps 1 to 14) done; core Part 2 (steps 15 to 19a) done; crm steps 1 to 13 done; hr steps 1 to 7 done; web may start
-- [ ] Build and Test
+- [x] Code Generation, building: core, crm, hr and web (done 2026-12-23)
+- [x] Build and Test (done 2026-12-23, results in `construction/build-and-test/build-and-test-summary.md`)

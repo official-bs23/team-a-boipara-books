@@ -9,8 +9,9 @@ One rule ties the two halves together: **an open order is never left with someon
 | `api/` | REST API: NestJS, TypeScript, Drizzle, PostgreSQL |
 | `web/` | Screens in English and Bangla: React, TypeScript, Vite |
 | `e2e/` | Browser tests: Playwright |
-| `docs/api/` | OpenAPI file |
-| `aidlc-docs/` | Requirements, stories, design and plans |
+| `docs/api/` | OpenAPI file, and the Postman files in `postman/` |
+| `aidlc-docs/` | Requirements, stories, design, plans, QA and deployment plan |
+| `presentation/` | Slides, and our workflow in 3D: open `boipara-desk-3d.html` in a browser |
 
 ## Setup
 
@@ -29,6 +30,8 @@ docker compose up --build
 ```
 
 Open the screens at <http://localhost:8080> and the API documentation at <http://localhost:3000/api/docs>. If port 3000 or 8080 is taken, set `API_HOST_PORT` or `WEB_HOST_PORT`.
+
+To try the API in Postman, import the collection and the environments for local, staging and production from [`docs/api/postman/`](docs/api/postman/README.md).
 
 The demo data is made for the day it is loaded. To load it again for today, run `docker compose down -v` first; this deletes the local database.
 

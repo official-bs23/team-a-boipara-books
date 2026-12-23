@@ -93,9 +93,9 @@ Text alternative: Workspace Detection, Requirements Analysis and User Stories ar
   - **Rationale**: NFR Requirements is skipped; Application Design places the patterns (transactions and row locks, append-only history, Dhaka clock, redacted logs).
 - [x] Infrastructure Design - SKIP
   - **Rationale**: No cloud deployment. The docker compose run (db, api, web) comes from Code Generation, and the deployment plan is written in `aidlc-docs/operations/`.
-- [ ] Code Generation - EXECUTE (ALWAYS), one plan per unit: core, then crm and hr side by side, with web alongside
+- [x] Code Generation - EXECUTE (ALWAYS), one plan per unit: core, then crm and hr side by side, with web alongside
   - **Rationale**: Implementation planning and code generation needed.
-- [ ] Build and Test - EXECUTE (ALWAYS)
+- [x] Build and Test - EXECUTE (ALWAYS)
   - **Rationale**: Build, test and verification needed, including QA documents and UAT.
 
 ### OPERATIONS PHASE
