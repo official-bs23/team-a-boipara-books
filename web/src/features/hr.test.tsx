@@ -1,4 +1,4 @@
-import { screen, waitFor } from '@testing-library/react';
+import { screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it } from 'vitest';
 import { pageOf, renderApp } from '../test/render-app';
@@ -127,10 +127,38 @@ describe('leave, attendance and roster', () => {
       },
     });
     await userEvent.click(await screen.findByRole('button', { name: 'Approve' }));
+    await userEvent.type(screen.getByLabelText('Decision note (optional)'), 'Approved for family');
+    await userEvent.click(within(screen.getByRole('dialog')).getByRole('button', { name: 'Approve' }));
     expect(await screen.findByText(/School books/)).toBeVisible();
     expect(screen.getByText(/Waiting order/)).toBeVisible();
     expect(screen.getByText(/10:00–14:00/)).toBeVisible();
     expect(calls.some((c) => c.path === '/leave-requests/l/approve' && c.method === 'POST')).toBe(true);
+    expect(calls.find((c) => c.path === '/leave-requests/l/approve')?.body).toEqual({ note: 'Approved for family' });
+  });
+
+  it('confirms before cancelling leave', async () => {
+    const calls = renderApp('/leave', 'salesperson', {
+      'GET /leave-requests': pageOf([
+        {
+          id: 'l',
+          employee: { id: 'id-salesperson', name: 'Rahim' },
+          start_on: '2026-12-27',
+          end_on: '2026-12-28',
+          days: 2,
+          status: 'approved',
+          reason: 'Family',
+        },
+      ]),
+      'GET /leave-balances/id-salesperson': { entitled: 20, pending_days: 0, approved_days: 2, remaining: 18 },
+      'POST /leave-requests/l/cancel': {},
+    });
+    await userEvent.click(await screen.findByRole('button', { name: 'Cancel leave' }));
+    expect(calls.some((c) => c.method === 'POST' && c.path === '/leave-requests/l/cancel')).toBe(false);
+    expect(screen.getByText(/This cannot be undone/)).toBeVisible();
+    await userEvent.click(within(screen.getByRole('dialog')).getByRole('button', { name: 'Cancel leave' }));
+    await waitFor(() =>
+      expect(calls.some((c) => c.method === 'POST' && c.path === '/leave-requests/l/cancel')).toBe(true),
+    );
   });
 
   it('lets a manager create and remove a roster shift', async () => {

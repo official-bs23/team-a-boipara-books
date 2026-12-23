@@ -1,0 +1,91 @@
+import { useState } from 'react';
+import { useMe } from '../../app/session';
+import { api } from '../../lib/api';
+import { formatTaka, todayInDhaka } from '../../lib/format';
+import { labelValue } from '../../lib/label-value';
+import { useLanguage } from '../../lib/language';
+import { useLoad } from '../../lib/use-load';
+import { Button } from '../../ui/button';
+import { Field } from '../../ui/field';
+import { Loaded } from '../../ui/loaded';
+import { Table } from '../../ui/table';
+
+interface Numbers {
+  won_count: number;
+  won_value: number;
+  lost_count: number;
+  lost_by_reason: Record<string, number>;
+  open_count: number;
+}
+interface Report {
+  month: string;
+  rows: (Numbers & { employee: { id: string; name: string } })[];
+  unowned: Numbers | null;
+  team: Numbers | null;
+}
+
+export function ReportPage() {
+  const me = useMe();
+  const { language, t } = useLanguage();
+  const [month, setMonth] = useState(() => todayInDhaka().slice(0, 7));
+  const report = useLoad(`report-${month}`, () => api.get<Report>(`/reports/enquiries?month=${month}`));
+  return (
+    <>
+      <h1>{t('nav.report')}</h1>
+      <div className="no-print">
+        <Field
+          label={t('report.month')}
+          type="month"
+          required
+          max={todayInDhaka().slice(0, 7)}
+          value={month}
+          onChange={(e) => setMonth(e.target.value)}
+        />
+        <Button onClick={() => window.print()}>{t('report.print')}</Button>
+      </div>
+      <Loaded from={report}>
+        {(data) => {
+          const rows = data.rows.map((r) => ({ ...r, id: r.employee.id, name: r.employee.name }));
+          if (me.role !== 'salesperson' && data.unowned)
+            rows.push({
+              ...data.unowned,
+              id: 'unowned',
+              name: t('report.unowned'),
+              employee: { id: 'unowned', name: '' },
+            });
+          if (me.role !== 'salesperson' && data.team)
+            rows.push({ ...data.team, id: 'team', name: t('report.team'), employee: { id: 'team', name: '' } });
+          return (
+            <>
+              <p>{data.month}</p>
+              <Table
+                caption={t('nav.report')}
+                rows={rows}
+                rowKey={(r) => r.id}
+                columns={[
+                  { header: t('hr.employee'), cell: (r) => r.name },
+                  { header: t('report.won'), cell: (r) => r.won_count },
+                  { header: t('report.value'), cell: (r) => formatTaka(r.won_value) },
+                  {
+                    header: t('report.lost'),
+                    cell: (r) => (
+                      <>
+                        {r.lost_count}
+                        {Object.entries(r.lost_by_reason).map(([reason, count]) => (
+                          <div key={reason}>
+                            {labelValue('value', reason, language)}: {count}
+                          </div>
+                        ))}
+                      </>
+                    ),
+                  },
+                  { header: t('report.open'), cell: (r) => r.open_count },
+                ]}
+              />
+            </>
+          );
+        }}
+      </Loaded>
+    </>
+  );
+}

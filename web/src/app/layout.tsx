@@ -1,3 +1,4 @@
+import { NoticeBell } from '../features/notices/notice-bell';
 import { Outlet } from 'react-router-dom';
 import { useLanguage } from '../lib/language';
 import { Button } from '../ui/button';
@@ -29,6 +30,7 @@ export function Layout() {
           <p className="who">
             <strong>{me.name}</strong> <span>{t(`role.${me.role}`)}</span>
           </p>
+          <NoticeBell />
           <LanguageSwitch />
           <Button look="quiet" onClick={() => void signOut()}>
             {t('app.signOut')}
