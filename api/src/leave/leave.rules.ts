@@ -63,6 +63,13 @@ export function approvalProblem(leave: { endOn: Day; days: number }, today: Day,
   return leave.days > left ? 'LEAVE_EXCEEDS_BALANCE' : null;
 }
 
+/** Why leave cannot be cancelled today, or null when it can. Leave nobody approved can be cancelled at any time. */
+export function cancelProblem(leave: { status: LeaveStatus; endOn: Day }, today: Day): ErrorCode | null {
+  if (leave.status === 'pending') return null;
+  if (leave.status !== 'approved') return 'LEAVE_DECIDED';
+  return leave.endOn < today ? 'LEAVE_ENDED' : null;
+}
+
 /** Working days already used when leave is cancelled today. Only approved leave uses days; today is given back. */
 export function daysTaken({ status, startOn, endOn }: LeaveDates & { status: LeaveStatus }, today: Day): number {
   if (status !== 'approved') return 0;

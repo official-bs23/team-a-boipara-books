@@ -2,10 +2,11 @@ import * as fc from 'fast-check';
 import { addDays, Day } from '../../src/common/clock';
 import { Role, ROLES } from '../../src/common/context';
 import { countWorkingDays } from '../../src/common/working-days';
-import { LEAVE_STATUSES } from '../../src/database/schema';
+import { LEAVE_STATUSES, LeaveStatus } from '../../src/database/schema';
 import {
   approvalProblem,
   approvedDays,
+  cancelProblem,
   firstApproverRole,
   checkRequest,
   daysTaken,
@@ -81,6 +82,20 @@ describe('deciding a leave request', () => {
         expect(approvalProblem({ endOn: TODAY, days: asked }, TODAY, left)).toBeNull();
       }),
     );
+  });
+});
+
+describe('cancelling leave', () => {
+  const problem = (status: LeaveStatus, endOn: Day) => cancelProblem({ status, endOn }, TODAY);
+
+  it('is allowed for approved leave up to and including its last day', () => {
+    expect([problem('approved', '2026-12-31'), problem('approved', TODAY)]).toEqual([null, null]);
+    expect(problem('approved', '2026-12-21')).toBe('LEAVE_ENDED');
+  });
+
+  it('is always allowed while nobody has decided, and never twice', () => {
+    expect(problem('pending', '2026-12-01')).toBeNull();
+    expect([problem('refused', TODAY), problem('cancelled', '2026-12-01')]).toEqual(['LEAVE_DECIDED', 'LEAVE_DECIDED']);
   });
 });
 
