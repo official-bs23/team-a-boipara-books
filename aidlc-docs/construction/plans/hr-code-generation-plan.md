@@ -18,7 +18,7 @@ This plan is the single source of truth for generating the hr unit (Mostafiz). A
 - [x] Step 3: Leave requests: create with a notice to the approver, get, list, balance; own records only (D1)
 - [x] Step 4: Roster: weekly view, add, remove, refusals for overlap, leave and a past date (E3)
 - [x] Step 5: Approve and refuse: approver check, balance check again, removed shifts, call to `onLeaveApproved`, notice, history (D2)
-- [ ] Step 6: Cancel before and during the leave, by the requester or an approver, with a notice to the other side (D3)
+- [x] Step 6: Cancel before and during the leave, by the requester or an approver, with a notice to the other side (D3)
 - [ ] Step 7: Attendance: check in with the call to `onCheckIn`, check out, list by date, missing check-outs; weekends and days without a shift are accepted (E1, E2)
 - [ ] Step 8: Only approved leave counts, across attendance and roster; the case with orders is tested with core (D4)
 - [ ] Step 9: `stall.rules.ts` and `StallService.pickOwner`: shift covers now, checked in, eligible, below the cap (F5)
