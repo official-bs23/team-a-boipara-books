@@ -1,15 +1,21 @@
 import { Inject, Injectable } from '@nestjs/common';
-import { and, eq, isNull } from 'drizzle-orm';
+import { and, count, eq, isNull, lt, SQL } from 'drizzle-orm';
 import { Clock, dhakaDay } from '../common/clock';
-import { Ctx } from '../common/context';
-import { conflict, onViolation } from '../common/errors';
+import { Ctx, seesEveryone } from '../common/context';
+import { conflict, invalid, onViolation } from '../common/errors';
+import { orderBy, Page, PageQuery, pageWindow, toPage } from '../common/paging';
 import { DATABASE, Db, inTransaction, Tx } from '../database/database';
 import { attendance, employees } from '../database/schema';
 import { MovedOrder } from '../reassignment/ownership.service';
 import { PresenceService } from '../reassignment/presence.service';
 import { ReassignmentService } from '../reassignment/reassignment.service';
+import { AttendanceQuery } from './attendance.dto';
 
 type AttendanceRow = typeof attendance.$inferSelect;
+
+const SORTABLE = { check_in_at: attendance.checkInAt };
+/** Earlier than any record, and safely inside what the database can hold. */
+const FIRST_DAY = '2000-01-01';
 
 export function attendanceJson(row: AttendanceRow, employeeName: string) {
   return {
@@ -74,6 +80,41 @@ export class AttendanceService {
       if (!row) throw conflict((await tx.$count(attendance, today)) > 0 ? 'ALREADY_CHECKED_OUT' : 'NOT_CHECKED_IN');
       return attendanceJson(row, await this.nameOf(tx, ctx.employeeId));
     });
+  }
+
+  /** One day, in the order people arrived. */
+  async list(ctx: Ctx, query: AttendanceQuery): Promise<Page<AttendanceJson>> {
+    const date = query.date ?? this.clock.today();
+    if (date < FIRST_DAY) throw invalid({ field: 'date', code: 'OUT_OF_RANGE' });
+    const own = seesEveryone(ctx) ? undefined : eq(attendance.employeeId, ctx.employeeId);
+    return this.page(query, 'check_in_at', and(eq(attendance.workDate, date), own));
+  }
+
+  /** Days before today that nobody closed, newest first. Today is still open. */
+  async missingCheckOuts(query: PageQuery): Promise<Page<AttendanceJson>> {
+    return this.page(
+      query,
+      '-check_in_at',
+      and(lt(attendance.workDate, this.clock.today()), isNull(attendance.checkOutAt)),
+    );
+  }
+
+  private async page(query: PageQuery, sort: string, where: SQL | undefined): Promise<Page<AttendanceJson>> {
+    const { limit, offset } = pageWindow(query);
+    const rows = await this.db
+      .select({ row: attendance, name: employees.name })
+      .from(attendance)
+      .innerJoin(employees, eq(employees.id, attendance.employeeId))
+      .where(where)
+      .orderBy(orderBy(query.sort, SORTABLE, sort), attendance.id)
+      .limit(limit)
+      .offset(offset);
+    const [{ total }] = await this.db.select({ total: count() }).from(attendance).where(where);
+    return toPage(
+      rows.map(({ row, name }) => attendanceJson(row, name)),
+      total,
+      query,
+    );
   }
 
   private async nameOf(tx: Tx, employeeId: string): Promise<string> {

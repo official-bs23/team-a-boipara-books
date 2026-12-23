@@ -2,7 +2,7 @@ import { sql } from 'drizzle-orm';
 import { Day, dhakaInstant } from '../../src/common/clock';
 import { attendance } from '../../src/database/schema';
 import { PresenceService } from '../../src/reassignment/presence.service';
-import { createEmployee, createLeave, Person } from '../support/builders';
+import { checkIn as savedCheckIn, createEmployee, createLeave, Person } from '../support/builders';
 import { createTestApp, DEFAULT_NOW, TestApp } from '../support/test-app';
 
 /** The clock stands at Tuesday 22 December 2026, 11:00 in Dhaka. */
@@ -33,7 +33,10 @@ describe('attendance', () => {
     t.http.post(`/api/v1/${path}`).set(person.auth).send(body);
   const checkIn = (person: Person) => post(person, 'attendance/check-in');
   const checkOut = (person: Person) => post(person, 'attendance/check-out');
+  const get = (person: Person, path: string) => t.http.get(`/api/v1/${path}`).set(person.auth);
   const refusal = (res: { status: number; body: { code: string } }) => [res.status, res.body.code];
+  const names = (res: { body: { data: { employee: { name: string } }[] } }) =>
+    res.body.data.map(({ employee }) => employee.name);
   /** The salespeople who would get an order now. */
   const atWork = async () => (await t.tx((tx) => t.get(PresenceService).candidates(tx))).map(({ id }) => id);
   const openDay = (person: Person, workDate: Day, from = '09:00') =>
@@ -93,6 +96,28 @@ describe('attendance', () => {
       expect(await atWork()).toEqual([]);
     });
 
+    it('refuses a second check-out on the same day', async () => {
+      await checkIn(rahim);
+      const first = await checkOut(rahim);
+      t.clock.set('2026-12-22T19:00:00+06:00');
+      expect(refusal(await checkOut(rahim))).toEqual([409, 'ALREADY_CHECKED_OUT']);
+      expect((await get(rahim, 'attendance')).body.data).toEqual([first.body]);
+    });
+
+    it('lists only their own leave and attendance for staff and salespeople', async () => {
+      const leave = { start_on: '2026-12-27', end_on: '2026-12-27', reason: 'Family' };
+      for (const person of [rahim, cashier]) {
+        await checkIn(person);
+        await post(person, 'leave-requests', leave);
+      }
+      for (const person of [rahim, cashier]) {
+        expect(names(await get(person, 'attendance'))).toEqual([person.name]);
+        expect(names(await get(person, 'leave-requests'))).toEqual([person.name]);
+      }
+      expect(names(await get(nusrat, 'attendance'))).toEqual([]);
+      for (const person of [manager, owner]) expect((await get(person, 'attendance')).body.meta.total).toBe(2);
+    });
+
     it('allows a check-in on a weekend day without a shift', async () => {
       t.clock.set('2026-12-25T10:00:00+06:00');
       expect((await checkIn(rahim)).status).toBe(201);
@@ -105,6 +130,60 @@ describe('attendance', () => {
         date: '2026-12-23',
         check_in_at: '2026-12-23T00:30:00.000+06:00',
       });
+    });
+
+    it('answers 401 without a sign-in', async () => {
+      for (const path of ['check-in', 'check-out']) {
+        expect((await t.http.post(`/api/v1/attendance/${path}`)).status).toBe(401);
+      }
+      for (const path of ['', '/missing-check-outs']) {
+        expect((await t.http.get(`/api/v1/attendance${path}`)).status).toBe(401);
+      }
+    });
+  });
+
+  describe('the attendance list', () => {
+    it('lists one day in the order people arrived, today by default', async () => {
+      await openDay(nusrat, '2026-12-21');
+      await savedCheckIn(t, rahim, '09:12');
+      await savedCheckIn(t, cashier, '08:50', '10:00');
+      expect(names(await get(manager, 'attendance'))).toEqual([cashier.name, rahim.name]);
+      expect(names(await get(manager, 'attendance?sort=-check_in_at'))).toEqual([rahim.name, cashier.name]);
+      expect(names(await get(manager, 'attendance?date=2026-12-21'))).toEqual([nusrat.name]);
+      const second = await get(manager, 'attendance?page=2&page_size=1');
+      expect(names(second)).toEqual([rahim.name]);
+      expect(second.body.meta).toEqual({ page: 2, page_size: 1, total: 2, total_pages: 2 });
+    });
+
+    it('refuses a date or a sort it does not know', async () => {
+      const field = async (query: string) => {
+        const { status, body } = await get(manager, `attendance?${query}`);
+        return [status, ...body.errors.map((e: { field: string; code: string }) => `${e.field} ${e.code}`)];
+      };
+      expect(await field('date=2026-02-30')).toEqual([422, 'date INVALID']);
+      expect(await field('date=0000-01-01')).toEqual([422, 'date OUT_OF_RANGE']);
+      expect(await field('sort=name')).toEqual([422, 'sort NOT_ALLOWED']);
+    });
+  });
+
+  describe('E2 Spot a forgotten check-out', () => {
+    const missing = (person: Person) => get(person, 'attendance/missing-check-outs');
+
+    it('lists a day without a check-out', async () => {
+      await openDay(rahim, '2026-12-21');
+      await openDay(cashier, '2026-12-20');
+      await savedCheckIn(t, nusrat);
+      t.clock.set('2026-12-19T09:00:00+06:00');
+      await savedCheckIn(t, nusrat, '09:00', '18:00');
+      t.clock.set(DEFAULT_NOW);
+      const res = await missing(manager);
+      expect(names(res)).toEqual([rahim.name, cashier.name]);
+      expect(res.body.data[0]).toMatchObject({ date: '2026-12-21', check_out_at: null });
+      expect((await missing(owner)).body.meta.total).toBe(2);
+    });
+
+    it('refuses the missing check-outs to salespeople and staff', async () => {
+      for (const person of [rahim, cashier]) expect(refusal(await missing(person))).toEqual([403, 'FORBIDDEN']);
     });
   });
 });
