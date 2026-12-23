@@ -578,3 +578,11 @@ Md. Mostafizur Rahman After approved, please merge with "Create a merge commit",
 **Context**: CONSTRUCTION - Build and Test.
 
 ---
+
+### Final Slides and 3D Page
+**Timestamp**: 2026-12-23T17:17:06Z
+**User Input**: "One thing, can we rename our title/app to Boipara Books in all places?" and, about the second version of the 3D page, "It 'boipara-desk-3d-v2.html' looks good, but don't do anything now. First I want to lock our UI and development!"
+**AI Response**: "With the screens final, the slides are presentation/boipara-books.pdf, in the six topics of the talk with extra slides for questions, and the 3D page is presentation/boipara-books-3d.html. It tells the story in 11 steps, from the first call to the monthly report, with two what-if scenes and the final screens of the app. It opens in a browser without a connection."
+**Context**: OPERATIONS - hand-in.
+
+---
