@@ -10,6 +10,7 @@ const CONSTRAINT_CODES: Record<string, FieldErrorCode> = {
   min: 'OUT_OF_RANGE',
   max: 'OUT_OF_RANGE',
   isIn: 'NOT_ALLOWED',
+  isWorkingDay: 'NOT_A_WORKING_DAY',
 };
 
 function codeFor(constraints: Record<string, string>, value: unknown): FieldErrorCode {

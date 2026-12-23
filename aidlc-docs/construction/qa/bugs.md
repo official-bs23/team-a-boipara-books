@@ -17,4 +17,4 @@ The severities are explained in `test-plan.md`. Every fixed bug names the test t
 | BUG-009 | Medium | A page that a role may not open shows the Today page without a message | As Shirin, open `/enquiries` | Open | `hides CRM screens from staff` |
 | BUG-010 | Medium | The lost reason starts at Price, so a hurried click records a wrong reason and the report counts it | Choose the stage Lost on an enquiry | Open | To be added with the fix |
 | BUG-011 | Low | The page of a lost enquiry does not show why it was lost, although the API sends the reason and the note | Move an enquiry to lost and open it | Open | To be added with the fix |
-| BUG-012 | Low | A value that is too high and a follow-up on a Saturday are reported one after the other, not together | Save an enquiry with both mistakes | Open | To be added with the fix |
+| BUG-012 | Low | A value that is too high and a follow-up on a Saturday are reported one after the other, not together | Save an enquiry with both mistakes | Fixed with this document | `names a value that is too high and a weekend date in one answer` |

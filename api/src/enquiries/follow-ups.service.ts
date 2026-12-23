@@ -5,7 +5,7 @@ import { Clock, Day } from '../common/clock';
 import { Ctx } from '../common/context';
 import { conflict, invalid, notFound } from '../common/errors';
 import { orderBy, Page, PageQuery, pageWindow, toPage } from '../common/paging';
-import { isWorkingDay, lateSince, workingDaysLate } from '../common/working-days';
+import { lateSince, workingDaysLate } from '../common/working-days';
 import { DATABASE, Db, inTransaction, Tx } from '../database/database';
 import { customers, employees, enquiries, followUps } from '../database/schema';
 import { CompleteFollowUpDto, FollowUpQuery } from './follow-ups.dto';
@@ -133,7 +133,6 @@ export class FollowUpsService {
     if (!value) throw invalid({ field: 'next_follow_up_on', code: 'REQUIRED' });
     const day = value as Day;
     if (day <= today) throw invalid({ field: 'next_follow_up_on', code: 'IN_THE_PAST' });
-    if (!isWorkingDay(day)) throw invalid({ field: 'next_follow_up_on', code: 'NOT_A_WORKING_DAY' });
     return day;
   }
 

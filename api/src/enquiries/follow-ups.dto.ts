@@ -2,7 +2,7 @@ import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 import { IsIn, IsNotEmpty, IsOptional, IsString, MaxLength } from 'class-validator';
 import { PageQuery } from '../common/paging';
 import { NormalizeText } from '../common/text';
-import { IsDay, MayBeLeftOut } from '../common/validators';
+import { IsDay, IsWorkingDay, MayBeLeftOut } from '../common/validators';
 
 export class CompleteFollowUpDto {
   @ApiProperty({ example: 'Sent price list', maxLength: 1000 })
@@ -18,6 +18,7 @@ export class CompleteFollowUpDto {
   })
   @MayBeLeftOut()
   @IsDay()
+  @IsWorkingDay()
   next_follow_up_on?: string;
 }
 

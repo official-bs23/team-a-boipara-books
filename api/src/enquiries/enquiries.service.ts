@@ -5,7 +5,7 @@ import { Clock, Day } from '../common/clock';
 import { Ctx } from '../common/context';
 import { conflict, forbidden, invalid, notFound, unauthenticated } from '../common/errors';
 import { orderBy, Page, pageWindow, toPage } from '../common/paging';
-import { isWorkingDay, nextWorkingDay } from '../common/working-days';
+import { nextWorkingDay } from '../common/working-days';
 import { DATABASE, Db, inTransaction, Tx } from '../database/database';
 import {
   auditEvents,
@@ -306,9 +306,6 @@ export class EnquiriesService {
     if (!dto.first_follow_up_on) throw invalid({ field: 'first_follow_up_on', code: 'REQUIRED' });
     const day = dto.first_follow_up_on as Day;
     if (day < today) throw invalid({ field: 'first_follow_up_on', code: 'IN_THE_PAST' });
-    if (!isWorkingDay(day)) {
-      throw invalid({ field: 'first_follow_up_on', code: 'NOT_A_WORKING_DAY' });
-    }
     return day;
   }
 
