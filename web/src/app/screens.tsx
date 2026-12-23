@@ -1,5 +1,7 @@
 import { ReactElement } from 'react';
 import { EmployeesPage } from '../features/employees/employees-page';
+import { CustomerDetailPage, CustomersPage } from '../features/customers/customers-page';
+import { EnquiriesPage, EnquiryDetailPage, LatePage, NewEnquiryPage } from '../features/enquiries/enquiries-page';
 import { SettingsPage } from '../features/settings/settings-page';
 import { TodayPage } from '../features/today/today-page';
 import { LabelKey } from '../lib/labels';
@@ -15,6 +17,7 @@ export interface Screen {
 }
 
 const EVERYONE: Role[] = ['owner', 'manager', 'salesperson', 'staff'];
+const CRM: Role[] = ['owner', 'manager', 'salesperson'];
 
 /**
  * Every page, who may open it and its place in the menu. Add a page here and it appears in the menu
@@ -22,6 +25,12 @@ const EVERYONE: Role[] = ['owner', 'manager', 'salesperson', 'staff'];
  */
 export const SCREENS: Screen[] = [
   { path: '/', roles: EVERYONE, page: <TodayPage />, menu: { label: 'nav.today', icon: 'today' } },
+  { path: '/customers', roles: CRM, page: <CustomersPage />, menu: { label: 'nav.customers', icon: 'customers' } },
+  { path: '/customers/:id', roles: CRM, page: <CustomerDetailPage /> },
+  { path: '/enquiries', roles: CRM, page: <EnquiriesPage />, menu: { label: 'nav.enquiries', icon: 'enquiries' } },
+  { path: '/enquiries/new', roles: CRM, page: <NewEnquiryPage /> },
+  { path: '/enquiries/:id', roles: CRM, page: <EnquiryDetailPage /> },
+  { path: '/late', roles: ['owner', 'manager'], page: <LatePage />, menu: { label: 'nav.late', icon: 'late' } },
   {
     path: '/employees',
     roles: ['owner'],

@@ -59,7 +59,14 @@ describe('the frame', () => {
     renderApp('/', 'owner');
     await userEvent.click(await screen.findByRole('button', { name: 'বাংলা' }));
     const links = within(screen.getByRole('navigation', { name: 'প্রধান মেনু' })).getAllByRole('link');
-    expect(links.map((link) => link.textContent)).toEqual(['আজ', 'কর্মী তালিকা', 'সেটিংস']);
+    expect(links.map((link) => link.textContent)).toEqual([
+      'আজ',
+      'ক্রেতা',
+      'অনুসন্ধান',
+      'বিলম্বিত ও মালিকহীন',
+      'কর্মী তালিকা',
+      'সেটিংস',
+    ]);
     expect(document.documentElement.lang).toBe('bn');
     await waitFor(() => expect(localStorage.getItem('boipara.language')).toBe('bn'));
     await userEvent.click(screen.getByRole('button', { name: 'English' }));

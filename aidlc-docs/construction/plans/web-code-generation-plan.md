@@ -13,10 +13,10 @@ This plan is the single source of truth for generating the web unit (Sharif). Ap
 ## Steps
 
 - [ ] Step 1: Read the web shell and the finished Employees and Settings pages (C1, C2, C3); run `make test` before changing anything
-- [ ] Step 2: Finish `ui/`: table that turns into cards, dialog with focus handling, pager, empty, loading and error states
-- [ ] Step 3: Customers and the customer history (A1, A2)
-- [ ] Step 4: Enquiries, new enquiry, and the enquiry page with stage steps, follow-up, owner history and change of owner (A3, A4, A5, B1, F6, F7)
-- [ ] Step 5: Late and unowned page (B2, F3)
+- [x] Step 2: Finish `ui/`: table that turns into cards, dialog with focus handling, pager, empty, loading and error states
+- [x] Step 3: Customers and the customer history (A1, A2)
+- [x] Step 4: Enquiries, new enquiry, and the enquiry page with stage steps, follow-up, owner history and change of owner (A3, A4, A5, B1, F6, F7)
+- [x] Step 5: Late and unowned page (B2, F3)
 - [ ] Step 6: Monthly report with its print view in Bangla (B3)
 - [ ] Step 7: Leave, working days shown before sending, and Leave to approve with what moved and what waits (D1, D2, D3, F1)
 - [ ] Step 8: Leave letter print view (D5)

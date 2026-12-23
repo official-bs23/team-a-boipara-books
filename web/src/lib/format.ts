@@ -30,6 +30,19 @@ export function formatTime(iso: string, language: Language = 'en'): string {
   });
 }
 
+/** A timestamp shown as a date and time in Dhaka. */
+export function formatDateTime(iso: string, language: Language = 'en'): string {
+  return new Intl.DateTimeFormat(LOCALES[language], {
+    timeZone: TIME_ZONE,
+    day: 'numeric',
+    month: 'short',
+    year: 'numeric',
+    hour: '2-digit',
+    minute: '2-digit',
+    hour12: false,
+  }).format(new Date(iso));
+}
+
 /** Today's date in Dhaka as YYYY-MM-DD. */
 export function todayInDhaka(now = new Date()): string {
   return now.toLocaleDateString('en-CA', { timeZone: TIME_ZONE });

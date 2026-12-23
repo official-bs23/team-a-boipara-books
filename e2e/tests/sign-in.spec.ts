@@ -33,6 +33,7 @@ test('the pages fit a small phone', async ({ page }) => {
   await page.goto('/sign-in');
   expect(await overflow()).toBe(0);
   await signIn(page, 'farhana');
+  await page.getByRole('button', { name: 'More' }).click();
   await page.getByRole('navigation', { name: 'Main menu' }).getByRole('link', { name: 'Employees' }).click();
   await expect(page.getByRole('row', { name: /Rahim Mia/ })).toBeVisible();
   expect(await overflow()).toBe(0);
