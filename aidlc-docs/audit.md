@@ -415,6 +415,22 @@ Md. Mostafizur Rahman After approved, please merge with "Create a merge commit",
 
 ---
 
+### Attendance, Plan Step 7
+**Timestamp**: 2026-12-23T02:05:05Z
+**User Input**: "hae koro"
+**AI Response**: "On feat/hr-attendance, on top of feat/hr-leave-cancel: POST /attendance/check-in and /check-out, GET /attendance for one day and GET /attendance/missing-check-outs. A check-in works on any day of the week, with or without a shift, and is refused on a day of approved leave or a second time. ReassignmentService.onCheckIn moves the waiting orders in the same transaction, and the answer lists them. Tests carry the names of the 10 criteria of stories E1 and E2, and the OpenAPI file is exported again. The work was left uncommitted for the member to look at first."
+**Context**: CONSTRUCTION - hr unit, Code Generation, stories E1 (AC-E1.1 to AC-E1.8) and E2 (AC-E2.1, AC-E2.2).
+
+---
+
+### Attendance, Approved for Commit
+**Timestamp**: 2026-12-23T02:14:42Z
+**User Input**: "hae koro"
+**AI Response**: "After a dry run that the member asked to see first, committed the work in small commits on feat/hr-attendance and pushed the branch. The pull requests for steps 6 and 7 come later, step 6 first."
+**Context**: CONSTRUCTION - hr unit, Code Generation, plan step 7.
+
+---
+
 ## All units
 
 ### Requirements Gaps, Full Check
