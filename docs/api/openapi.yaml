@@ -3001,6 +3001,78 @@ paths:
       summary: Check in for today
       tags:
         - Attendance
+  /api/v1/attendance/check-out:
+    post:
+      description: From then on the person does not count as at work, and gets no more orders today.
+      operationId: AttendanceController_checkOut
+      parameters: []
+      responses:
+        "200":
+          description: Success
+          content:
+            application/json:
+              example:
+                id: 0194f000-0000-7000-8000-000000000081
+                employee:
+                  id: 0194f000-0000-7000-8000-000000000003
+                  name: Rahim Mia
+                date: 2026-12-22
+                check_in_at: 2026-12-22T09:12:00.000+06:00
+                check_out_at: 2026-12-22T18:05:00.000+06:00
+        "401":
+          description: UNAUTHENTICATED
+          content:
+            application/problem+json:
+              examples:
+                UNAUTHENTICATED:
+                  value:
+                    type: https://boipara.example/problems/unauthenticated
+                    title: Unauthorized
+                    status: 401
+                    code: UNAUTHENTICATED
+                    message: Please sign in again.
+                    errors: []
+                    request_id: 0194f000-0000-7000-8000-000000000999
+        "403":
+          description: FORBIDDEN
+          content:
+            application/problem+json:
+              examples:
+                FORBIDDEN:
+                  value:
+                    type: https://boipara.example/problems/forbidden
+                    title: Forbidden
+                    status: 403
+                    code: FORBIDDEN
+                    message: You are not allowed to do this.
+                    errors: []
+                    request_id: 0194f000-0000-7000-8000-000000000999
+        "409":
+          description: NOT_CHECKED_IN or ALREADY_CHECKED_OUT
+          content:
+            application/problem+json:
+              examples:
+                NOT_CHECKED_IN:
+                  value:
+                    type: https://boipara.example/problems/not-checked-in
+                    title: Conflict
+                    status: 409
+                    code: NOT_CHECKED_IN
+                    message: You have not checked in today.
+                    errors: []
+                    request_id: 0194f000-0000-7000-8000-000000000999
+                ALREADY_CHECKED_OUT:
+                  value:
+                    type: https://boipara.example/problems/already-checked-out
+                    title: Conflict
+                    status: 409
+                    code: ALREADY_CHECKED_OUT
+                    message: You already checked out today.
+                    errors: []
+                    request_id: 0194f000-0000-7000-8000-000000000999
+      summary: Check out for today
+      tags:
+        - Attendance
   /api/v1/roster:
     get:
       description: Sunday to Saturday, in the order the shifts start. Salespeople and staff see only their own shifts; the manager and the owner see everyone.

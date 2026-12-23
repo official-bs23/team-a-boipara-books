@@ -1,5 +1,5 @@
 import { Inject, Injectable } from '@nestjs/common';
-import { eq } from 'drizzle-orm';
+import { and, eq, isNull } from 'drizzle-orm';
 import { Clock, dhakaDay } from '../common/clock';
 import { Ctx } from '../common/context';
 import { conflict, onViolation } from '../common/errors';
@@ -59,6 +59,20 @@ export class AttendanceService {
         moved,
         waiting_count: waiting.length,
       };
+    });
+  }
+
+  async checkOut(ctx: Ctx): Promise<AttendanceJson> {
+    return inTransaction(this.db, async (tx) => {
+      const now = this.clock.now();
+      const today = and(eq(attendance.employeeId, ctx.employeeId), eq(attendance.workDate, dhakaDay(now)));
+      const [row] = await tx
+        .update(attendance)
+        .set({ checkOutAt: now })
+        .where(and(today, isNull(attendance.checkOutAt)))
+        .returning();
+      if (!row) throw conflict((await tx.$count(attendance, today)) > 0 ? 'ALREADY_CHECKED_OUT' : 'NOT_CHECKED_IN');
+      return attendanceJson(row, await this.nameOf(tx, ctx.employeeId));
     });
   }
 

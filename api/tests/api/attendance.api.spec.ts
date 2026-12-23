@@ -1,4 +1,6 @@
 import { sql } from 'drizzle-orm';
+import { Day, dhakaInstant } from '../../src/common/clock';
+import { attendance } from '../../src/database/schema';
 import { PresenceService } from '../../src/reassignment/presence.service';
 import { createEmployee, createLeave, Person } from '../support/builders';
 import { createTestApp, DEFAULT_NOW, TestApp } from '../support/test-app';
@@ -30,9 +32,12 @@ describe('attendance', () => {
   const post = (person: Person, path: string, body?: object) =>
     t.http.post(`/api/v1/${path}`).set(person.auth).send(body);
   const checkIn = (person: Person) => post(person, 'attendance/check-in');
+  const checkOut = (person: Person) => post(person, 'attendance/check-out');
   const refusal = (res: { status: number; body: { code: string } }) => [res.status, res.body.code];
   /** The salespeople who would get an order now. */
   const atWork = async () => (await t.tx((tx) => t.get(PresenceService).candidates(tx))).map(({ id }) => id);
+  const openDay = (person: Person, workDate: Day, from = '09:00') =>
+    t.db.insert(attendance).values({ employeeId: person.id, workDate, checkInAt: dhakaInstant(workDate, from) });
 
   describe('E1 Check in and check out', () => {
     it('checks in once a day', async () => {
@@ -53,6 +58,23 @@ describe('attendance', () => {
       for (const person of [owner, manager, cashier]) expect((await checkIn(person)).status).toBe(201);
     });
 
+    it('refuses a second check-in on the same day', async () => {
+      await checkIn(rahim);
+      expect(refusal(await checkIn(rahim))).toEqual([409, 'ALREADY_CHECKED_IN']);
+      await checkOut(rahim);
+      expect(refusal(await checkIn(rahim))).toEqual([409, 'ALREADY_CHECKED_IN']);
+      expect(await t.db.$count(attendance)).toBe(1);
+      t.clock.set('2026-12-23T00:00:00+06:00');
+      expect((await checkIn(rahim)).body.attendance.date).toBe('2026-12-23');
+    });
+
+    it('refuses a check-out without a check-in', async () => {
+      await openDay(rahim, '2026-12-21');
+      expect(refusal(await checkOut(rahim))).toEqual([409, 'NOT_CHECKED_IN']);
+      await checkIn(rahim);
+      expect((await checkOut(rahim)).status).toBe(200);
+    });
+
     it('refuses a check-in on a day of approved leave', async () => {
       await createLeave(t, rahim, '2026-12-21', '2026-12-22');
       await createLeave(t, nusrat, '2026-12-23', '2026-12-23');
@@ -60,6 +82,15 @@ describe('attendance', () => {
       expect((await checkIn(nusrat)).status).toBe(201);
       t.clock.set('2026-12-23T09:00:00+06:00');
       expect((await checkIn(rahim)).status).toBe(201);
+    });
+
+    it('checks out once a day', async () => {
+      const { body } = await checkIn(rahim);
+      t.clock.set('2026-12-22T18:05:00+06:00');
+      const res = await checkOut(rahim);
+      expect(res.status).toBe(200);
+      expect(res.body).toEqual({ ...body.attendance, check_out_at: '2026-12-22T18:05:00.000+06:00' });
+      expect(await atWork()).toEqual([]);
     });
 
     it('allows a check-in on a weekend day without a shift', async () => {

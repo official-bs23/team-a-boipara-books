@@ -9,6 +9,8 @@ const RAHIM = {
 
 const CHECKED_IN_EXAMPLE = { ...RAHIM, check_out_at: null };
 
+export const CHECKED_OUT_EXAMPLE = { ...RAHIM, check_out_at: '2026-12-22T18:05:00.000+06:00' };
+
 export const CHECK_IN_EXAMPLE = {
   attendance: CHECKED_IN_EXAMPLE,
   moved: [
