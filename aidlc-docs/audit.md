@@ -514,3 +514,11 @@ Md. Mostafizur Rahman After approved, please merge with "Create a merge commit",
 **Context**: CONSTRUCTION - Code Generation, crm unit, plan steps 10 to 13. Step 14 (QA documents) is left.
 
 ---
+
+### Deactivation Clean-up and Joined Tests, Core Steps 19a and 19
+**Timestamp**: 2026-12-23T05:45:20Z
+**User Input**: "Please review the new PR"
+**AI Response**: "Cancel leave and attendance are on main, so the waiting core steps could be done along with the review of pull request 15. Step 19a: deactivating someone removes their shifts from today on and cancels their pending leave, in the same transaction and with its history (D-25). A leave request sent at that moment now checks again that the person is still active. Step 19: tests over HTTP follow the orders through leave, attendance, roster, enquiries and the report, with two approvals at once. They also add three agreed tests that were missing: AC-F6.1, AC-F6.2 and AC-G5.1. 281 API tests pass. On PostgreSQL 16, 30 people were deactivated while they asked for leave and got a shift: nothing was left behind."
+**Context**: CONSTRUCTION - Code Generation, core unit, plan steps 19a and 19.
+
+---

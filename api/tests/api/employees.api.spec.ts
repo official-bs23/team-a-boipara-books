@@ -1,7 +1,7 @@
-import { eq } from 'drizzle-orm';
+import { and, eq } from 'drizzle-orm';
 import { SettingsService } from '../../src/employees/settings.service';
-import { auditEvents, employees } from '../../src/database/schema';
-import { createEmployee, createEnquiry, Person } from '../support/builders';
+import { auditEvents, employees, leaveRequests, rosterEntries } from '../../src/database/schema';
+import { createEmployee, createEnquiry, createLeave, createShift, Person } from '../support/builders';
 import { createTestApp, TestApp } from '../support/test-app';
 
 describe('employees and settings', () => {
@@ -95,6 +95,35 @@ describe('employees and settings', () => {
       expect(order.ownerId).toBe(nusrat.id);
     });
 
+    it('removes coming shifts and pending leave when an employee is deactivated', async () => {
+      const cashier = await createEmployee(t, 'staff');
+      const colleague = await createEmployee(t, 'staff');
+      const lastWeek = await createShift(t, cashier, '2026-12-15', '09:00', '15:00');
+      const today = await createShift(t, cashier, '2026-12-22', '15:00', '21:00');
+      const tomorrow = await createShift(t, cashier, '2026-12-23', '09:00', '15:00');
+      const others = await createShift(t, colleague, '2026-12-23', '09:00', '15:00');
+      const pending = await createLeave(t, cashier, '2026-12-27', '2026-12-27', 'pending');
+      const approved = await createLeave(t, cashier, '2026-12-28', '2026-12-28');
+      const othersLeave = await createLeave(t, colleague, '2026-12-27', '2026-12-27', 'pending');
+
+      expect((await deactivate(cashier.id)).status).toBe(200);
+
+      const shifts = (await t.db.select().from(rosterEntries)).map(({ id }) => id);
+      expect(shifts.sort()).toEqual([lastWeek.id, others.id].sort());
+      const leave = new Map((await t.db.select().from(leaveRequests)).map((row) => [row.id, row]));
+      expect(leave.get(pending.id)).toMatchObject({ status: 'cancelled', daysTaken: 0 });
+      expect(leave.get(approved.id)?.status).toBe('approved');
+      expect(leave.get(othersLeave.id)?.status).toBe('pending');
+      for (const [entityId, action] of [
+        [today.id, 'removed'],
+        [tomorrow.id, 'removed'],
+        [pending.id, 'cancelled'],
+      ]) {
+        const row = and(eq(auditEvents.entityId, entityId), eq(auditEvents.action, action));
+        expect(await t.db.$count(auditEvents, and(row, eq(auditEvents.actorId, owner.id)))).toBe(1);
+      }
+    });
+
     it('does not let the owner lock themselves out', async () => {
       const answers = [await deactivate(owner.id), await change(owner.id, { role: 'staff' })];
       expect(answers.map((res) => res.body.code)).toEqual(['OWN_ACCOUNT', 'OWN_ACCOUNT']);
@@ -153,7 +182,14 @@ describe('employees and settings', () => {
   it('adds employee and settings changes to the history without names or emails', async () => {
     const events = await t.db.select().from(auditEvents).where(eq(auditEvents.actorId, owner.id));
     expect(new Set(events.map((event) => `${event.entity} ${event.action}`))).toEqual(
-      new Set(['employee created', 'employee updated', 'employee deactivated', 'setting updated']),
+      new Set([
+        'employee created',
+        'employee updated',
+        'employee deactivated',
+        'roster_entry removed',
+        'leave_request cancelled',
+        'setting updated',
+      ]),
     );
     expect(events.at(-1)).toMatchObject({ before: { open_orders_cap: 12 }, after: { open_orders_cap: 10 } });
     expect(JSON.stringify(events)).not.toMatch(/Rahim|boipara\.test/);

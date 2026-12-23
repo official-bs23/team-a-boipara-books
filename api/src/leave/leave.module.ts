@@ -9,5 +9,6 @@ import { LeaveService } from './leave.service';
   imports: [ReassignmentModule, RosterModule],
   controllers: [LeaveController, LeaveBalancesController],
   providers: [LeaveService],
+  exports: [LeaveService],
 })
 export class LeaveModule {}
