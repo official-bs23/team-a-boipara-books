@@ -1,0 +1,88 @@
+/* One notice: a round mark, what happened and why, and a dot while it is unread. */
+.card.notices {
+  padding: 0.75rem;
+}
+
+.notice-item {
+  position: relative;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: start;
+  gap: 0.75rem;
+  padding: 0.75rem;
+  border-radius: var(--corner);
+}
+
+.notice-item + .notice-item {
+  margin-top: 0.25rem;
+}
+
+.notice-item:hover {
+  background: var(--paper);
+}
+
+.notice-new,
+.notice-new:hover {
+  background: var(--act-tint);
+}
+
+.notice-icon {
+  display: grid;
+  place-items: center;
+  width: 2.25rem;
+  height: 2.25rem;
+  border-radius: 50%;
+  color: var(--spine);
+  background: var(--spine-tint);
+}
+
+.notice-new .notice-icon {
+  color: var(--act);
+  background: var(--marigold-tint);
+}
+
+.notice-body {
+  display: grid;
+  gap: 0.25rem;
+  overflow-wrap: anywhere;
+}
+
+.notice-body a {
+  color: var(--ink);
+  text-decoration: none;
+}
+
+.notice-body a:hover {
+  text-decoration: underline;
+}
+
+/* The whole notice opens it; a button in the notice stays above this layer. */
+.notice-body a::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: var(--corner);
+}
+
+.notice-new .notice-body a {
+  font-weight: 600;
+}
+
+.notice-item > .button {
+  position: relative;
+  white-space: nowrap;
+}
+
+.notice-why,
+.notice-body ul {
+  color: var(--ink-soft);
+  font-size: var(--text-small);
+}
+
+@container page (width < 32rem) {
+  .notice-item > .button {
+    grid-column: 2;
+    justify-self: start;
+    margin-left: -0.625rem;
+  }
+}

@@ -19,6 +19,7 @@ import './styles/base.css';
 import './styles/frame.css';
 import './styles/ui.css';
 import './styles/charts.css';
+import './styles/notices.css';
 
 createRoot(document.getElementById('root') as HTMLElement).render(
   <StrictMode>

@@ -78,10 +78,10 @@ describe('report, leave letter and notices', () => {
         return undefined;
       },
     });
-    expect(await screen.findByRole('link', { name: 'Notices (1 unread)' })).toBeVisible();
+    expect(await screen.findByRole('button', { name: 'Notices: 1 unread' })).toBeVisible();
     const listItem = (await screen.findByText('Order assigned: Books')).closest('li')!;
     await userEvent.click(within(listItem).getByRole('button', { name: 'Mark read' }));
-    await waitFor(() => expect(screen.getByRole('link', { name: 'Notices (0 unread)' })).toBeVisible());
+    await waitFor(() => expect(screen.getByRole('button', { name: 'Notices: 0 unread' })).toBeVisible());
     expect(calls.some((c) => c.method === 'POST' && c.path === '/notifications/n/read')).toBe(true);
   });
 
@@ -131,7 +131,7 @@ describe('report, leave letter and notices', () => {
     });
     await screen.findByText(/09:00–15:00/);
     await userEvent.click(screen.getByRole('button', { name: 'বাংলা' }));
-    expect(await screen.findByRole('link', { name: 'বিজ্ঞপ্তি (০ অপঠিত)' })).toBeVisible();
+    expect(await screen.findByRole('button', { name: 'বিজ্ঞপ্তি: ০ অপঠিত' })).toBeVisible();
     expect(screen.getByText(/০৯:০০–১৫:০০/)).toBeVisible();
     await userEvent.click(screen.getByRole('button', { name: 'উপস্থিতি জানান' }));
     expect(await screen.findByText(/০টি অর্ডার এখনও অপেক্ষমাণ/)).toBeVisible();
