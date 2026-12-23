@@ -11,6 +11,10 @@ const PAGES: Record<string, string[]> = {
 async function check(page: Page, path: string): Promise<void> {
   await page.goto(path);
   await page.waitForLoadState('networkidle');
+  await audit(page, path);
+}
+
+async function audit(page: Page, path: string): Promise<void> {
   const { violations } = await new AxeBuilder({ page })
     .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'])
     .analyze();
@@ -21,12 +25,21 @@ async function check(page: Page, path: string): Promise<void> {
   expect(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth), path).toBe(0);
 }
 
+/** The page again, now with the notices open. */
+async function checkBell(page: Page): Promise<void> {
+  await page.locator('.bell').click();
+  await page.waitForLoadState('networkidle');
+  await expect(page.locator('.notice-panel')).toBeVisible();
+  await audit(page, 'the notices');
+}
+
 test.use({ contextOptions: { reducedMotion: 'reduce' } });
 
 for (const [person, paths] of Object.entries(PAGES)) {
   test(`the pages of ${person} pass the accessibility audit on a computer`, async ({ page }) => {
     await signIn(page, person as DemoPerson);
     for (const path of paths) await check(page, path);
+    await checkBell(page);
   });
 
   test(`the pages of ${person} pass the accessibility audit on a small phone in Bangla`, async ({ page }) => {
@@ -34,5 +47,6 @@ for (const [person, paths] of Object.entries(PAGES)) {
     await signIn(page, person as DemoPerson);
     await page.getByRole('button', { name: 'বাংলা' }).click();
     for (const path of paths) await check(page, path);
+    await checkBell(page);
   });
 }
