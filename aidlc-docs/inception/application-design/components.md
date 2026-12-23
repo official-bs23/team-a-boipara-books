@@ -27,9 +27,9 @@ BMAD agent: Architect
 | Area | Purpose |
 |---|---|
 | `app/` | Routing, layout, menu per role, sign-in state, language switch |
-| `ui/` | Shared components: Button, Field, Select, Table (cards on a phone), Badge, Dialog, Notice, EmptyState, Pager |
+| `ui/` | Shared components: Button, Field, Select, Table (cards on a phone), Badge, Charts, Dialog, Notice, EmptyState, Pager |
 | `lib/` | Typed API client, Dhaka date and taka formatting, English and Bangla labels |
-| `features/today/` | The first page of each role |
+| `features/today/` | The first page of each role, with the sales charts for those who may read the report |
 | `features/customers/`, `features/enquiries/`, `features/reports/` | CRM screens |
 | `features/leave/`, `features/attendance/`, `features/roster/`, `features/employees/` | HR screens |
 

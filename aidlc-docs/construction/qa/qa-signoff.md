@@ -13,11 +13,11 @@ This page says what we tested, what we found and whether Boipara Desk is ready t
 | Check | Result |
 |---|---|
 | Unit and API tests | 303 of 303 pass; 98.9% of the lines are covered (goal 80%) |
-| Screen tests | 55 of 55 pass; 89.4% of the lines are covered (goal 65%) |
-| Browser tests | 25 of 25 pass |
+| Screen tests | 61 of 61 pass; 90.5% of the lines are covered (goal 65%) |
+| Browser tests | 30 of 30 pass, with an accessibility audit of the main pages (WCAG 2.2 AA) |
 | Lint | 0 errors, 0 warnings |
 | Agreed criteria with an automated test | 161 of 161 |
-| Manual test cases | 71 of 71 pass |
+| Manual test cases | 71 of 71 pass, and again on the final look |
 | Role checks | 14 of 14 pass |
 | Exploratory sessions | 6 of 6 done |
 | Acceptance scenarios | 13 of 13 pass |
@@ -36,7 +36,7 @@ The critical one (BUG-001) let an order stay with someone who was deactivated at
 
 ## What we did not check
 
-- We did not listen to the pages with a real screen reader. Names, focus and keyboard were checked.
+- We did not listen to the pages with a real screen reader. Names, focus and keyboard were checked, and an automatic audit found no problem on 73 page views.
 - The manual cases were played in Chromium, on the demo server with its built-in test database. PostgreSQL was used for exploratory session 1, and the pipeline starts the whole app with docker compose. Firefox and Safari were not part of the round.
 - Load beyond a shop with ten employees is outside this version.
 

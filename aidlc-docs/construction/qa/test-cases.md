@@ -6,7 +6,7 @@ BMAD agent: Dev
 
 A result is Pass, Fail with the bug number, or Not run.
 
-The cases were run on 23 December 2026 in two rounds, by script in Chromium on the demo data. Round 1 covered the pages that were ready. Round 2 covered the Today page, the notice bell, the monthly report, the leave letter, and the cases that need every page. In round 1 the notices were read through the API, because the bell came later. A failed case is run again after its fix.
+The cases were run on 23 December 2026 in three rounds, by script in Chromium on the demo data. Round 1 covered the pages that were ready. Round 2 covered the Today page, the notice bell, the monthly report, the leave letter, and the cases that need every page. In round 1 the notices were read through the API, because the bell came later. Round 3 repeated the cases and the acceptance scenarios on the final look with the sales charts. A failed case is run again after its fix.
 
 ## Part 1: Sign-in and employees
 

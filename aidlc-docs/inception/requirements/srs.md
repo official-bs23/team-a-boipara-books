@@ -80,7 +80,7 @@ Base path `/api/v1`. "Now" and "today" always come from the injectable Dhaka clo
 | SRS-F26 | `notifications` rows: `kind` (`order_moved`, `book_fair_enquiry`, `orders_waiting`, `leave_decided`, `leave_requested`), `recipient_id`, `payload`, `read_at`. `GET /notifications` (own, paged, newest first), `GET /notifications/unread-count`, `POST /notifications/{id}/read`. Notices are written in the transaction of the event. | FR-13.1 |
 | SRS-F27 | `audit_events` (append-only) records stage changes, owner changes, leave decisions and cancels, roster changes, employee changes and settings changes with actor, time, entity and before/after values (no personal data beyond ids). | FR-13.4 |
 | SRS-F28 | `GET /settings` and `PATCH /settings` (owner) hold `open_orders_cap` (1 to 100, default 15). | FR-9.2, Decision D-1 |
-| SRS-F29 | Web screens per role, listed in the application design; print views for the monthly report and the leave approval letter use Noto Sans Bengali; a language switch shows the main labels in Bangla. | FR-4.3, FR-6.6, FR-13.3 |
+| SRS-F29 | Web screens per role, listed in the application design; print views for the monthly report and the leave approval letter use Noto Sans Bengali; a language switch shows the main labels in Bangla. The Today page and the monthly report draw the numbers of SRS-F12 as charts: won orders of six months, the results of the chosen month, and won orders per salesperson. A salesperson sees only their own numbers and staff see none; every chart also gives its numbers as text and works with the keyboard. | FR-4.3, FR-6.6, FR-13.3 |
 
 ## Non-functional requirements
 
