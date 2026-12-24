@@ -1,4 +1,4 @@
-import { and, eq, isNotNull, isNull } from 'drizzle-orm';
+import { and, between, eq, isNotNull, isNull } from 'drizzle-orm';
 import { dhakaDay, FixedClock } from '../../src/common/clock';
 import { openDatabase } from '../../src/database/database';
 import {
@@ -45,6 +45,18 @@ describe('demo data', () => {
     expect(notice).toMatchObject({ payload: { leave_id: leave.id } });
     const stall = await db.select().from(rosterEntries).where(eq(rosterEntries.place, 'book_fair_stall'));
     expect(stall.map((shift) => shift.workDate)).toEqual([now.slice(0, 10)]);
+    const onLeave = await db
+      .select()
+      .from(rosterEntries)
+      .innerJoin(
+        leaveRequests,
+        and(
+          eq(leaveRequests.employeeId, rosterEntries.employeeId),
+          eq(leaveRequests.status, 'approved'),
+          between(rosterEntries.workDate, leaveRequests.startOn, leaveRequests.endOn),
+        ),
+      );
+    expect(onLeave).toEqual([]);
     const closed = await db.select({ at: enquiries.closedAt }).from(enquiries).where(isNotNull(enquiries.closedAt));
     const thisMonth = now.slice(0, 7);
     const earlier = closed.map(({ at }) => dhakaDay(at!).slice(0, 7)).filter((month) => month < thisMonth);

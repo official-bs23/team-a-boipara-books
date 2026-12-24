@@ -1,6 +1,7 @@
+import { eq } from 'drizzle-orm';
 import { addDays, Clock, Day, dhakaInstant, weekday } from '../../common/clock';
 import { Tx } from '../database';
-import { attendance, rosterEntries } from '../schema';
+import { attendance, leaveRequests, rosterEntries } from '../schema';
 import { shiftWorkingDays, todayAt } from './dates';
 import { StaffIds, StaffKey } from './staff';
 
@@ -65,7 +66,7 @@ const SHOP_SHIFTS: { who: StaffKey; days: number[]; from: string; to: string }[]
   { who: 'kamal', days: [0, 4], from: '09:00', to: '18:00' },
 ];
 
-/** Last week, this week and the next; Rahim is at the book fair stall today. */
+/** Last week, this week and the next, without days of approved leave; Rahim is at the book fair stall today. */
 export async function addRoster(tx: Tx, staff: StaffIds, clock: Clock): Promise<void> {
   const today = clock.today();
   const sunday = addDays(today, -weekday(today));
@@ -85,7 +86,12 @@ export async function addRoster(tx: Tx, staff: StaffIds, clock: Clock): Promise<
         .map((day) => shift(who, day, from, to, 'shop')),
     ),
   );
+  const approved = await tx.select().from(leaveRequests).where(eq(leaveRequests.status, 'approved'));
+  const working = inShop.filter(
+    ({ employeeId, workDate }) =>
+      !approved.some((off) => off.employeeId === employeeId && off.startOn <= workDate && workDate <= off.endOn),
+  );
   // The stall opens at 09:30, or at 08:00 when the demo itself starts before that.
   const opens = clock.now() < dhakaInstant(today, '09:30') ? '08:00' : '09:30';
-  await tx.insert(rosterEntries).values([...inShop, shift('rahim', today, opens, '21:00', 'book_fair_stall')]);
+  await tx.insert(rosterEntries).values([...working, shift('rahim', today, opens, '21:00', 'book_fair_stall')]);
 }
