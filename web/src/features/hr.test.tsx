@@ -1,9 +1,13 @@
 import { screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { pageOf, renderApp } from '../test/render-app';
 
 describe('leave, attendance and roster', () => {
+  afterEach(() => {
+    vi.useRealTimers();
+  });
+
   it('lets a salesperson preview working days before requesting leave', async () => {
     const calls = renderApp('/leave', 'salesperson', {
       'GET /leave-requests': pageOf([]),
@@ -138,6 +142,8 @@ describe('leave, attendance and roster', () => {
   });
 
   it('confirms before cancelling leave', async () => {
+    // Only leave that is not over yet can be cancelled, so this test has its own today.
+    vi.useFakeTimers({ toFake: ['Date'], now: new Date('2026-12-22T11:00:00+06:00') });
     const calls = renderApp('/leave', 'salesperson', {
       'GET /leave-requests': pageOf([
         {
