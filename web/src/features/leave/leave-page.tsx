@@ -2,7 +2,7 @@ import { FormEvent, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useMe } from '../../app/session';
 import { api, Page } from '../../lib/api';
-import { formatClockTime, formatDay, formatNumber } from '../../lib/format';
+import { formatClockTime, formatDay, formatNumber, todayInDhaka } from '../../lib/format';
 import { labelValue } from '../../lib/label-value';
 import { useLanguage } from '../../lib/language';
 import { useAction, useLoad } from '../../lib/use-load';
@@ -57,6 +57,10 @@ async function employeeRoles(): Promise<EmployeeRole[]> {
   );
   return [first, ...rest].flatMap((page) => page.data);
 }
+
+/** Leave that is over stays as it is, like leave that was refused or cancelled before. */
+const mayCancel = ({ status, end_on: end }: { status: string; end_on: string }) =>
+  status === 'pending' || (status === 'approved' && end >= todayInDhaka());
 
 /** Count Sunday–Thursday using calendar dates, without local time zone or DST shifts. */
 export function workingDays(start: string, end: string): number | null {
@@ -177,7 +181,7 @@ export function LeavePage() {
                     header: t('hr.actions'),
                     kind: 'actions',
                     cell: (r) =>
-                      (r.status === 'pending' || r.status === 'approved') && (
+                      mayCancel(r) && (
                         <Button disabled={busy} onClick={() => setCancelId(r.id)}>
                           {t('hr.cancelLeave')}
                         </Button>
@@ -326,9 +330,11 @@ export function LeaveApprovalsPage() {
                           </Button>
                         </>
                       ) : (
-                        <Button disabled={busy} onClick={() => setCancelId(r.id)}>
-                          {t('hr.cancelLeave')}
-                        </Button>
+                        mayCancel(r) && (
+                          <Button disabled={busy} onClick={() => setCancelId(r.id)}>
+                            {t('hr.cancelLeave')}
+                          </Button>
+                        )
                       )),
                   },
                 ]}

@@ -38,3 +38,11 @@ test('moves a school order only to a colleague trained for school accounts', asy
     await expect(page.getByText('Due Wed, 23 Dec 2026')).toBeVisible();
   });
 });
+
+test('offers to cancel leave only until it is over', async ({ page }) => {
+  await signIn(page, 'nusrat');
+  await page.goto('/leave');
+  const over = page.getByRole('row', { name: /Moving to a new flat/ });
+  await expect(over.getByRole('link', { name: 'Leave letter' })).toBeVisible();
+  await expect(over.getByRole('button', { name: 'Cancel leave' })).toHaveCount(0);
+});

@@ -642,3 +642,11 @@ Md. Mostafizur Rahman After approved, please merge with "Create a merge commit",
 **Context**: CONSTRUCTION - Build and Test.
 
 ---
+
+### Demo Data for Every Page
+**Timestamp**: 2026-12-24T06:11:00Z
+**User Input**: "In the app, we need to show all features, no field/section/feature should be empty along with notification bell! Can you prepare all data in that way!"
+**AI Response**: "Every active person now starts with notices in the bell, attendance of the last week, shifts and leave in every status. Customers have contacts and full details, enquiries have a history, every salesperson has won orders in each of the six months, and one order waits for an owner. The team totals and the two demo stories stay the same. Looking at the full pages showed one small bug, BUG-019: leave that is over offered Cancel leave."
+**Context**: CONSTRUCTION - Build and Test.
+
+---
