@@ -1,11 +1,15 @@
-import { eq, isNotNull, isNull } from 'drizzle-orm';
+import { and, eq, isNotNull, isNull } from 'drizzle-orm';
 import { dhakaDay, FixedClock } from '../../src/common/clock';
 import { openDatabase } from '../../src/database/database';
 import {
+  attendance,
+  contacts,
   customers,
   employees,
   enquiries,
+  LEAVE_STATUSES,
   leaveRequests,
+  NOTICE_KINDS,
   notifications,
   rosterEntries,
 } from '../../src/database/schema';
@@ -34,8 +38,11 @@ describe('demo data', () => {
     const [leave] = await db.select().from(leaveRequests).where(eq(leaveRequests.status, 'pending'));
     expect(leave.startOn.slice(0, 4)).toBe(leave.endOn.slice(0, 4));
     expect(leave.startOn >= now.slice(0, 10)).toBe(true);
-    const [notice] = await db.select().from(notifications).where(isNull(notifications.readAt));
-    expect(notice).toMatchObject({ kind: 'leave_requested', payload: { leave_id: leave.id } });
+    const [notice] = await db
+      .select()
+      .from(notifications)
+      .where(and(isNull(notifications.readAt), eq(notifications.kind, 'leave_requested')));
+    expect(notice).toMatchObject({ payload: { leave_id: leave.id } });
     const stall = await db.select().from(rosterEntries).where(eq(rosterEntries.place, 'book_fair_stall'));
     expect(stall.map((shift) => shift.workDate)).toEqual([now.slice(0, 10)]);
     const closed = await db.select({ at: enquiries.closedAt }).from(enquiries).where(isNotNull(enquiries.closedAt));
@@ -43,6 +50,38 @@ describe('demo data', () => {
     const earlier = closed.map(({ at }) => dhakaDay(at!).slice(0, 7)).filter((month) => month < thisMonth);
     expect(new Set(earlier).size).toBeGreaterThanOrEqual(5);
     expect(closed.every(({ at }) => at! < new Date(now))).toBe(true);
+    await handle.close();
+  });
+
+  it('gives everyone something to see on their pages', async () => {
+    const now = new Date('2026-12-24T15:00:00+06:00');
+    const handle = openDatabase('pglite');
+    await handle.migrate();
+    const { db } = handle;
+    await seed(db, 'demo-password-1', new FixedClock(now.toISOString()));
+
+    const people = await db.select().from(employees).where(eq(employees.active, true));
+    for (const { id, name, role } of people) {
+      const unread = and(eq(notifications.recipientId, id), isNull(notifications.readAt));
+      expect([name, 'unread', await db.$count(notifications, unread)]).not.toContain(0);
+      expect([name, 'attendance', await db.$count(attendance, eq(attendance.employeeId, id))]).not.toContain(0);
+      if (role === 'owner') continue;
+      expect([name, 'leave', await db.$count(leaveRequests, eq(leaveRequests.employeeId, id))]).not.toContain(0);
+      expect([name, 'shifts', await db.$count(rosterEntries, eq(rosterEntries.employeeId, id))]).not.toContain(0);
+    }
+    for (const { id, name } of await db.select().from(customers)) {
+      expect([name, 'contacts', await db.$count(contacts, eq(contacts.customerId, id))]).not.toContain(0);
+    }
+    expect(await db.$count(employees, eq(employees.active, false))).toBe(1);
+    expect(new Set((await db.select().from(leaveRequests)).map(({ status }) => status))).toEqual(
+      new Set(LEAVE_STATUSES),
+    );
+    expect(new Set((await db.select().from(notifications)).map(({ kind }) => kind))).toEqual(new Set(NOTICE_KINDS));
+
+    const waiting = await db.select().from(enquiries).where(isNull(enquiries.ownerId));
+    expect(waiting.map(({ title }) => title)).toEqual(['Comics and colouring books']);
+    const shift = await db.select().from(rosterEntries).where(eq(rosterEntries.place, 'book_fair_stall'));
+    expect(waiting[0].createdAt < shift[0].startsAt).toBe(true);
     await handle.close();
   });
 });

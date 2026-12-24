@@ -82,7 +82,7 @@ test('reads a leave request from the bell with the keyboard', async ({ page }) =
   await bell.focus();
   await page.keyboard.press('Enter');
   const panel = page.getByRole('region', { name: 'Newest notices' });
-  await expect(panel.getByText('No notices')).toBeVisible();
+  await expect(panel.getByText('Comics and colouring books')).toBeVisible();
   await page.keyboard.press('Escape');
   await expect(panel).toBeHidden();
   await expect(bell).toBeFocused();
@@ -93,7 +93,7 @@ test('reads a leave request from the bell with the keyboard', async ({ page }) =
   const before = await unreadOf(bell);
   await bell.focus();
   await page.keyboard.press('Enter');
-  const request = panel.getByRole('link', { name: /Nusrat Jahan asks for leave/ });
+  const request = panel.getByRole('link', { name: /Nusrat Jahan asks for leave/ }).first();
   await expect(request).toBeVisible();
   await request.focus();
   await page.keyboard.press('Enter');
@@ -108,7 +108,7 @@ test('shows the notices on a phone in Bangla', async ({ page }) => {
   await toBangla(page);
   await page.getByRole('button', { name: /বিজ্ঞপ্তি/ }).click();
   const panel = page.getByRole('region', { name: 'সর্বশেষ বিজ্ঞপ্তি' });
-  await expect(panel.getByRole('link', { name: /Nusrat Jahan ছুটির আবেদন করেছেন/ })).toBeVisible();
+  await expect(panel.getByRole('link', { name: /Nusrat Jahan ছুটির আবেদন করেছেন/ }).first()).toBeVisible();
   const box = (await panel.boundingBox())!;
   expect(box.x).toBeGreaterThanOrEqual(0);
   expect(box.x + box.width).toBeLessThanOrEqual(320);
