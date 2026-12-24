@@ -48,6 +48,8 @@ Every demo person signs in with the password `demo-password-1`. All of them are 
 | `tanvir@boipara.test` | Salesperson |
 | `shirin@boipara.test` | Staff, cash counter |
 
+Each of them has orders, shifts, leave or notices to look at from the first sign-in. Nusrat and Shirin have not checked in yet today, so you can try that yourself; when Nusrat checks in, the order that waits for an owner moves to Nusrat.
+
 ## Test
 
 ```bash

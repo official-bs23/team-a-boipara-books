@@ -7,9 +7,9 @@ Results of 23 December 2026, on a fresh clone without a `.env` file.
 | Check | Command | Result |
 |---|---|---|
 | Install | `make install` | Works on a new clone |
-| Unit and API tests | `make test-api` | 304 of 304 pass, 98.9% of the lines covered (goal 80%) |
+| Unit and API tests | `make test-api` | 305 of 305 pass, 98.9% of the lines covered (goal 80%) |
 | Screen tests | `make test-web` | 71 of 71 pass, 91.6% of the lines covered (goal 65%) |
-| Browser tests | `make test-e2e` | 31 of 31 pass, with an accessibility audit of the main pages (WCAG 2.2 AA) |
+| Browser tests | `make test-e2e` | 32 of 32 pass, with an accessibility audit of the main pages (WCAG 2.2 AA) |
 | Lint, styles, API document, copy-paste | `make lint` | 0 errors, 0 warnings |
 | Known weaknesses in packages | `npm audit` in `api/`, `web/` and `e2e/` | 0 |
 | Secrets in the files and the history | gitleaks | None found |

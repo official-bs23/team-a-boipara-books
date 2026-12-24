@@ -51,7 +51,7 @@ Fresh demo data, because the report counts what is there.
 
 | ID | Role | Steps | Expected | Covers | Result |
 |---|---|---|---|---|---|
-| TC-301 | Manager | Open the monthly report for this month. | Rahim: won 1, ৳ 54,000. Tanvir: won 1, ৳ 9,800. Nusrat: lost 1 for price. All rows add up to the team. | AC-B3.1, AC-B3.5 | Pass |
+| TC-301 | Manager | Open the monthly report for this month. | Rahim: won 1, ৳ 36,000. Tanvir: won 1, ৳ 9,800. Nusrat: won 1, ৳ 18,000, and lost 1 for price. All rows add up to the team. | AC-B3.1, AC-B3.5 | Pass |
 | TC-302 | Salesperson | Complete a follow-up with an outcome and the next date on Sunday. | It is done, and one new follow-up is due on Sunday. | AC-B1.1 | Pass |
 | TC-303 | Salesperson | Complete a follow-up without a next date, then with a Saturday. | Both are refused beside the date. | AC-B1.2, AC-B1.3 | Pass |
 | TC-304 | Manager | Open the late list. | "Library shelf refill" shows as 3 working days late with Rahim as owner. Friday and Saturday are not counted. | AC-B2.1, AC-B2.2 | Pass |
@@ -105,7 +105,7 @@ Fresh demo data before TC-601, TC-604, TC-607, TC-609 and TC-611. These cases ma
 | TC-602 | Salesperson | Sign in as Rahim, then as Tanvir. | Each has a notice and a follow-up due the next working day. Nusrat's lost enquiry stays with her. | AC-F1.3, AC-F1.5 | Pass |
 | TC-603 | Manager | As Nusrat, cancel the leave. Open the history of the school order as the manager. | The order stays with Rahim. The history shows Nusrat to Rahim, who approved, when and why. | AC-F6.1, AC-F6.2 | Pass |
 | TC-604 | Manager | Check out Rahim and Tanvir. Approve Nusrat's leave. | Both orders wait without an owner, and the owner gets one notice that lists them. | AC-F3.1, AC-F2.4 | Pass |
-| TC-605 | Manager | Open the unowned list after TC-604. | Both orders are listed, oldest first. | AC-F3.3 | Pass |
+| TC-605 | Manager | Open the unowned list after TC-604. | Both orders are listed, oldest first, with the one that waited before. | AC-F3.3 | Pass |
 | TC-606 | Manager | Give the waiting school order to Tanvir, then to Rahim. | Tanvir is refused because he is not trained. Rahim gets it with the same follow-up date and a notice. | AC-F7.1, AC-F7.2 | Pass |
 | TC-607 | Manager | Check out Rahim only. Approve Nusrat's leave. | The school order waits. The other order goes to Tanvir. | AC-F3.2 | Pass |
 | TC-608 | Owner | Add a trained salesperson. As that person, check in. | The waiting school order moves to them, with a notice and a follow-up due the next working day. | AC-F4.1 | Pass |
